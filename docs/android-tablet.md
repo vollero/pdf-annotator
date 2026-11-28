@@ -2,13 +2,19 @@
 
 Margin for Android opens a PDF from the tablet’s file picker and keeps a local draft. The writing area is a paged notebook attached to a point, passage or region in that PDF. Each notebook can have its own title, tags and paper.
 
+## Install on Android
+
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Signed builds appear under **Margin Android** on the releases page. Open the release, download **margin-android.apk** from **Assets**, then tap the downloaded file. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [GitHub releases](https://github.com/vollero/pdf-annotator/releases)
+
+**Moving from a development build?** In the development app, open each PDF and choose **Export annotations**. The release app has its own workspace. Open the same original PDF in the release app and choose **Import annotations** before removing the development app.
+
 ## Install the development build
 
 1. Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Open the latest successful **Android tablet build** on GitHub. Sign in, scroll to **Artifacts**, and download **margin-android-development**. [Android builds](https://github.com/vollero/pdf-annotator/actions/workflows/android.yml)
 2. Extract the ZIP, open **app-debug.apk** on the tablet, and allow installation from the app you used to open it if Android prompts you.
 3. Launch **Margin**. The bundled *Reading the Alps* PDF works offline. Tap **Open PDF** to choose your own document. Android grants access to the file you choose.
 
-The development package uses the ID `io.github.vollero.margin.dev`. CI can sign successive development builds with different keys. Before uninstalling or changing builds, use **Export annotations** and keep the original PDF. Uninstalling clears the app’s drafts. A signed pilot release uses the separate ID `io.github.vollero.margin` and has its own workspace.
+The development package uses the ID `io.github.vollero.margin.dev`. CI can sign successive development builds with different keys. Before uninstalling or changing builds, use **Export annotations** and keep the original PDF. Uninstalling clears the app’s drafts. The release build uses the separate ID `io.github.vollero.margin` and has its own workspace.
 
 ## Start a handwritten notebook
 
@@ -30,7 +36,7 @@ The development package uses the ID `io.github.vollero.margin.dev`. CI can sign 
 
 | What you need | What to choose |
 | --- | --- |
-| Continue writing on another device | **Annotations → Export annotations** creates a `.marginbook` when the document has a notebook. Open the exact same source PDF in the Android app or desktop Margin 0.5.0-rc.1 and use **Import annotations**. |
+| Continue writing on another device | **Annotations → Export annotations** creates a `.marginbook` when the document has a notebook. Open the exact same source PDF in the Android app or desktop Margin 0.5.0 and use **Import annotations**. |
 | Give someone a printable derivation | In **Export notebooks**, select one or more titles and choose **Save selected as PDF**. **Save page PDF** exports just the displayed sheet. The heading identifies the source file and PDF page. |
 | Send the annotated source PDF | Choose **Export PDF** in the main workspace. It includes visible source-page marks and notebook anchor comments. Export the handwritten pages separately for readers who need them. |
 
@@ -56,4 +62,4 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 The Android app bundles the same editor, PDF rendering assets and license notices as the extension. Opening, writing and exporting require no network permission. With a source open, you can edit in airplane mode and save through the Android document picker.
 
-For a public pilot, maintainers use a backed-up release key. Configure the GitHub Actions secrets `MARGIN_KEYSTORE_BASE64`, `MARGIN_STORE_PASSWORD`, `MARGIN_KEY_ALIAS` and `MARGIN_KEY_PASSWORD`. For a local release build, set `MARGIN_KEYSTORE` to the absolute path to the same keystore and supply the three signing variables. The Android tag workflow runs the emulator test, verifies the desktop companion release exists and verifies the APK signature before publishing.
+Public Android releases use a backed-up release key. Configure the GitHub Actions secrets `MARGIN_KEYSTORE_BASE64`, `MARGIN_STORE_PASSWORD`, `MARGIN_KEY_ALIAS` and `MARGIN_KEY_PASSWORD`. For a local release build, set `MARGIN_KEYSTORE` to the absolute path to the same keystore and supply the three signing variables. The Android tag workflow runs the emulator test, verifies the desktop companion release exists and verifies the APK signature before publishing.

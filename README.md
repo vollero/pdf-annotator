@@ -17,7 +17,7 @@ Already using Margin? Keep the existing installation folder when you upgrade so 
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-Handwriting requires the **desktop 0.5.0-rc.1 candidate** or the **Android tablet development build**. The stable desktop download above is version 0.4.0. Android requires version 12 or later and WebView 141 or later. The tablet guide walks through APK installation, pen controls and a notebook transfer. [Desktop candidate](https://github.com/vollero/pdf-annotator/releases/tag/v0.5.0-rc.1) · [Android installation and notebook guide](docs/android-tablet.md)
+Handwritten notebooks are included in **Margin 0.5.0 for desktop**. On Android, use a tablet running **Android 12 or later** with **WebView 141 or later**. The tablet guide covers installation, pen controls and moving a notebook between devices. [Android installation and notebook guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -272,9 +272,9 @@ Margin starts with 18 px sans serif text and a Comfortable box. It remembers you
 
 ## Move annotations to another copy of the same PDF
 
-1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. Margin downloads a file such as `Field notes.margin-annotations.json` with your highlights, drawings, notes, and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Margin **0.4.0** reads annotation formats 1–12, including all files exported by **0.3.0**. For dated annotations, use **0.4.0 or later** on the receiving computer. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
-3. Click **Import annotations** and select the JSON file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
+1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.5.0** reads annotation formats 1–13, including files from earlier releases. Use this version or later to import handwritten notebooks or pressure-sensitive ink. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)
 
@@ -296,9 +296,9 @@ Margin remembers your scrolling mode and workspace visibility the next time you 
 
 ## Update Margin
 
-1. Download the stable ZIP and extract it. If you want a backup, choose **Export annotations** for each open PDF and keep the JSON with the exact PDF you used. [Download Margin](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip)
+1. Download the stable ZIP and extract it. If you want a backup, choose **Export annotations** for each open PDF and keep the exported file with the exact PDF you used. [Download Margin](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip)
 2. Close the Margin tabs. Copy the extracted files into the **same Margin folder** you originally loaded, replacing the old files. Check that `manifest.json` is directly inside that folder.
-3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.4.0**. Reopen the original PDF to continue your draft.
+3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.5.0**. Reopen the original PDF to continue your draft.
 
 If you removed or replaced a note in a PDF exported with an earlier version, open that file in the updated extension and export a fresh copy before sharing it. [Security review](docs/security-review.md)
 

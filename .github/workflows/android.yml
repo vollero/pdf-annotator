@@ -19,8 +19,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts && npm run build
-      - run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --no-daemon :app:assembleDebug
+      - run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
         working-directory: android
+      - name: Verify the production APK metadata
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          test "$("$analyzer" manifest application-id "$apk")" = io.github.vollero.margin
+          test "$("$analyzer" manifest debuggable "$apk")" = false
+          version=$("$analyzer" manifest version-name "$apk")
+          if [[ "$GITHUB_REF" == refs/tags/android-v* ]]; then
+            test "$GITHUB_REF_NAME" = "android-v$version"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: margin-android-development
@@ -28,6 +38,13 @@ jobs:
           if-no-files-found: error
       - name: Run the tablet WebView smoke test
         run: bash android/test-emulator.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name == 'push'
+        with:
+          name: margin-android-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
   publish:
     if: startsWith(github.ref, 'refs/tags/android-v')
     needs: build
@@ -38,21 +55,16 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          node-version: 24
-          cache: npm
-      - name: Check release versions
+          name: margin-android-unsigned
+      - name: Check the companion desktop release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           desktop=$(node -p "require('./package.json').version")
           gh release view "v$desktop" --repo "$GITHUB_REPOSITORY"
-          version=$(sed -n "s/.*versionName '\(.*\)'/\1/p" android/app/build.gradle)
-          test "$GITHUB_REF_NAME" = "android-v$version"
-      - run: npm ci --ignore-scripts && npm run build
-      - name: Sign the pilot APK
-        working-directory: android
+      - name: Sign and verify the release APK
         env:
           KEY_MATERIAL: ${{ secrets.MARGIN_KEYSTORE_BASE64 }}
           MARGIN_STORE_PASSWORD: ${{ secrets.MARGIN_STORE_PASSWORD }}
@@ -62,18 +74,24 @@ jobs:
           umask 077
           export MARGIN_KEYSTORE="$RUNNER_TEMP/margin-release.jks"
           trap 'rm -f "$MARGIN_KEYSTORE"' EXIT
-          test -n "$KEY_MATERIAL"
+          if [[ -z "$KEY_MATERIAL" || -z "$MARGIN_KEY_ALIAS" || -z "$MARGIN_STORE_PASSWORD" || -z "$MARGIN_KEY_PASSWORD" ]]; then
+            echo "::error::Android release signing is not configured. Set the four repository secrets listed in docs/android-tablet.md and rerun this job."
+            exit 1
+          fi
           printf '%s' "$KEY_MATERIAL" | base64 --decode > "$MARGIN_KEYSTORE"
           unset KEY_MATERIAL
-          JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --no-daemon :app:assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/margin-android.apk"
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$signer" verify --verbose --print-certs "$GITHUB_WORKSPACE/margin-android.apk"
+          "$signer" sign --ks "$MARGIN_KEYSTORE" --ks-key-alias "$MARGIN_KEY_ALIAS" \
+            --ks-pass env:MARGIN_STORE_PASSWORD --key-pass env:MARGIN_KEY_PASSWORD \
+            --out margin-android.apk app-release-unsigned.apk
+          "$signer" verify --verbose --print-certs margin-android.apk
       - name: Publish installable APK and checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum margin-android.apk > margin-android.apk.sha256
-          gh release create "$GITHUB_REF_NAME" margin-android.apk margin-android.apk.sha256 --verify-tag --prerelease --latest=false \
+          flags=(--latest=false)
+          if [[ "${GITHUB_REF_NAME#android-v}" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" margin-android.apk margin-android.apk.sha256 --verify-tag "${flags[@]}" \
             --title "Margin Android ${GITHUB_REF_NAME#android-v}" \
             --notes "Install margin-android.apk on Android 12 or later with WebView 141 or later. [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md)."

@@ -2,7 +2,7 @@
 
 Choose **Export annotations** in the **Annotations** panel. Documents with handwritten notebooks produce a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Open the same PDF and choose **Import annotations**. The import reports how many marks it added and updated. You can reverse the entire import with **Undo**. In Incognito, export any annotations you want to keep before closing or reloading the tab.
 
-Margin **0.4.0** reads formats 1–12, including every annotation file exported by **0.3.0**. When you share a dated annotation, the recipient needs a reader for format 12. If you use an older installation, the table lists the first compatible release for each format, including candidates.
+Desktop Margin **0.5.0** reads formats 1–13, including every annotation file exported by **0.3.0**. When you share a dated annotation, the recipient needs a reader for format 12. If you use an older installation, the table lists the first compatible release for each format, including candidates.
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ All versions accept only the documented fields for the envelope and mark type. I
 
 ## Format 13 and handwritten notebooks
 
-Desktop Margin 0.5.0-rc.1 and the Android tablet build read formats 1–13. A PDF with pressure-aware drawing alone can use ordinary format 13 JSON. A document with notebooks needs the complete binary `.marginbook` package. Both formats carry the source PDF’s SHA-256. Send the PDF separately.
+Desktop Margin 0.5.0 and Android Margin 0.1.0 read formats 1–13. A PDF with pressure-aware drawing alone can use ordinary format 13 JSON. A document with notebooks needs the complete binary `.marginbook` package. Both formats carry the source PDF’s SHA-256. Send the PDF separately.
 
 The package starts with the UTF-8 signature `MARGIN-NOTEBOOKS/1` and a newline. Each following record has a four-byte unsigned big-endian length. The first record is the annotation JSON manifest. Every distinct current notebook page revision then appears once, in first-reference order in the manifest. Its JSON records the paper and ordered vector strokes, each with a stable ID, brush, width, color and normalized x, y and pressure samples. Margin validates every record and its SHA-256 before installing the page data. Limits are 256 MiB per package, 16 MiB for the manifest and 12 MiB per page record.
 
