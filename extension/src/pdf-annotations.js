@@ -1,3 +1,4 @@
+import { linkTitle, resolveLink } from './document-links.js'
 import {inlineStroke,inkOutline} from './notebook-ink.js'
 import { threadRows } from './discussion.js'
 import { readMark, readDraft, maxMarkCount, noteStatus, fitNotePoint, noteDimensions } from './mark-data.js'
@@ -192,6 +193,7 @@ export async function exportDocument(bytes, marks, getViewport, noteFont = {font
   const cleaned = purgeDetachedMarks(doc)
   if (!marks.length) return cleaned ? doc.save({updateFieldAppearances:false}) : bytes
   const pages=doc.getPages(), views=new Map()
+  const visible=new Map(marks.map(mark=>[mark.id,mark]))
   for (const mark of marks) {
     const status = noteStatus(mark)
     const readable = readableNoteText(mark)
@@ -200,8 +202,13 @@ export async function exportDocument(bytes, marks, getViewport, noteFont = {font
       const target = parentNumber ? ' to #'+parentNumber : ''
       return 'Reply #'+number+target+' · '+(entry.author ?? 'Anonymous')+' · '+entry.at+'\n'+entry.text
     })
-    const text = S([(status ? status + ': ' : '') + readable + tagLine,...transcript].join('\n\n'))
-    const {history,notebook,...sharedMark} = mark
+    const {history,notebook,links,...sharedMark} = mark
+    const references=(links ?? []).filter(link=>!link.annotation || visible.has(link.annotation))
+    if (references.length) sharedMark.links=references
+    const destinations=references.map(link=>linkTitle(resolveLink(link,visible)))
+    const sections=[(status ? status + ': ' : '') + readable + tagLine, ...transcript]
+    if (destinations.length) sections.push('Linked destinations\n'+destinations.join('\n'))
+    const text = S(sections.join('\n\n'))
     const contents = mark.passages?.length > 1 ? doc.context.register(text) : text
     let root
     for (const part of mark.passages ?? [mark]) {

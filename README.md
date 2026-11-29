@@ -270,6 +270,19 @@ Margin starts with 18 px sans serif text and a Comfortable box. It remembers you
 
 ![Note appearance showing a live preview with 24 px serif text and the Spacious box size.](docs/note-appearance.png)
 
+## Link a comment to other places in the PDF
+
+In the development build, a note can point to several places in the same PDF. For example, attach a comment to a calculation, link the measured value on page 2, then link the figure that explains it on page 5.
+
+1. Open a point note, region note or passage comment and choose **Linked destinations → Add link…**.
+2. Choose **Document registry** to find an existing annotation or a previously linked PDF point. Search by text, page, author or tag. Select a suggestion to see its page and the exact location before choosing **Add destination**.
+3. For a location without an annotation, choose **New PDF point**, enter a page number and tap or click the page preview. You can also enter percentages from the left and top edges. Give the point a name such as *Calibration figure* to make it easier to find again.
+4. Add more destinations, then choose **Save note** or **Save comment**. To remove a link, edit the source note, choose **Remove** beside that destination and save. Canceling the note discards pending link edits.
+
+In the **Annotations** sidebar, expand **Document links** on a card. Choose an entry under **Links to** to jump to the destination. An orange ring marks the spot. An annotation that other notes reference also lists them under **Linked from**. Links to annotations follow their current location. Hiding or deleting the target shows **Unavailable annotation** until the target is visible again.
+
+**Export annotations** carries editable links to the same PDF on another device running a link-aware build. In an exported PDF, comment text lists the shared destinations by page, and reopening it in Margin restores links among the exported annotations. [Link migration format](docs/annotation-migration.md#format-14-and-document-links)
+
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.

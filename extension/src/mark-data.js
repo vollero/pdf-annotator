@@ -1,3 +1,4 @@
+import { validLinks } from './document-links.js'
 import {validRefs} from './notebook-data.js'
 import { validMarkDates } from './annotation-dates.js'
 import { DocumentLimitError, maxPages } from './input.js'
@@ -74,6 +75,10 @@ export function readMark(raw, page, pages = maxPages) {
   if (!validMarkDates(raw)) return
   const {id, type, text, color} = raw
   const mark = {id, type, text, color, page}
+  if (Object.hasOwn(raw,'links')) {
+    if (!isNote(mark) || !validLinks(raw.links,id,pages)) return
+    mark.links=raw.links
+  }
   if (Object.hasOwn(raw,'notebook')) {
     if (!isNote(mark) || !validRefs(raw.notebook)) return
     mark.notebook=raw.notebook

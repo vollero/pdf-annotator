@@ -222,6 +222,29 @@
     <details><summary>Export notebooks</summary><label>Notebooks <select multiple id="book-exports"></select></label><button id="book-print">Save selected as PDF</button><button id="book-print-page">Save page PDF</button></details>
     <output id="book-status" role="status"></output><button id="book-retry">Retry page save</button>
     </section></div></dialog>
+  <dialog id="link-picker" aria-labelledby="link-picker-title">
+    <div class="dialog-head"><h2 id="link-picker-title">Choose a link destination</h2><button type="button" class="icon-button" data-close data-icon="close" aria-label="Close link picker"></button></div>
+    <label for="link-mode">Destination</label>
+    <select id="link-mode"><option value="registry">Document registry</option><option value="point">New PDF point</option></select>
+    <div id="link-registry">
+      <label for="link-search">Find an annotation or saved point</label>
+      <input type="search" id="link-search" placeholder="Search text, page, author or tag" autocomplete="off">
+      <label class="sr-only" for="link-results">Suggested destinations</label><select id="link-results" size="4"></select>
+      <small id="link-count" role="status"></small>
+    </div>
+    <div id="link-point-fields" hidden>
+      <label>Name (optional)<input id="link-name" maxlength="100" placeholder="Equation 3"></label>
+      <div class="point-coordinates">
+        <label>Page<input id="link-page" type="number" min="1" step="1" value="1"></label>
+        <label>Across (%)<input id="link-x" type="number" min="0" max="100" step="any" value="50"></label>
+        <label>Down (%)<input id="link-y" type="number" min="0" max="100" step="any" value="50"></label>
+      </div>
+      <small>Tap the page to place the point, or enter its position above.</small>
+    </div>
+    <div class="destination-preview"><div id="link-paper" hidden><canvas id="link-canvas" aria-hidden="true"></canvas><svg id="link-overlay" aria-hidden="true"></svg><span class="destination-marker" id="link-marker" hidden></span></div></div>
+    <p id="link-caption" role="status"></p>
+    <div class="dialog-actions"><button type="button" class="button" data-close>Cancel</button><button type="button" id="link-attach" class="button primary" disabled>Add destination</button></div>
+  </dialog>
   <dialog id="note-dialog" aria-labelledby="note-title">
     <form id="note-form">
       <div class="dialog-head"><h2 id="note-title">Add a note</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>
@@ -229,6 +252,10 @@
       <blockquote id="passage-quote" aria-label="Selected passage" hidden></blockquote>
       <div class="note-label"><label for="note-text" id="note-label">Note</label><button class="appearance-link" type="button" data-note-appearance aria-haspopup="dialog">Note appearance</button></div>
       <textarea id="note-text" rows="10" required maxlength="12000" placeholder="Write your note…" autofocus></textarea>
+      <section class="note-links" aria-labelledby="note-links-title">
+        <div><strong id="note-links-title">Linked destinations</strong><button type="button" class="appearance-link" id="note-add-link" aria-haspopup="dialog">Add link…</button></div>
+        <ul id="note-links-list"></ul>
+      </section>
       <div class="comment-fields">
         <label>Author <input id="note-author" maxlength="100" placeholder="Display name" autocomplete="off"></label>
         <label>Tags <input id="note-tags" placeholder="Methods, Needs evidence" aria-describedby="tags-hint" autocomplete="off"></label>

@@ -1,3 +1,5 @@
+import { bindLinkEditor } from './link-editor.js'
+import { applyLinkChanges, resolveLink } from './document-links.js'
 import {bindPenNavigation} from './pen-navigation.js'
 import {bindNotebook} from './notebook-editor.js'
 import {exportBooks,isBookFile,readBooks} from './notebook-files.js'
@@ -58,7 +60,7 @@ function cards() {
   if ($('timeline-dialog').open) return
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
-    jump:jumpTo,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:mark=>change(marks.filter(m=>m.id!==mark.id)),
+    jump:jumpTo,followLink,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:mark=>change(marks.filter(m=>m.id!==mark.id)),
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
 }
@@ -303,7 +305,7 @@ for (const picker of [$('tool-style'),$('selection-style')]) {
   }
 }
 
-async function jumpTo(mark,part=mark) {
+async function jumpTo(mark,part=mark,indicate=false) {
   selected=mark.id
   const sheet = viewer.sheets[part.page - 1]
   if (viewer.page !== part.page || sheet.element.dataset.ready !== 'true') await viewer.go(part.page)
@@ -314,7 +316,25 @@ async function jumpTo(mark,part=mark) {
   const dx=br.left+x*br.width-sr.left,dy=br.top+y*br.height-sr.top
   if(dy<15 || dy>sr.height-75) scroller.scrollTop+=dy-sr.height*.4
   if(dx<0 || dx>sr.width-25) scroller.scrollLeft+=dx-sr.width*.5
+  if (indicate) {
+    $('sheets').querySelector('.destination-marker')?.remove()
+    const marker=document.createElement('span')
+    marker.className='destination-marker'
+    marker.setAttribute('aria-hidden','true')
+    marker.style.left=x*100+'%'
+    marker.style.top=y*100+'%'
+    paper.append(marker)
+    paper.tabIndex=-1
+    paper.focus({preventScroll:true})
+    setTimeout(()=>marker.remove(),4000)
+  }
 }
+function followLink(source,link) {
+  const byId=new Map(viewer.marks.map(mark=>[mark.id,mark]))
+  const dest=resolveLink(link,byId)
+  if (dest) jumpTo(dest.target ?? source,dest,true)
+}
+const editLinks=bindLinkEditor({getPdf:()=>viewer.pdf,getMarks:()=>viewer.marks})
 bindPenNavigation($('sheets'),$('scroller'),()=>!!globalThis.MarginAndroid && ['draw','highlight'].includes(tool),step=>viewer.changeZoom(step))
 const openBook=bindNotebook({
   flush:async doc=>{await writes;if(!privateWindow && doc.saveFailed)throw Error('Local save failed.')},
@@ -329,7 +349,7 @@ function openNote(mark, marginSheet, details=false) {
   notePreview.hideHover()
   const existing=marks.some(m=>m.id===mark.id)
   if (!existing) mark=assignSet(mark,sets.active)
-  noteDraft={mark,session,existing,marginSheet}
+  noteDraft={mark,session,existing,marginSheet,getLinks:editLinks(mark)}
   const comment = mark.type === 'comment'
   const noteTitle = mark.type === 'region' ? 'region note' : 'note'
   $('note-title').textContent = comment ? 'Comment on passage' : existing ? 'Edit '+noteTitle : 'Add a '+noteTitle
@@ -429,10 +449,12 @@ $('note-form').addEventListener('submit',e=>{
         else mark.done = done
       }
       try {
+        const links=noteDraft.getLinks()
+        if (links) applyLinkChanges(mark,original.links,links)
         if (!noteDraft.applyDiscussion(mark,current)) return
       } catch (error) { toast(error.message); return }
       selected = mark.id
-      if (!current || ['text','textFormat','done','marginSide','tags','author','replies','history'].some(field=>current[field]!==mark[field])) {
+      if (!current || ['text','textFormat','done','marginSide','tags','author','replies','history','links'].some(field=>current[field]!==mark[field])) {
         const next = current ? marks.map(m=>m.id===mark.id ? mark : m) : [...marks,mark]
         if (!change(next,message => {
           const input = $('note-text')
@@ -503,6 +525,8 @@ async function load(file,initial=[],ticket=beginImport()) {
     saved=readDraft(saved,pdf.numPages)
     savedSets=setView(setNames(savedSets.names,saved),savedSets)
     notePreview.clear()
+    $('link-picker').close()
+    $('note-dialog').close()
     $('sets-dialog').close()
     $('recovery-dialog').close()
     timeline.close()

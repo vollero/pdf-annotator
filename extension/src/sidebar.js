@@ -1,3 +1,4 @@
+import { linkTitle, resolveLink } from './document-links.js'
 import { dateLine } from './annotation-dates.js'
 import { icon } from './icons.js'
 import { readableNoteText, renderNoteText } from './note-format.js'
@@ -45,7 +46,7 @@ function fillFilter(select,values) {
   select.parentElement.hidden = !labels.size
 }
 
-export function renderCards({marks,page,currentOnly,selected,jump,openNotebook,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
+export function renderCards({marks,page,currentOnly,selected,jump,followLink,openNotebook,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
   const container=document.getElementById('cards'), frag=document.createDocumentFragment()
   document.getElementById('annotation-count').textContent=marks.length
   const actionFilter = document.getElementById('action-filter')
@@ -84,6 +85,14 @@ export function renderCards({marks,page,currentOnly,selected,jump,openNotebook,e
   const focusedLink = focusedBody ? [...focusedBody.querySelectorAll('a')].indexOf(focused) : -1
   const focusIndex = focused.matches('.card-check') ? [...container.querySelectorAll('.card-check')].indexOf(focused) : -1
   let focusedResult
+  const byId=new Map(marks.map(mark=>[mark.id,mark]))
+  const incoming=new Map()
+  for (const source of marks) for (const link of source.links ?? []) {
+    if (!link.annotation || !byId.has(link.annotation)) continue
+    if (!incoming.has(link.annotation)) incoming.set(link.annotation,[])
+    incoming.get(link.annotation).push({annotation:source.id})
+  }
+  const expanded=new Set([...container.querySelectorAll('.card-links[open]')].map(node=>node.dataset.id))
   let previous
   for(const {mark,part} of visible) {
     if(part.page!==previous) {
@@ -116,6 +125,32 @@ export function renderCards({marks,page,currentOnly,selected,jump,openNotebook,e
     if (focusedResultId === mark.id) focusedResult = body.querySelectorAll('a')[focusedLink] ?? button
     button.title=label
     card.append(head,body,dateLine(mark))
+    const outgoing=mark.links ?? [], backlinks=incoming.get(mark.id) ?? []
+    if (outgoing.length || backlinks.length) {
+      const details=el('details','card-links')
+      details.dataset.id=mark.id
+      details.append(el('summary','','Document links ('+(outgoing.length+backlinks.length)+')'))
+      const items=el('div')
+      function showLinks() {
+        if (!details.open || items.childElementCount) return
+        for (const [heading,list] of [['Links to',outgoing],['Linked from',backlinks]]) {
+          if (!list.length) continue
+          items.append(el('strong','',heading))
+          for (const link of list) {
+            const dest=resolveLink(link,byId)
+            const button=el('button','appearance-link',linkTitle(dest))
+            button.disabled=!dest
+            button.onclick=()=>followLink(mark,link)
+            items.append(button)
+          }
+        }
+      }
+      details.append(items)
+      details.open=expanded.has(mark.id)
+      details.ontoggle=showLinks
+      showLinks()
+      card.append(details)
+    }
     if (mark.notebook) {
       const button=el('button','appearance-link','Open notebook · '+mark.notebook.length+(mark.notebook.length===1?' page':' pages'))
       button.onclick=()=>openNotebook(mark);card.append(button)

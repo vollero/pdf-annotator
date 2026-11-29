@@ -1,3 +1,4 @@
+import { applyLinkChanges } from './document-links.js'
 import {mergePages} from './notebook-data.js'
 import { importDates } from './annotation-dates.js'
 import { checkMarkBudget, maxMarkCount, readMark, isNote } from './mark-data.js'
@@ -8,9 +9,10 @@ import { importDiscussion } from './discussion.js'
 const format = 'margin-annotations'
 const maxFileBytes = 16 * 1024 * 1024
 const hashPattern = /^[0-9a-f]{64}$/
-const latestVersion = 13
+const latestVersion = 14
 
 function requiredVersion(mark) {
+  if (mark.links) return 14
   if (mark.notebook || mark.ink) return 13
   if (mark.createdAt || mark.updatedAt) return 12
   if (mark.replies || mark.history) return 11
@@ -101,6 +103,11 @@ export function mergeAnnotations(current, incoming, preserveLocalSets = false) {
     const local = byId.get(entry.id)
     let mark = preserveLocalSets && local?.set ? {...entry,set:local.set} : entry
     if (local) {
+      if (local.links && isNote(mark)) {
+        const incomingLinks=mark.links
+        mark={...mark,links:local.links}
+        if (incomingLinks) applyLinkChanges(mark,[],incomingLinks)
+      }
       if (local.notebook && isNote(mark)) mark={...mark,notebook:mergePages(local.notebook,mark.notebook)}
       if ((local.history || local.replies) && isNote(mark)) mark = importDiscussion(local,mark)
       mark = importDates(readMark(local,local.page),readMark(mark,mark.page))

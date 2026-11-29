@@ -1,3 +1,4 @@
+import { applyLinkChanges } from './document-links.js'
 import {mergePages,pageHash} from './notebook-data.js'
 import { mergeDates } from './annotation-dates.js'
 import { checkMarkBudget, compatibleMarkTypes, isNote } from './mark-data.js'
@@ -163,6 +164,12 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           const updated = {...mark}
           mergeDates(updated,latest,prior,mark)
           merged.set(mark.id,updated)
+        }
+        if (prior && latest && isNote(mark) && isNote(latest) && (prior.links || latest.links || mark.links)) {
+          const updated=merged.get(mark.id)
+          if (latest.links) updated.links=latest.links
+          else delete updated.links
+          if (prior.links!==mark.links) applyLinkChanges(updated,prior.links,mark.links)
         }
       }
       const result = [...merged.values()]

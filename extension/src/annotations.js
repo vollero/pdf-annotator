@@ -3,7 +3,7 @@ import { fitNotePoint, isNote, noteDimensions, noteStatus } from './mark-data.js
 import { markupLabels, markupStrokes, markupThickness } from './markup.js'
 import { renderNoteText } from './note-format.js'
 
-export const titles = { highlight: 'Highlight', draw: 'Drawing', note: 'Note', region: 'Region note', comment: 'Passage comment' }
+export { titles, anchor } from './document-links.js'
 export const NS = 'http://www.w3.org/2000/svg'
 export function populateMarkupPicker(select, style = 'highlight') {
   for (const [value,label] of Object.entries(markupLabels)) select.add(new Option(label,value))
@@ -109,7 +109,4 @@ export function paintMark(mark, width, height, interactive = false, part = mark)
     }
   }
   return group
-}
-export function anchor(part) {
-  return part.point ?? part.points?.[0] ?? part.rects[0]
 }

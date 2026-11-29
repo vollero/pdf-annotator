@@ -6,6 +6,7 @@ Desktop Margin **0.5.0** reads formats 1–13, including every annotation file e
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
+| Links to annotations or PDF points | 14 | Development build after desktop 0.5.0 / Android 0.1.0 |
 | Handwritten notebooks or pressure-aware PDF ink | 13 | 0.5.0-rc.1 or Android tablet build |
 | Any annotation with a known creation or edit date | 12 | 0.4.0-rc.8 |
 | Threaded replies or retained note history | 11 | 0.4.0-rc.7 |
@@ -166,3 +167,18 @@ The package starts with the UTF-8 signature `MARGIN-NOTEBOOKS/1` and a newline. 
 Incoming pages are matched by page ID and revision. A known descendant supersedes its ancestor. Divergent changes preserve the local edition plus a labeled conflict page. Reimporting the same package keeps the existing conflict copy. Locally added pages survive import. The ancestry window is 32 revisions per page, so edits from devices that have been apart for longer can also produce a conflict copy. **Undo** reverses the imported changes in the workspace.
 
 The package carries current editable pages. A device’s timeline, recovery state, reading position and earlier page bodies stay local. To print a notebook, use **Export notebooks** inside the writing view. Source **Export PDF** includes the linked comment as an annotation on its source page. [Notebook guide](android-tablet.md)
+
+## Format 14 and document links
+
+A point note, region note or passage comment can carry up to 64 destinations in `links`. An annotation reference stores the target mark’s ID. A point stores its one-based page number, its horizontal and vertical position from the displayed page’s top left (each from 0 to 1), and an optional name. For example, this list links a comment to a highlight and to a particular spot in a figure.
+
+```json
+"links": [
+  {"annotation": "voltage-measurement"},
+  {"page": 5, "point": [0.28, 0.64], "label": "Calibration figure"}
+]
+```
+
+The development builds for desktop and Android read format 14. An export uses it when at least one annotation has links. Documents with notebooks use the same manifest inside a `.marginbook` package. Both routes verify the original PDF fingerprint. Links on matching imported notes are combined by destination, so importing an older review or repeating an import preserves existing references. Removing a link on one device does not remove it on another through import.
+
+The registry and reverse links use the visible annotation sets. A link to a deleted or hidden mark stays in the local draft and annotation migration until removed. Source PDF export includes point links and references to visible exported annotations. A standard PDF reader displays destinations in the comment text. Interactive jumps and reverse links are available in Margin.

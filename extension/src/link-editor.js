@@ -1,0 +1,186 @@
+import { paintMark } from './annotations.js'
+import { linkKey, linkTitle, maxLinks, resolveLink, validLinks } from './document-links.js'
+
+const $ = id=>document.getElementById(id)
+
+export function bindLinkEditor({getPdf,getMarks}) {
+  const dialog=$('link-picker'), paper=$('link-paper'), results=$('link-results')
+  let owner, links, index, choices, marksById, pdf, pageNumber, viewport, job, generation=0
+
+  function listAttached() {
+    const byId=new Map(getMarks().map(mark=>[mark.id,mark]))
+    $('note-links-list').replaceChildren(...links.map(link=>{
+      const row=document.createElement('li'), name=document.createElement('span'), remove=document.createElement('button')
+      name.textContent=linkTitle(resolveLink(link,byId))
+      remove.type='button'
+      remove.className='appearance-link'
+      remove.textContent='Remove'
+      remove.setAttribute('aria-label','Remove '+name.textContent)
+      remove.onclick=()=>{
+        links=links.filter(item=>item!==link)
+        listAttached()
+        $('note-add-link').focus()
+      }
+      row.append(name,remove)
+      return row
+    }))
+  }
+
+  function suggest() {
+    const terms=$('link-search').value.toLowerCase().trim().split(/\s+/)
+    choices=index.filter(item=>terms.every(term=>item.search.includes(term)))
+    const options=choices.slice(0,100).map((item,i)=>new Option(item.title,String(i)))
+    results.replaceChildren(...options)
+    results.selectedIndex=options.length ? 0 : -1
+    $('link-count').textContent=choices.length>100 ? 'Showing 100 of '+choices.length+' destinations. Refine your search.' :
+      choices.length ? choices.length+(choices.length===1?' destination':' destinations') : 'No matching destinations.'
+    update()
+  }
+
+  function candidate() {
+    if ($('link-mode').value==='registry') return choices?.[results.selectedIndex]?.link
+    const page=$('link-page').valueAsNumber
+    const point=[$('link-x').valueAsNumber/100,$('link-y').valueAsNumber/100]
+    const label=$('link-name').value.trim().normalize('NFC')
+    const link={page,point,...(label ? {label} : {})}
+    if (validLinks([link],owner.id,pdf.numPages)) return link
+  }
+
+  // A fresh canvas per render allows a canceled page to finish offscreen.
+  async function renderPage(number) {
+    const token=++generation
+    job?.cancel()
+    pageNumber=number
+    viewport=undefined
+    paper.hidden=true
+    if (!number) return
+    $('link-caption').textContent='Loading page '+number+'…'
+    try {
+      const page=await pdf.getPage(number)
+      if (token!==generation) return
+      const base=page.getViewport({scale:1})
+      const view=page.getViewport({scale:1000/Math.max(base.width,base.height)})
+      const canvas=document.createElement('canvas')
+      canvas.width=Math.max(1,Math.ceil(view.width))
+      canvas.height=Math.max(1,Math.ceil(view.height))
+      job=page.render({canvas,viewport:view})
+      await job.promise
+      if (token!==generation) return
+      canvas.id='link-canvas'
+      canvas.setAttribute('aria-hidden','true')
+      $('link-canvas').replaceWith(canvas)
+      viewport=base
+      paper.style.setProperty('--page-aspect',String(base.width/base.height))
+      $('link-overlay').setAttribute('viewBox','0 0 '+base.width+' '+base.height)
+      paper.hidden=false
+      update()
+    } catch {
+      if (token===generation) $('link-caption').textContent='Could not preview page '+number+'. Choose another destination or reopen the picker.'
+    }
+  }
+
+  function update() {
+    const pointMode=$('link-mode').value==='point'
+    $('link-registry').hidden=pointMode
+    $('link-point-fields').hidden=!pointMode
+    paper.classList.toggle('pick-point',pointMode)
+    const link=candidate()
+    const dest=link && resolveLink(link,marksById)
+    const duplicate=link && links.some(item=>linkKey(item)===linkKey(link))
+    $('link-attach').disabled=true
+    $('link-marker').hidden=true
+    $('link-overlay').replaceChildren()
+    const number=dest?.page
+    if (pageNumber!==number) renderPage(number)
+    if (!dest) {
+      $('link-caption').textContent=pointMode ? 'Enter a page from 1 to '+pdf.numPages+' and coordinates from 0 to 100%.' : 'Choose a destination to preview.'
+      return
+    }
+    if (!viewport) return
+    $('link-marker').style.left=dest.point[0]*100+'%'
+    $('link-marker').style.top=dest.point[1]*100+'%'
+    $('link-marker').hidden=false
+    if (dest.target) {
+      const mark=dest.target
+      $('link-overlay').append(paintMark(mark,viewport.width,viewport.height,false,mark.passages?.[0] ?? mark))
+    }
+    $('link-caption').textContent=linkTitle(dest)+(duplicate?' · Already linked':'')
+    $('link-attach').disabled=!!duplicate
+  }
+
+  $('note-add-link').onclick=()=>{
+    pdf=getPdf()
+    if (!pdf || !owner) return
+    marksById=new Map(getMarks().map(mark=>[mark.id,mark]))
+    const entries=new Map()
+    function register(link) {
+      const key=linkKey(link)
+      if (entries.has(key)) return
+      const dest=resolveLink(link,marksById)
+      const title=linkTitle(dest), mark=dest.target
+      const search=[title,mark?.text,mark?.author,...(mark?.tags ?? []),...(mark?.passages ?? []).map(p=>p.quote)].join(' ').toLowerCase()
+      entries.set(key,{link,title,search,page:dest.page})
+    }
+    for (const mark of marksById.values()) {
+      if (mark.id!==owner.id) register({annotation:mark.id})
+      for (const point of mark.links ?? []) if (!point.annotation) register(point)
+    }
+    index=[...entries.values()].sort((a,b)=>Number(b.page===owner.page)-Number(a.page===owner.page) || a.page-b.page)
+    $('link-search').value=''
+    $('link-name').value=''
+    $('link-page').value=owner.page
+    $('link-page').max=pdf.numPages
+    $('link-x').value=$('link-y').value=50
+    $('link-mode').value=index.length?'registry':'point'
+    dialog.showModal()
+    suggest()
+    $($('link-mode').value==='registry'?'link-search':'link-page').focus()
+  }
+  $('link-mode').onchange=update
+  $('link-search').oninput=suggest
+  results.onchange=update
+  for (const id of ['link-page','link-x','link-y','link-name']) $(id).oninput=update
+  paper.onclick=event=>{
+    if ($('link-mode').value!=='point' || !viewport) return
+    const box=paper.getBoundingClientRect()
+    const percent=n=>Number((Math.min(1,Math.max(0,n))*100).toFixed(2))
+    $('link-x').value=percent((event.clientX-box.left)/box.width)
+    $('link-y').value=percent((event.clientY-box.top)/box.height)
+    update()
+  }
+  $('link-attach').onclick=()=>{
+    const link=candidate()
+    if (!link || !viewport || pdf!==getPdf() || $('link-attach').disabled) return
+    const current=link.annotation && getMarks().find(mark=>mark.id===link.annotation)
+    if (link.annotation && !current) {
+      $('link-caption').textContent='This annotation is no longer visible. Reopen the picker to refresh the registry.'
+      $('link-attach').disabled=true
+      return
+    }
+    if (current && current!==marksById.get(link.annotation)) {
+      marksById.set(current.id,current)
+      update()
+      return
+    }
+    if (links.length>=maxLinks) {
+      $('link-caption').textContent='Remove a destination before adding another. The limit is '+maxLinks+'.'
+      return
+    }
+    links=[...links,link]
+    listAttached()
+    dialog.close()
+  }
+  dialog.onclose=()=>{
+    generation++
+    job?.cancel()
+    job=viewport=pageNumber=pdf=index=choices=marksById=undefined
+    paper.hidden=true
+  }
+  return mark=>{
+    owner=mark
+    const initial=mark.links ?? []
+    links=initial
+    listAttached()
+    return ()=>links===initial ? undefined : links
+  }
+}
