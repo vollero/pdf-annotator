@@ -276,7 +276,7 @@ In the development build, a note can point to several places in the same PDF. Fo
 
 1. Open a point note, region note or passage comment and choose **Linked destinations → Add link…**.
 2. Choose **Document registry** to find an existing annotation or a previously linked PDF point. Search by text, page, author or tag. Select a suggestion to see its page and the exact location before choosing **Add destination**.
-3. For a location without an annotation, choose **New PDF point**, enter a page number and tap or click the page preview. You can also enter percentages from the left and top edges. Give the point a name such as *Calibration figure* to make it easier to find again.
+3. For a location without an annotation, choose **New PDF point**, enter a page number and tap or click the page preview. You can also enter percentages from the left and top edges. Give the point a name such as *Calibration figure* to make it easier to find again. The registry lists that point while a visible annotation links to it.
 4. Add more destinations, then choose **Save note** or **Save comment**. To remove a link, edit the source note, choose **Remove** beside that destination and save. Canceling the note discards pending link edits.
 
 To start from a highlight or drawing, open its **… → Edit document links** menu and choose **Save links** when finished.

@@ -173,10 +173,12 @@ The package carries current editable pages. A device’s timeline, recovery stat
 Any Margin annotation can carry up to 64 destinations in `links`. An annotation reference stores the target mark’s ID. A point stores its one-based page number, its horizontal and vertical position from the displayed page’s top left (each from 0 to 1), and an optional name. For example, this list links a comment to a highlight and to a particular spot in a figure.
 
 ```json
-"links": [
-  {"annotation": "voltage-measurement"},
-  {"page": 5, "point": [0.28, 0.64], "label": "Calibration figure"}
-]
+{
+  "links": [
+    {"annotation": "voltage-measurement"},
+    {"page": 5, "point": [0.28, 0.64], "label": "Calibration figure"}
+  ]
+}
 ```
 
 The development builds for desktop and Android read format 14. An export uses it when at least one annotation has links. Documents with notebooks use the same manifest inside a `.marginbook` package. Both routes verify the original PDF fingerprint. Links on matching imported notes are combined by destination, so importing an older review or repeating an import preserves existing references. Removing a link on one device does not remove it on another through import.

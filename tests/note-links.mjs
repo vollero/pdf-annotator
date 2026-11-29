@@ -7,6 +7,7 @@ export async function checkNoteLinks(page,downloadAnnotations,importAnnotations)
   const url = 'https://notes.example.test/units?scale=mm#table'
   const text = 'Check [**units table**]('+url+').'
   const pdf = await PDFDocument.create()
+  pdf.setTitle('Web links in notes')
   pdf.addPage([500,700])
   const bytes = Buffer.from(await pdf.save())
   const mark = {id:'units',type:'note',page:1,point:[.1,.2],size:[.65,.3],marginSide:'right',color:'#325677',text,textFormat:'markdown'}
