@@ -103,7 +103,7 @@ export function mergeAnnotations(current, incoming, preserveLocalSets = false) {
     const local = byId.get(entry.id)
     let mark = preserveLocalSets && local?.set ? {...entry,set:local.set} : entry
     if (local) {
-      if (local.links && isNote(mark)) {
+      if (local.links) {
         const incomingLinks=mark.links
         mark={...mark,links:local.links}
         if (incomingLinks) applyLinkChanges(mark,[],incomingLinks)

@@ -1,5 +1,5 @@
 import { bindLinkEditor } from './link-editor.js'
-import { applyLinkChanges, resolveLink } from './document-links.js'
+import { applyLinkChanges, linkTitle, resolveLink } from './document-links.js'
 import {bindPenNavigation} from './pen-navigation.js'
 import {bindNotebook} from './notebook-editor.js'
 import {exportBooks,isBookFile,readBooks} from './notebook-files.js'
@@ -60,7 +60,7 @@ function cards() {
   if ($('timeline-dialog').open) return
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
-    jump:jumpTo,followLink,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:mark=>change(marks.filter(m=>m.id!==mark.id)),
+    jump:jumpTo,followLink,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:mark=>change(marks.filter(m=>m.id!==mark.id)),
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
 }
@@ -335,6 +335,23 @@ function followLink(source,link) {
   if (dest) jumpTo(dest.target ?? source,dest,true)
 }
 const editLinks=bindLinkEditor({getPdf:()=>viewer.pdf,getMarks:()=>viewer.marks})
+function editDocumentLinks(original) {
+  const doc=session, dialog=$('annotation-links-dialog')
+  const getLinks=editLinks(original,$('annotation-links-list'),$('annotation-add-link'))
+  $('annotation-link-source').textContent=linkTitle({target:original,page:original.page})
+  $('save-annotation-links').onclick=()=>{
+    const current=marks.find(mark=>mark.id===original.id)
+    if (session!==doc || !current) {dialog.close();toast('This annotation is no longer in the document.');return}
+    const links=getLinks()
+    if (links) {
+      const next={...current}
+      try {applyLinkChanges(next,original.links,links)} catch (error) {toast(error.message);return}
+      if (!change(marks.map(mark=>mark===current?next:mark))) return
+    }
+    dialog.close()
+  }
+  dialog.showModal()
+}
 bindPenNavigation($('sheets'),$('scroller'),()=>!!globalThis.MarginAndroid && ['draw','highlight'].includes(tool),step=>viewer.changeZoom(step))
 const openBook=bindNotebook({
   flush:async doc=>{await writes;if(!privateWindow && doc.saveFailed)throw Error('Local save failed.')},
@@ -526,6 +543,7 @@ async function load(file,initial=[],ticket=beginImport()) {
     savedSets=setView(setNames(savedSets.names,saved),savedSets)
     notePreview.clear()
     $('link-picker').close()
+    $('annotation-links-dialog').close()
     $('note-dialog').close()
     $('sets-dialog').close()
     $('recovery-dialog').close()

@@ -279,6 +279,8 @@ In the development build, a note can point to several places in the same PDF. Fo
 3. For a location without an annotation, choose **New PDF point**, enter a page number and tap or click the page preview. You can also enter percentages from the left and top edges. Give the point a name such as *Calibration figure* to make it easier to find again.
 4. Add more destinations, then choose **Save note** or **Save comment**. To remove a link, edit the source note, choose **Remove** beside that destination and save. Canceling the note discards pending link edits.
 
+To start from a highlight or drawing, open its **… → Edit document links** menu and choose **Save links** when finished.
+
 In the **Annotations** sidebar, expand **Document links** on a card. Choose an entry under **Links to** to jump to the destination. An orange ring marks the spot. An annotation that other notes reference also lists them under **Linked from**. Links to annotations follow their current location. Hiding or deleting the target shows **Unavailable annotation** until the target is visible again.
 
 **Export annotations** carries editable links to the same PDF on another device running a link-aware build. In an exported PDF, comment text lists the shared destinations by page, and reopening it in Margin restores links among the exported annotations. [Link migration format](docs/annotation-migration.md#format-14-and-document-links)

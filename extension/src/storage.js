@@ -165,7 +165,7 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           mergeDates(updated,latest,prior,mark)
           merged.set(mark.id,updated)
         }
-        if (prior && latest && isNote(mark) && isNote(latest) && (prior.links || latest.links || mark.links)) {
+        if (prior && compatibleMarkTypes(latest,mark) && (prior.links || latest.links || mark.links)) {
           const updated=merged.get(mark.id)
           if (latest.links) updated.links=latest.links
           else delete updated.links

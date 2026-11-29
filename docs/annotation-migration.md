@@ -170,7 +170,7 @@ The package carries current editable pages. A device’s timeline, recovery stat
 
 ## Format 14 and document links
 
-A point note, region note or passage comment can carry up to 64 destinations in `links`. An annotation reference stores the target mark’s ID. A point stores its one-based page number, its horizontal and vertical position from the displayed page’s top left (each from 0 to 1), and an optional name. For example, this list links a comment to a highlight and to a particular spot in a figure.
+Any Margin annotation can carry up to 64 destinations in `links`. An annotation reference stores the target mark’s ID. A point stores its one-based page number, its horizontal and vertical position from the displayed page’s top left (each from 0 to 1), and an optional name. For example, this list links a comment to a highlight and to a particular spot in a figure.
 
 ```json
 "links": [

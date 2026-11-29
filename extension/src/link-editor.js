@@ -5,11 +5,12 @@ const $ = id=>document.getElementById(id)
 
 export function bindLinkEditor({getPdf,getMarks}) {
   const dialog=$('link-picker'), paper=$('link-paper'), results=$('link-results')
+  let list, addButton
   let owner, links, index, choices, marksById, pdf, pageNumber, viewport, job, generation=0
 
   function listAttached() {
     const byId=new Map(getMarks().map(mark=>[mark.id,mark]))
-    $('note-links-list').replaceChildren(...links.map(link=>{
+    list.replaceChildren(...links.map(link=>{
       const row=document.createElement('li'), name=document.createElement('span'), remove=document.createElement('button')
       name.textContent=linkTitle(resolveLink(link,byId))
       remove.type='button'
@@ -19,7 +20,7 @@ export function bindLinkEditor({getPdf,getMarks}) {
       remove.onclick=()=>{
         links=links.filter(item=>item!==link)
         listAttached()
-        $('note-add-link').focus()
+        addButton.focus()
       }
       row.append(name,remove)
       return row
@@ -108,7 +109,7 @@ export function bindLinkEditor({getPdf,getMarks}) {
     $('link-attach').disabled=!!duplicate
   }
 
-  $('note-add-link').onclick=()=>{
+  function openPicker() {
     pdf=getPdf()
     if (!pdf || !owner) return
     marksById=new Map(getMarks().map(mark=>[mark.id,mark]))
@@ -176,8 +177,11 @@ export function bindLinkEditor({getPdf,getMarks}) {
     job=viewport=pageNumber=pdf=index=choices=marksById=undefined
     paper.hidden=true
   }
-  return mark=>{
+  return (mark,linkList=$('note-links-list'),add=$('note-add-link'))=>{
     owner=mark
+    list=linkList
+    addButton=add
+    add.onclick=openPicker
     const initial=mark.links ?? []
     links=initial
     listAttached()

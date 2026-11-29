@@ -245,6 +245,15 @@
     <p id="link-caption" role="status"></p>
     <div class="dialog-actions"><button type="button" class="button" data-close>Cancel</button><button type="button" id="link-attach" class="button primary" disabled>Add destination</button></div>
   </dialog>
+  <dialog id="annotation-links-dialog" aria-labelledby="annotation-links-title">
+    <div class="dialog-head"><h2 id="annotation-links-title">Edit document links</h2><button type="button" class="icon-button" data-close data-icon="close" aria-label="Close"></button></div>
+    <p id="annotation-link-source"></p>
+    <section class="note-links" aria-label="Linked destinations">
+      <div><strong>Linked destinations</strong><button type="button" class="appearance-link" id="annotation-add-link" aria-haspopup="dialog">Add link…</button></div>
+      <ul id="annotation-links-list"></ul>
+    </section>
+    <div class="dialog-actions"><button type="button" class="button" data-close>Cancel</button><button id="save-annotation-links" type="button" class="button primary">Save links</button></div>
+  </dialog>
   <dialog id="note-dialog" aria-labelledby="note-title">
     <form id="note-form">
       <div class="dialog-head"><h2 id="note-title">Add a note</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>

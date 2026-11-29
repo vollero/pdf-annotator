@@ -46,7 +46,7 @@ function fillFilter(select,values) {
   select.parentElement.hidden = !labels.size
 }
 
-export function renderCards({marks,page,currentOnly,selected,jump,followLink,openNotebook,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
+export function renderCards({marks,page,currentOnly,selected,jump,followLink,editDocumentLinks,openNotebook,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
   const container=document.getElementById('cards'), frag=document.createDocumentFragment()
   document.getElementById('annotation-count').textContent=marks.length
   const actionFilter = document.getElementById('action-filter')
@@ -196,6 +196,10 @@ export function renderCards({marks,page,currentOnly,selected,jump,followLink,ope
           more.focus({preventScroll:true})
         }
         menu.append(pin)
+      } else {
+        const links=el('button','','Edit document links')
+        links.onclick=()=>{closeCardMenus();editDocumentLinks(mark)}
+        menu.append(links)
       }
       if (isPageNote(mark)) {
         const toRegion = mark.type === 'note'

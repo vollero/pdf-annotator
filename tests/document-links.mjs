@@ -8,10 +8,10 @@ export async function checkDocumentLinks(page,downloadAnnotations,importAnnotati
   const buffer=Buffer.from(await pdf.save())
   await page.locator('#file').setInputFiles({name:'Cross references.pdf',mimeType:'application/pdf',buffer})
   await page.locator('#filename').filter({hasText:'Cross references.pdf'}).waitFor()
-  const target={id:'result',type:'highlight',page:2,text:'Measured voltage',rects:[[.2,.4,.3,.05]],color:'#ddbb66'}
+  const target={id:'result',type:'highlight',set:'Measurements',page:2,text:'Measured voltage',rects:[[.2,.4,.3,.05]],color:'#ddbb66'}
   const source={id:'comparison',type:'comment',page:1,text:'Check calculation',color:'#99bb66',
     passages:[{page:1,rects:[[.2,.2,.3,.04]],quote:'Calculated value'}]}
-  const json={format:'margin-annotations',version:3,documentSha256:createHash('sha256').update(buffer).digest('hex'),annotations:[source,target]}
+  const json={format:'margin-annotations',version:9,sets:['Measurements'],documentSha256:createHash('sha256').update(buffer).digest('hex'),annotations:[source,target]}
   await importAnnotations(page,{name:'review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(json))},'2 added')
   const card=id=>page.locator('.card').filter({has:page.locator('.card-body[data-id="'+id+'"]')})
   const edit=async()=>{await card(source.id).locator('.more').click();await card(source.id).getByRole('button',{name:'Edit comment',exact:true}).click()}
@@ -59,6 +59,20 @@ export async function checkDocumentLinks(page,downloadAnnotations,importAnnotati
   await page.locator('#note-links-list button').first().click()
   await page.locator('#note-dialog').getByRole('button',{name:'Cancel',exact:true}).click()
   assert.equal(await details.getByRole('button',{name:/Measured voltage/}).count(),1)
+  async function showMeasurements(show) {
+    await page.locator('#manage-sets').click()
+    await page.locator('#sets-dialog').getByRole('checkbox',{name:'Measurements',exact:true}).setChecked(show)
+    await page.locator('#sets-dialog').getByRole('button',{name:'Done',exact:true}).click()
+  }
+  await showMeasurements(false)
+  await details.getByRole('button',{name:'Unavailable annotation'}).waitFor()
+  await edit()
+  await open()
+  await page.locator('#link-search').fill('Measured voltage')
+  await page.locator('#link-count').filter({hasText:'No matching destinations'}).waitFor()
+  await page.locator('#link-picker').getByRole('button',{name:'Cancel',exact:true}).click()
+  await page.locator('#note-dialog').getByRole('button',{name:'Cancel',exact:true}).click()
+  await showMeasurements(true)
   await card(target.id).locator('.more').click()
   await card(target.id).getByRole('button',{name:'Delete',exact:true}).click()
   assert.equal(await details.getByRole('button',{name:'Unavailable annotation'}).isDisabled(),true)
@@ -68,4 +82,12 @@ export async function checkDocumentLinks(page,downloadAnnotations,importAnnotati
   await page.locator('#note-links-list button').first().click()
   await page.locator('#note-save').click()
   assert.equal(await from.count(),0)
+  await card(target.id).locator('.more').click()
+  await card(target.id).getByRole('button',{name:'Edit document links'}).click()
+  await page.locator('#annotation-add-link').click()
+  await page.locator('#link-search').fill('Calibration')
+  await attach()
+  await page.locator('#save-annotation-links').click()
+  const updated=JSON.parse((await downloadAnnotations(page)).buffer)
+  assert.deepEqual(updated.annotations.find(m=>m.id===target.id).links,[{page:3,point:[x,y],label:'Calibration figure'}])
 }

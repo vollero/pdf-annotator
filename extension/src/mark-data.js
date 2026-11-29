@@ -76,7 +76,7 @@ export function readMark(raw, page, pages = maxPages) {
   const {id, type, text, color} = raw
   const mark = {id, type, text, color, page}
   if (Object.hasOwn(raw,'links')) {
-    if (!isNote(mark) || !validLinks(raw.links,id,pages)) return
+    if (!validLinks(raw.links,id,pages)) return
     mark.links=raw.links
   }
   if (Object.hasOwn(raw,'notebook')) {
