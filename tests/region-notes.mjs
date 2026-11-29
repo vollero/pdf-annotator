@@ -85,7 +85,7 @@ export async function checkRegionNotes(page, downloadAnnotations, importAnnotati
   await region.waitFor()
   assert.deepEqual(await snapshot(),expected)
   await card.locator('.more').click()
-  await card.getByRole('button',{name:'Delete'}).click()
+  await card.getByRole('button',{name:'Delete',exact:true}).click()
   assert.equal(await region.count(),0)
   await importAnnotations(page,transfer,'1 added, 0 updated')
   assert.deepEqual(await snapshot(),expected)

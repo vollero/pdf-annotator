@@ -65,7 +65,7 @@ export async function checkPassageComments(page, downloadAnnotations, importAnno
   assert.equal(comment.text,'Units verified.')
   assert.equal(comment.done,true)
   await card.locator('.more').click()
-  await card.getByRole('button',{name:'Delete'}).click()
+  await card.getByRole('button',{name:'Delete',exact:true}).click()
   await importAnnotations(page,migration,'1 added, 0 updated')
   await page.locator('#save-state').getByText('Saved locally',{exact:true}).waitFor()
   await page.reload()

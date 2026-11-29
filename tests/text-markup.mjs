@@ -86,7 +86,7 @@ export async function checkTextMarkup(page, downloadAnnotations, importAnnotatio
   assert.equal(last.passages[0].quote,second)
   assert.equal(last.done,false)
   await comment.locator('.more').click()
-  await comment.getByRole('button',{name:'Delete'}).click()
+  await comment.getByRole('button',{name:'Delete',exact:true}).click()
   await importAnnotations(page,file,'1 added, 0 updated')
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   await open('Reviewed markup.pdf',await readFile(await download.path()))
