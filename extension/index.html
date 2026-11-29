@@ -30,6 +30,7 @@
       <button class="tool" data-tool="draw" data-icon="draw" aria-pressed="false" title="Draw freehand (D)">Draw</button>
       <button class="tool" data-tool="note" data-icon="note" aria-pressed="false" title="Add a note (N)">Note</button>
       <button class="tool" data-tool="region" data-icon="region" aria-pressed="false" title="Outline a region and attach a note (R)">Region</button>
+      <button class="tool" data-tool="erase" data-icon="eraser" aria-pressed="false" title="Erase a Margin annotation (E)">Erase</button>
     </div>
     <span class="divider"></span>
     <div class="palette" role="group" aria-label="Annotation color">
@@ -256,7 +257,7 @@
   </dialog>
   <dialog id="note-dialog" aria-labelledby="note-title">
     <form id="note-form">
-      <div class="dialog-head"><h2 id="note-title">Add a note</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>
+      <div class="dialog-head"><h2 id="note-title">Add a note</h2><button id="note-delete" class="delete-mark" type="button" data-icon="trash" hidden><span>Delete note</span></button><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>
       <div id="note-dates"></div>
       <blockquote id="passage-quote" aria-label="Selected passage" hidden></blockquote>
       <div class="note-label"><label for="note-text" id="note-label">Note</label><button class="appearance-link" type="button" data-note-appearance aria-haspopup="dialog">Note appearance</button></div>

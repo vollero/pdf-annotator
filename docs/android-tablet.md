@@ -16,6 +16,10 @@ Use a tablet running **Android 12 or later** with **Android System WebView 141 o
 
 The development package uses the ID `io.github.vollero.margin.dev`. CI can sign successive development builds with different keys. Before uninstalling or changing builds, use **Export annotations** and keep the original PDF. Uninstalling clears the app’s drafts. The release build uses the separate ID `io.github.vollero.margin` and has its own workspace.
 
+## Delete a PDF annotation
+
+Choose **Erase** in the PDF toolbar, then tap the highlight, drawing, note marker or region border with your pen or finger. To remove a mark from the list, tap **Delete** on its annotation card. **Undo** on the toolbar restores it, including any attached notebook. Inside a notebook, the **Stroke eraser** removes individual handwritten strokes.
+
 ## Start a handwritten notebook
 
 1. Tap **Note** and then the relevant spot on the PDF. For an equation or figure, choose **Region** and drag a box. For a passage, use **Select**, select the text, and choose **Comment**.

@@ -12,7 +12,7 @@ import { checkMarkBudget, compatibleMarkTypes, convertPageNote, isNote, readDraf
 import { exportAnnotations, mergeAnnotations } from './annotation-file.js'
 import { runPdfJob } from './pdf-job.js'
 import { decorate } from './icons.js'
-import { anchor,populateMarkupPicker } from './annotations.js'
+import { anchor,populateMarkupPicker,titles } from './annotations.js'
 import { bindPalette } from './palette.js'
 import { markupLabels, withMarkupStyle } from './markup.js'
 import { Viewer,readPDF } from './viewer.js'
@@ -60,9 +60,20 @@ function cards() {
   if ($('timeline-dialog').open) return
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
-    jump:jumpTo,followLink,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:mark=>change(marks.filter(m=>m.id!==mark.id)),
+    jump:jumpTo,followLink,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
+}
+function removeMark(mark) {
+  if (!session || timeline.active) return false
+  const current = viewer.marks.find(item=>item.id===mark.id)
+  if (!compatibleMarkTypes(current,mark)) {
+    toast('This annotation is no longer visible.')
+    return false
+  }
+  if (!change(marks.filter(item=>item.id!==current.id))) return false
+  toast(titles[current.type]+' deleted. Use Undo to restore it.')
+  return true
 }
 async function convertNote(mark) {
   const doc = session
@@ -98,7 +109,7 @@ const cancelGesture=bindGestures({
     selected=added[0].id
     change([...marks,...added.map(mark=>assignSet(mark,sets.active))],toast,revealSet(sets.active))
   },
-  note:openNote,hideNotePreview:notePreview.hideHover,notify:toast,
+  note:openNote,remove:removeMark,hideNotePreview:notePreview.hideHover,notify:toast,
   setNoteBox:(id,point,size)=>{
     selected=id
     change(marks.map(m=>{
@@ -374,6 +385,8 @@ function openNote(mark, marginSheet, details=false) {
   $('passage-quote').hidden = !comment
   $('note-label').textContent = comment ? 'Comment' : 'Note'
   $('note-save').textContent = comment ? 'Save comment' : 'Save note'
+  $('note-delete').hidden = !existing
+  $('note-delete').querySelector('span').textContent = comment ? 'Delete comment' : 'Delete '+noteTitle
   $('note-dates').replaceChildren(...(existing ? [dateLine(mark)] : []))
   $('note-text').value=mark.text
   $('note-author').value = existing ? mark.author ?? '' : privateWindow ? privateAuthor : preference('comment-author','')
@@ -392,6 +405,12 @@ function openNote(mark, marginSheet, details=false) {
   $('note-done-label').hidden = !$('track-note').checked
   $('note-dialog').showModal()
   $('note-text').focus()
+}
+$('note-delete').onclick=()=>{
+  if (noteDraft?.existing && noteDraft.session===session && removeMark(noteDraft.mark)) {
+    $('note-dialog').close()
+    $('scroller').focus({preventScroll:true})
+  }
 }
 function draftContent() {
   return {text:$('note-text').value,textFormat:$('note-markdown').checked ? 'markdown' : undefined}
@@ -780,7 +799,7 @@ $('page-layout').onchange = () => {
 }
 
 const mod=navigator.platform.includes('Mac')?'⌘':'Ctrl'
-for(const [action,key] of [['Select','V'],['Comment on selected text','C'],['Highlight','H'],['Draw','D'],['Note','N'],['Region','R'],['Pin / unpin focused note','P'],['Show / hide workspace','W'],['Zoom in / out','+ / −'],['Fit to width','0'],['Previous / next page','← / →'],['Undo',mod+' + Z'],['Redo',mod+' + Shift + Z'],['Open PDF',mod+' + O'],['Export PDF',mod+' + S']]) {
+for(const [action,key] of [['Select','V'],['Comment on selected text','C'],['Highlight','H'],['Draw','D'],['Note','N'],['Region','R'],['Erase annotation','E'],['Pin / unpin focused note','P'],['Show / hide workspace','W'],['Zoom in / out','+ / −'],['Fit to width','0'],['Previous / next page','← / →'],['Undo',mod+' + Z'],['Redo',mod+' + Shift + Z'],['Open PDF',mod+' + O'],['Export PDF',mod+' + S']]) {
   const dt=document.createElement('dt'), dd=document.createElement('dd')
   dt.textContent=action;dd.textContent=key;$('key-list').append(dt,dd)
 }
@@ -807,7 +826,7 @@ document.addEventListener('keydown',e=>{
     viewer.changeZoom(key === '0' ? 0 : key === '-' ? -1 : 1)
     return
   }
-  const toolKeys={v:'select',h:'highlight',d:'draw',n:'note',r:'region'}
+  const toolKeys={v:'select',h:'highlight',d:'draw',n:'note',r:'region',e:'erase'}
   if(toolKeys[key]) selectTool(toolKeys[key])
   if(key==='arrowleft' || key==='arrowright') {e.preventDefault();viewer.go(viewer.page+(key==='arrowright'?1:-1))}
   if(key==='escape') {closeCardMenus();selectTool('select')}

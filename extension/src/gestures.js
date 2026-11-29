@@ -64,7 +64,7 @@ function selectedPassages(viewer, range) {
   return passages
 }
 
-export function bindGestures({viewer, getTool, getColor, getStyle, add, note, setNoteBox, hideNotePreview, notify}) {
+export function bindGestures({viewer, getTool, getColor, getStyle, add, note, remove, setNoteBox, hideNotePreview, notify}) {
   const stack = document.getElementById('sheets')
   const actions = document.getElementById('selection-actions')
   let range
@@ -117,7 +117,7 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, se
       marker.removeAttribute('visibility')
       sheet.element.classList.remove('moving-note','resizing-note')
     }
-    if (sheet.element.hasPointerCapture(pointer)) sheet.element.releasePointerCapture(pointer)
+    if (sheet?.element.hasPointerCapture(pointer)) sheet.element.releasePointerCapture(pointer)
   }
 
   function dragNote(event, p) {
@@ -153,6 +153,10 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, se
 
   function move(event) {
     if (!active || event.pointerId !== active.pointer || active.textSelection) return
+    if (active.eraseTarget) {
+      if (Math.hypot(event.clientX-active.pressX,event.clientY-active.pressY)>8) reset()
+      return
+    }
     const {sheet, mark, ink} = active
     if (sheet.ink !== ink || !ink.isConnected || !sheet.element.clientWidth) return reset()
     const p = point(event, sheet.element)
@@ -179,8 +183,22 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, se
     ink.append(active.preview)
   }
 
+  const eraseTarget = node=>node?.closest('.ink > [data-id], .margin-note')
+  // In erase mode a link or margin button under the pointer must not open after the tap.
+  stack.addEventListener('click',event=>{
+    if (getTool()==='erase' && event.detail>0) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  },true)
   stack.addEventListener('pointerdown', event => {
     if (event.button !== 0 || !event.isPrimary || active && active.pointer!==event.pointerId) return
+    if (getTool()==='erase') {
+      const target = eraseTarget(event.target)
+      const mark = target && viewer.marks.find(item=>item.id===target.dataset.id)
+      if (mark) active = {eraseTarget:target,mark,pointer:event.pointerId,pressX:event.clientX,pressY:event.clientY}
+      return
+    }
     const paper = event.target.closest('.paper[data-ready="true"]')
     if (!paper) return
     const sheet = viewer.sheetFor(paper), type = getTool()
@@ -226,6 +244,13 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, se
   stack.addEventListener('pointermove', move)
   window.addEventListener('pointerup', event => {
     if (!active || event.pointerId !== active.pointer) return
+    if (active.eraseTarget) {
+      const {eraseTarget:target,mark,pressX,pressY} = active
+      reset()
+      const released = eraseTarget(document.elementFromPoint(event.clientX,event.clientY))
+      if (released===target && Math.hypot(event.clientX-pressX,event.clientY-pressY)<=8) remove(mark)
+      return
+    }
     const {mark, start, sheet, ink, textSelection} = active
     if (sheet.ink !== ink || !ink.isConnected) return reset()
     if (!textSelection) move(event)
@@ -287,7 +312,7 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, se
     }
   })
   stack.addEventListener('lostpointercapture',event=>{
-    if (event.pointerId===active?.pointer && event.target===active.sheet.element) reset()
+    if (event.pointerId===active?.pointer && event.target===active.sheet?.element) reset()
   })
   window.addEventListener('keydown',event=>{
     if (event.key==='Escape' && (active?.marker || active?.mark.type==='region')) {

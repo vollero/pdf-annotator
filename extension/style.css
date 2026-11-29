@@ -100,6 +100,11 @@ aside { background: var(--sidebar); display: flex; flex-direction: column; min-h
 #sheets:is([data-tool="draw"],[data-tool="note"],[data-tool="highlight"],[data-tool="region"]) { cursor: crosshair }
 #sheets:is([data-tool="draw"],[data-tool="note"],[data-tool="region"]) .ink { pointer-events: auto; touch-action: none }
 #sheets[data-tool="highlight"] { touch-action: none }
+#sheets[data-tool="erase"] .paper { cursor: crosshair }
+#sheets[data-tool="erase"] .ink > [data-id] { pointer-events: visiblePainted; cursor: crosshair }
+.erase-hit { display: none }
+#sheets[data-tool="erase"] .erase-hit { display: inline }
+@media (hover:hover) { #sheets[data-tool="erase"] .ink > [data-id]:hover { filter: drop-shadow(0 0 2px #a84122) } }
 #sheets[data-tool="select"] .note-marker { pointer-events: all; cursor: pointer }
 #sheets[data-tool="select"] .page-note-text .note-link { pointer-events: auto }
 #sheets[data-tool="select"] .movable-note { cursor: grab; touch-action: none; user-select: none }
@@ -164,7 +169,10 @@ body.pdf-only { grid-template-rows: minmax(0,1fr) auto }
 .card-icon { width: 24px; height: 24px; border-radius: 5px; background: color-mix(in srgb,var(--tone) 24%,white); color: color-mix(in srgb,var(--tone) 44%,#423c26); display: grid; place-items: center }
 .card-icon .icon { width: 15px; height: 15px }
 .card-title { font-size: 13px; font-weight: 650 }
-.card .more { margin-left: auto; width: 22px; height: 21px; color: #85867f }.more .icon { width: 16px }
+.delete-mark { margin-left: auto; flex: none; gap: 4px; min-height: 32px; padding: 4px 6px; font-size: 12px; color: #874632 }
+.delete-mark .icon { width: 15px; height: 15px }
+@media(pointer:coarse) { .delete-mark { min-height: 44px } }
+.card .more { flex: none; width: 22px; height: 21px; color: #85867f }.more .icon { width: 16px }
 .card-body, #note-text, #preview-text, #appearance-example, #draft-preview { font: 400 var(--note-size)/1.55 var(--note-font); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink) }
 :is(.card-body,.margin-note,.page-note-text,#preview-text,#appearance-example,#draft-preview) :is(ol,ul) { margin: 0; padding-inline-start: 1.8em }
 :is(.card-body,.margin-note,.page-note-text,#preview-text,#appearance-example,#draft-preview) code:not(pre > code) { background-color: #efede6; border-radius: 3px; padding-inline: .16em; font: .9em ui-monospace,monospace }

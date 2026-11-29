@@ -37,7 +37,15 @@ On your first launch from a new tab, Margin opens *Reading the Alps*. It already
 
 Margin accepts PDFs up to **64 MiB** and **3,000 pages**. If a scanned page exceeds the image limit (32 megapixels), open a lower-resolution copy.
 
-Click an entry in **Annotations** to jump to its mark. Open the entry’s **…** menu to edit it or delete it. **Undo** and **Redo** apply to the current editing session.
+Click an entry in **Annotations** to jump to its mark. Open the entry’s **…** menu to edit it.
+
+## Delete a note or annotation
+
+- **On the PDF**, choose **Erase** (shortcut **E**) and click or tap a Margin mark. For a region note, tap its border. Each tap removes one whole annotation. Choose **Select** (**V**) when you finish.
+- **In the Annotations sidebar**, choose **Delete** on the card for the note, highlight, drawing or comment. You can also open a saved note or comment and choose **Delete note** or **Delete comment** at the top. For a new, unsaved note, choose **Cancel**.
+- **Undo** restores a deleted annotation, including its replies, links and any attached notebook. **Redo** deletes it again. Both work in the current editing session. Use **Export PDF** to create a copy reflecting the deletion.
+
+In desktop 0.6.0 and Android 0.2.0, use the annotation card’s **… → Delete** menu.
 
 ## Organize annotations into sets
 

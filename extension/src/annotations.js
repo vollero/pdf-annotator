@@ -26,6 +26,11 @@ export function paintMark(mark, width, height, interactive = false, part = mark)
       if (dash) path.setAttribute('stroke-dasharray',dash.join(' '))
       ink.append(path)
     }
+    if (interactive) {
+      const hit = shape('g',{class:'erase-hit',fill:'transparent'})
+      for (const [x,y,w,h] of part.rects) hit.append(shape('rect',{x:x*width,y:y*height,width:w*width,height:h*height}))
+      group.append(hit)
+    }
     group.append(ink)
   } else if (part.rects) {
     const fill = shape('g',{})
@@ -37,10 +42,18 @@ export function paintMark(mark, width, height, interactive = false, part = mark)
   } else if (mark.ink) {
     group.append(shape('path',{d:inkPath(inlineStroke(mark),width,height),fill:mark.color,opacity:mark.ink.brush==='highlight'?.32:1}))
   } else if (mark.type === 'draw') {
-    group.append(shape('polyline',{
+    const line = shape('polyline',{
       points:mark.points.map(([x,y])=>[x*width,y*height].join(',')).join(' '),
       fill:'none',stroke:mark.color,'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'
-    }))
+    })
+    if (interactive) {
+      const hit = line.cloneNode(false)
+      hit.setAttribute('class','erase-hit')
+      hit.setAttribute('stroke','transparent')
+      hit.setAttribute('stroke-width','12')
+      group.append(hit)
+    }
+    group.append(line)
   }
   if (isNote(mark)) {
     let x, y
@@ -97,7 +110,7 @@ export function paintMark(mark, width, height, interactive = false, part = mark)
         marker.append(handle)
         // Reserve touches on the SVG marker for dragging. The page around it still scrolls.
         marker.addEventListener('touchstart',event=>{
-          if (!event.target.closest('a')) event.preventDefault()
+          if (marker.closest('#sheets')?.dataset.tool==='select' && !event.target.closest('a')) event.preventDefault()
         },{passive:false})
       }
       editTarget.setAttribute('tabindex','0')

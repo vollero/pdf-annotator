@@ -109,8 +109,12 @@ export function renderCards({marks,page,currentOnly,selected,jump,followLink,edi
     more.setAttribute('aria-label',title+' actions')
     more.setAttribute('aria-expanded','false')
     more.append(icon('more'))
-    head.append(symbol,el('span','card-title',title),more)
-    if (sets.names.length) head.insertBefore(el('span','card-set',setLabel(sets,mark.set ?? defaultSet)),more)
+    const del=el('button','delete-mark','Delete')
+    del.prepend(icon('trash'))
+    del.setAttribute('aria-label','Delete '+title.toLowerCase()+' on page '+part.page)
+    del.onclick=()=>{if (remove(mark)) document.getElementById('undo').focus({preventScroll:true})}
+    head.append(symbol,el('span','card-title',title),del,more)
+    if (sets.names.length) head.insertBefore(el('span','card-set',setLabel(sets,mark.set ?? defaultSet)),del)
     const content = document.createDocumentFragment()
     renderNoteText(content,mark)
     if (mark.type === 'comment') content.prepend(el('span','card-quote',quotedText(mark)))
@@ -249,10 +253,10 @@ export function renderCards({marks,page,currentOnly,selected,jump,followLink,edi
         focusActions()
       }
       menu.append(color)
-      const del=el('button','','Delete')
-      del.prepend(icon('trash'))
-      del.onclick=()=>{remove(mark);document.querySelector('[data-tool].active')?.focus()}
-      menu.append(del);card.append(menu)
+      const menuDelete=el('button','','Delete')
+      menuDelete.prepend(icon('trash'))
+      menuDelete.onclick=del.onclick
+      menu.append(menuDelete);card.append(menu)
       menu.querySelector('button,select').focus()
     }
     frag.append(card)
