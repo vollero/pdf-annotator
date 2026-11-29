@@ -17,7 +17,7 @@ Already using Margin? Keep the existing installation folder when you upgrade so 
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-Handwritten notebooks are included in **Margin 0.5.0 for desktop**. On Android, use a tablet running **Android 12 or later** with **WebView 141 or later**. The tablet guide covers installation, pen controls and moving a notebook between devices. [Android installation and notebook guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.2.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -272,7 +272,7 @@ Margin starts with 18 px sans serif text and a Comfortable box. It remembers you
 
 ## Link a comment to other places in the PDF
 
-In the development build, a note can point to several places in the same PDF. For example, attach a comment to a calculation, link the measured value on page 2, then link the figure that explains it on page 5.
+A note can point to several places in the same PDF. For example, attach a comment to a calculation, link the measured value on page 2, then link the figure that explains it on page 5.
 
 1. Open a point note, region note or passage comment and choose **Linked destinations → Add link…**.
 2. Choose **Document registry** to find an existing annotation or a previously linked PDF point. Search by text, page, author or tag. Select a suggestion to see its page and the exact location before choosing **Add destination**.
@@ -283,12 +283,12 @@ To start from a highlight or drawing, open its **… → Edit document links** m
 
 In the **Annotations** sidebar, expand **Document links** on a card. Choose an entry under **Links to** to jump to the destination. An orange ring marks the spot. An annotation that other notes reference also lists them under **Linked from**. Links to annotations follow their current location. Hiding or deleting the target shows **Unavailable annotation** until the target is visible again.
 
-**Export annotations** carries editable links to the same PDF on another device running a link-aware build. In an exported PDF, comment text lists the shared destinations by page, and reopening it in Margin restores links among the exported annotations. [Link migration format](docs/annotation-migration.md#format-14-and-document-links)
+**Export annotations** carries editable links to the same PDF on another device running desktop Margin 0.6.0 or Android Margin 0.2.0 or later. In an exported PDF, comment text lists the shared destinations by page, and reopening it in Margin restores links among the exported annotations. [Link migration format](docs/annotation-migration.md#format-14-and-document-links)
 
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.5.0** reads annotation formats 1–13, including files from earlier releases. Use this version or later to import handwritten notebooks or pressure-sensitive ink. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.6.0** and Android **0.2.0** read formats 1–14, including existing notebooks and older annotation files. Exports containing document links require format 14. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)
@@ -313,7 +313,7 @@ Margin remembers your scrolling mode and workspace visibility the next time you 
 
 1. Download the stable ZIP and extract it. If you want a backup, choose **Export annotations** for each open PDF and keep the exported file with the exact PDF you used. [Download Margin](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip)
 2. Close the Margin tabs. Copy the extracted files into the **same Margin folder** you originally loaded, replacing the old files. Check that `manifest.json` is directly inside that folder.
-3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.5.0**. Reopen the original PDF to continue your draft.
+3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.6.0**. Reopen the original PDF to continue your draft.
 
 If you removed or replaced a note in a PDF exported with an earlier version, open that file in the updated extension and export a fresh copy before sharing it. [Security review](docs/security-review.md)
 

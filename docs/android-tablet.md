@@ -4,7 +4,7 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Signed builds appear under **Margin Android** on the releases page. Open the release, download **margin-android.apk** from **Assets**, then tap the downloaded file. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [GitHub releases](https://github.com/vollero/pdf-annotator/releases)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.0/margin-android.apk)
 
 **Moving from a development build?** In the development app, open each PDF and choose **Export annotations**. The release app has its own workspace. Open the same original PDF in the release app and choose **Import annotations** before removing the development app.
 
@@ -36,7 +36,7 @@ The development package uses the ID `io.github.vollero.margin.dev`. CI can sign 
 
 | What you need | What to choose |
 | --- | --- |
-| Continue writing on another device | **Annotations → Export annotations** creates a `.marginbook` when the document has a notebook. Open the exact same source PDF in the Android app or desktop Margin 0.5.0 and use **Import annotations**. |
+| Continue writing on another device | **Annotations → Export annotations** creates a `.marginbook` when the document has a notebook. Open the exact same source PDF in Android Margin 0.2.0 or desktop Margin 0.6.0 or later and use **Import annotations**. |
 | Give someone a printable derivation | In **Export notebooks**, select one or more titles and choose **Save selected as PDF**. **Save page PDF** exports just the displayed sheet. The heading identifies the source file and PDF page. |
 | Send the annotated source PDF | Choose **Export PDF** in the main workspace. It includes visible source-page marks and notebook anchor comments. Export the handwritten pages separately for readers who need them. |
 

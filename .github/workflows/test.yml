@@ -78,11 +78,13 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          This version adds linked handwritten notebooks with editable pressure ink, page tools and notebook PDF export. Import and export .marginbook packages to exchange a notebook with the Android tablet build. Earlier Margin annotation files can still be opened. To move your drafts to this version, keep your existing installation folder and the original PDFs.
+          A comment can now refer to several annotations or exact spots in the same PDF. Open **Linked destinations → Add link…**, search the document registry or tap a new point, then preview it before saving. Open **Document links** in the sidebar to follow a reference or see which annotations link back.
+
+          To move linked annotations between devices, export annotations and import them against the same original PDF in desktop Margin 0.6.0 or Android Margin 0.2.0 or later. Earlier annotation files still open.
 
           **Install or update.** Download **margin-pdf-annotator.zip** under **Assets** and extract it. For a first installation, choose **Load unpacked** at **chrome://extensions** and select the **Margin** folder. To update, replace the files in your existing Margin folder and click **Reload** on its extension card.
 
-          [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Timeline guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#travel-through-annotation-dates)
+          [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Document linking guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#link-a-comment-to-other-places-in-the-pdf)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip "${release_flags[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
