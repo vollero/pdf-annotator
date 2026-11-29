@@ -86,7 +86,8 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
       try { save() } catch (error) { tx.abort(); reject(error) }
     }
     function save() {
-      const merged = new Map((lookup.result ?? before).map(mark => [mark.id,mark]))
+      const previousMarks = lookup.result ?? before
+      const merged = new Map(previousMarks.map(mark => [mark.id,mark]))
       for (const mark of removed) merged.delete(mark.id)
       for (const mark of changed) {
         const prior = old.get(mark.id), latest = merged.get(mark.id)
@@ -172,10 +173,13 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           if (prior.links!==mark.links) applyLinkChanges(updated,prior.links,mark.links)
         }
       }
-      const result = [...merged.values()]
+      // Undo can restore a mark underneath another one. Map.set appends restored IDs.
+      // Honor the requested stacking order unless another tab changed the list in the meantime.
+      const sameOrder = previousMarks.length===before.length && previousMarks.every((mark,i)=>mark.id===before[i].id)
+      const result = sameOrder ? after.map(mark=>merged.get(mark.id)) : [...merged.values()]
       // Concurrent imports can each fit the limit on their own.
       checkMarkBudget(result)
-      const previousMarks = lookup.result ?? before, previousSets = currentSets.result ?? beforeSets
+      const previousSets = currentSets.result ?? beforeSets
       savedSets = mergeSetViews(previousSets,beforeSets,afterSets,result)
       const serialized = JSON.stringify(result)
       concurrent = serialized !== JSON.stringify(after) || JSON.stringify(savedSets) !== JSON.stringify(afterSets)
