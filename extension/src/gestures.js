@@ -315,7 +315,7 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, re
     if (event.pointerId===active?.pointer && event.target===active.sheet?.element) reset()
   })
   window.addEventListener('keydown',event=>{
-    if (event.key==='Escape' && (active?.marker || active?.mark.type==='region')) {
+    if (event.key==='Escape' && (active?.eraseTarget || active?.marker || active?.mark.type==='region')) {
       event.preventDefault()
       event.stopPropagation()
       reset()

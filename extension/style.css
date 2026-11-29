@@ -101,6 +101,8 @@ aside { background: var(--sidebar); display: flex; flex-direction: column; min-h
 #sheets:is([data-tool="draw"],[data-tool="note"],[data-tool="region"]) .ink { pointer-events: auto; touch-action: none }
 #sheets[data-tool="highlight"] { touch-action: none }
 #sheets[data-tool="erase"] .paper { cursor: crosshair }
+#sheets[data-tool="erase"] .textLayer { pointer-events: none; user-select: none }
+#sheets[data-tool="erase"] .ink > [data-id] > path { stroke: transparent; stroke-width: 8 }
 #sheets[data-tool="erase"] .ink > [data-id] { pointer-events: visiblePainted; cursor: crosshair }
 .erase-hit { display: none }
 #sheets[data-tool="erase"] .erase-hit { display: inline }

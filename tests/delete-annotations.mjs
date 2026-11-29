@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { PDFDocument } from 'pdf-lib'
+import { exportAnnotations } from '../extension/src/annotation-file.js'
 
 export async function checkDeletion(page,downloadAnnotations,importAnnotations) {
   const pdf=await PDFDocument.create()
@@ -17,8 +18,8 @@ export async function checkDeletion(page,downloadAnnotations,importAnnotations) 
   const comment={id:'comment',type:'comment',text:'Both passages',passages:[
     {page:1,quote:'First',rects:[[.20,.08,.10,.04]]},{page:2,quote:'Second',rects:[[.20,.08,.10,.04]]}]}
   const annotations=[highlight,drawing,region,note,comment].map(m=>({...m,color:'#c9893b',page:1}))
-  const data={format:'margin-annotations',version:14,documentSha256:createHash('sha256').update(buffer).digest('hex'),annotations}
-  await importAnnotations(page,{name:'deletions.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))},'5 added')
+  const file=exportAnnotations(createHash('sha256').update(buffer).digest('hex'),2,annotations)
+  await importAnnotations(page,{name:'deletions.json',mimeType:'application/json',buffer:Buffer.from(await file.arrayBuffer())},'5 added')
   const paper=page.locator('.paper.current[data-ready="true"]')
   const card=id=>page.locator('.card').filter({has:page.locator('.card-body[data-id="'+id+'"]')})
   const mark=id=>paper.locator('.ink > [data-id="'+id+'"]')
