@@ -6,8 +6,12 @@ import {setTimeout as sleep} from 'node:timers/promises'
 const id='io.github.vollero.margin.dev'
 const adb=(...args)=>execFileSync('adb',args,{encoding:'utf8',timeout:20000}).trim()
 async function tapPickerItem(matches,navigateDownloads=false) {
-  let xml='',openedDrawer=false,openedDownloads=false
+  let xml='',openedDrawer=false,openedDownloads=false,selected=false
+  const foreground=()=>adb('shell','dumpsys','activity','activities').split('\n').find(line=>/topResumedActivity=ActivityRecord/.test(line)) ?? ''
   for(let i=0;i<12;i++) {
+    const top=foreground()
+    if (selected && top.includes(id+'/')) return
+    if (!top.includes('documentsui')) {await sleep(500);continue}
     const file='/data/local/tmp/margin-ui-'+i+'.xml'
     try {
       const result=adb('shell','uiautomator','dump',file)
@@ -15,7 +19,8 @@ async function tapPickerItem(matches,navigateDownloads=false) {
       xml=adb('shell','cat',file)
     } catch {await sleep(600);continue}
     const nodes=Array.from(xml.matchAll(/<node\b[^>]*>/g),m=>m[0])
-    const target=nodes.find(matches)
+    const confirm=selected && navigateDownloads && nodes.find(n=>/text="Open"/i.test(n) && /clickable="true"/.test(n) && /enabled="true"/.test(n))
+    const target=confirm || nodes.find(matches)
     // A busy emulator can put a launcher or System UI alert over DocumentsUI.
     let fallback = nodes.some(n=>/text="(?:Pixel Launcher|System UI) isn't responding"/i.test(n))
       ? nodes.find(n=>/text="Wait"/i.test(n)) : undefined
@@ -30,7 +35,7 @@ async function tapPickerItem(matches,navigateDownloads=false) {
       if(!coords)continue
       const [,x,y,u,v]=coords.map(Number)
       adb('shell','input','tap',String((x+u)>>1),String((y+v)>>1))
-      if(target)return
+      if(target)selected=true
     }
     await sleep(500)
   }
