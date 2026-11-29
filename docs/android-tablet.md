@@ -4,7 +4,7 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.0/margin-android.apk)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.1 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.1/margin-android.apk)
 
 **Moving from a development build?** In the development app, open each PDF and choose **Export annotations**. The release app has its own workspace. Open the same original PDF in the release app and choose **Import annotations** before removing the development app.
 

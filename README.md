@@ -17,7 +17,7 @@ Already using Margin? Keep the existing installation folder when you upgrade so 
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.2.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.2.1 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.1/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -40,6 +40,8 @@ Margin accepts PDFs up to **64 MiB** and **3,000 pages**. If a scanned page exce
 Click an entry in **Annotations** to jump to its mark. Open the entry’s **…** menu to edit it.
 
 ## Delete a note or annotation
+
+In desktop 0.6.1 and Android 0.2.1, you can remove any Margin annotation directly on the page or from the sidebar.
 
 - **On the PDF**, choose **Erase** (shortcut **E**) and click or tap a Margin mark. For a region note, tap its border. Each tap removes one whole annotation. Choose **Select** (**V**) when you finish.
 - **In the Annotations sidebar**, choose **Delete** on the card for the note, highlight, drawing or comment. You can also open a saved note or comment and choose **Delete note** or **Delete comment** at the top. For a new, unsaved note, choose **Cancel**.
@@ -321,7 +323,7 @@ Margin remembers your scrolling mode and workspace visibility the next time you 
 
 1. Download the stable ZIP and extract it. If you want a backup, choose **Export annotations** for each open PDF and keep the exported file with the exact PDF you used. [Download Margin](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip)
 2. Close the Margin tabs. Copy the extracted files into the **same Margin folder** you originally loaded, replacing the old files. Check that `manifest.json` is directly inside that folder.
-3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.6.0**. Reopen the original PDF to continue your draft.
+3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.6.1**. Reopen the original PDF to continue your draft.
 
 If you removed or replaced a note in a PDF exported with an earlier version, open that file in the updated extension and export a fresh copy before sharing it. [Security review](docs/security-review.md)
 

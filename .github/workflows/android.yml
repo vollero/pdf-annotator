@@ -93,11 +93,11 @@ jobs:
           flags=(--latest=false)
           if [[ "${GITHUB_REF_NAME#android-v}" == *-* ]]; then flags+=(--prerelease); fi
           cat > "$RUNNER_TEMP/margin-android-release.md" <<EOF
-          Link a note to several places in one PDF. Open **Linked destinations → Add link…** to search existing annotations or name a new point. Tap a suggestion to preview its location. Follow saved links in the **Annotations** sidebar.
+          Choose **Erase** in the PDF toolbar and tap a Margin note, highlight or drawing with your pen or finger. You can also choose **Delete** on an annotation card or in the note editor. **Undo** restores the mark and any attached notebook.
 
-          **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace. To transfer linked annotations, use **Export annotations** and open the same original PDF in Android Margin 0.2.0 or desktop Margin 0.6.0 or later.
+          **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace.
 
-          [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Document linking guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#link-a-comment-to-other-places-in-the-pdf)
+          [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-android.apk margin-android.apk.sha256 --verify-tag "${flags[@]}" \
             --title "Margin Android ${GITHUB_REF_NAME#android-v}" \
