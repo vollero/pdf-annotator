@@ -16,8 +16,10 @@ async function tapPickerItem(matches,navigateDownloads=false) {
     } catch {await sleep(600);continue}
     const nodes=Array.from(xml.matchAll(/<node\b[^>]*>/g),m=>m[0])
     const target=nodes.find(matches)
-    let fallback
-    if(!target && navigateDownloads && !openedDownloads) {
+    // A busy emulator can put a launcher or System UI alert over DocumentsUI.
+    let fallback = nodes.some(n=>/text="(?:Pixel Launcher|System UI) isn't responding"/i.test(n))
+      ? nodes.find(n=>/text="Wait"/i.test(n)) : undefined
+    if(!target && !fallback && navigateDownloads && !openedDownloads) {
       fallback=nodes.find(n=>/text="Downloads"/i.test(n) && /clickable="true"/.test(n))
       if(fallback)openedDownloads=true
       else if(!openedDrawer){fallback=nodes.find(n=>/content-desc="Show roots"/i.test(n));openedDrawer=!!fallback}
@@ -94,9 +96,15 @@ const touch=await page.context().newCDPSession(page)
 await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:boundsOnPage.x+4,y:boundsOnPage.y+4}]})
 await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
 await notebookCard.waitFor({state:'detached'})
+await page.locator('#save-state').filter({hasText:'Saved locally'}).waitFor()
+console.log('Deleted the notebook note from its card, restored it with Undo, and erased it with a touch on the PDF.')
 await page.locator('#import-annotations').click()
 await tapPickerItem(node=>/text="Reading the Alps\.marginbook(?:\.bin)?"/i.test(node),true)
-await page.locator('#toast').filter({hasText:'1 added'}).waitFor()
+await notebookCard.waitFor({timeout:60000}).catch(async error=>{
+  console.error('After import:',await page.locator('#toast').textContent(),await page.locator('#save-state').textContent())
+  throw error
+})
+assert.match(await page.locator('#toast').textContent(),/1 added/)
 await page.getByRole('button',{name:'Open notebook · 1 page'}).click()
 await page.locator('#book-sheet path').waitFor()
 await page.locator('#book-close').click()
