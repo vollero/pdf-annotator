@@ -13,7 +13,9 @@ For pictures of the **Load unpacked** button and pin menu, see [Chrome’s illus
 
 Already using Margin? Keep the existing installation folder when you upgrade so Chromium can reopen your drafts. [Update Margin](#update-margin)
 
-**Try the release candidate.** To mark selected text or attach a note from the menu beside the passage, download the candidate for your device and use the same installation steps. [Chromium 0.6.2-rc.3 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.3/margin-pdf-annotator.zip) · [Android 0.2.2-rc.3 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.3/margin-android.apk) · [Using the selection menu](#mark-text-with-different-styles)
+The Chrome Web Store submission is in preparation. The ZIP above is the current public installation route. [Chrome privacy policy](PRIVACY.md)
+
+**Try the release candidate.** To mark selected text or attach a note from the menu beside the passage, download the candidate for your device and use the same installation steps. [Chrome and Chromium 0.6.2-rc.4 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.4/margin-pdf-annotator.zip) · [Android 0.2.2-rc.3 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.3/margin-android.apk) · [Using the selection menu](#mark-text-with-different-styles)
 
 ### Verify a download
 
@@ -52,7 +54,7 @@ On your first launch from a new tab, Margin opens *Reading the Alps*. It already
 ## Open your own PDF
 
 - **From your computer.** Click **Open PDF** in the editor or drag a PDF onto the page.
-- **From a website.** While viewing a PDF whose address path ends in `.pdf`, click Margin in the browser toolbar or Extensions menu. It opens that document in a new editor tab. Margin requests the clicked address without cookies. If the site requires a login, redirects to a download, or uses its own viewer, download the PDF there and use **Open PDF**.
+- **From a website.** While viewing a PDF whose address path ends in `.pdf`, click Margin in the browser toolbar or Extensions menu. It opens that document in a new editor tab. Margin requests the clicked address without cookies. From desktop 0.6.2-rc.4, remote PDFs opened this way require HTTPS. For an HTTP-only site, save a copy and choose **Open PDF**. If the site requires a login, redirects to a download, or uses its own viewer, download the PDF there and use **Open PDF**.
 - **On a scanned page,** use **Region** to attach a note to an area, **Draw** for freehand marks, or choose **Highlight** and drag from a blank spot to mark a rectangular area.
 
 Margin accepts PDFs up to **64 MiB** and **3,000 pages**. If a scanned page exceeds the image limit (32 megapixels), open a lower-resolution copy.
@@ -370,6 +372,8 @@ With Node.js 24 installed, run these commands in a clone of this repository.
 npm ci
 npm run build
 ```
+
+To prepare a publisher upload, install Python 3 and run `npm run package:store`. The ZIP, listing text, artwork and reviewer instructions are described in the [Chrome Web Store submission guide](CHROMEWEBSTORE.md).
 
 Load the generated `dist` folder with **Load unpacked**. After a source change, rebuild and click **Reload** on the extension card. Run the unit and Chromium integration tests with the following commands.
 

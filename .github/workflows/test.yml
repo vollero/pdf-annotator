@@ -92,6 +92,16 @@ jobs:
       - run: npm run test:browser
         env:
           MARGIN_STORE_SCREENSHOT_PATH: ${{ github.workspace }}/artifacts/chrome-web-store/editor.png
+      - name: Check the same upload on the minimum Chrome version
+        run: |
+          milestone=$(jq -r '.minimum_chrome_version' "$MARGIN_EXTENSION_DIR/manifest.json")
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --retry 3 -o milestones.json https://googlechromelabs.github.io/chrome-for-testing/latest-versions-per-milestone-with-downloads.json
+          url=$(jq -er --arg m "$milestone" '.milestones[$m].downloads.chrome[] | select(.platform == "linux64").url' milestones.json)
+          curl --fail --location --silent --show-error --retry 3 -o minimum.zip "$url"
+          unzip -q minimum.zip -d minimum
+          cd "$GITHUB_WORKSPACE"
+          CHROMIUM_PATH="$RUNNER_TEMP/minimum/chrome-linux64/chrome" node tests/chrome-minimum.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: chrome-web-store

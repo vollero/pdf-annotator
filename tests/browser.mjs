@@ -214,6 +214,16 @@ try {
   await checkDocumentLinks(page,downloadAnnotations,importAnnotations)
   await checkLinkedNotePreview(page,importAnnotations)
   await checkDeletion(page,downloadAnnotations,importAnnotations)
+  // A cleartext PDF address on a remote host must be blocked by the extension policy.
+  const blocked = await page.evaluate(() => new Promise((resolve,reject) => {
+    const timeout = setTimeout(() => reject(Error('Missing CSP violation for remote HTTP')),5000)
+    document.addEventListener('securitypolicyviolation', event => {
+      clearTimeout(timeout)
+      resolve({directive:event.effectiveDirective,origin:new URL(event.blockedURI).origin})
+    }, {once:true})
+    fetch('http://remote-pdf.invalid/review.pdf').catch(() => {})
+  }))
+  assert.deepEqual(blocked,{directive:'connect-src',origin:'http://remote-pdf.invalid'})
   // Exercise the toolbar's temporary host grant on a real PDF response with no CORS headers.
   const remote=await PDFDocument.create()
   remote.addPage([360,480])
