@@ -60,9 +60,46 @@ jobs:
             margin-editor.png
           if-no-files-found: error
           retention-days: 7
+  chrome-store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run package:store
+      - name: Verify and extract the upload
+        working-directory: artifacts/chrome-web-store
+        run: |
+          sha256sum --check --strict margin-chrome-web-store.zip.sha256
+          unzip -q margin-chrome-web-store.zip -d "$RUNNER_TEMP/store-install"
+          diff -qr "$GITHUB_WORKSPACE/dist" "$RUNNER_TEMP/store-install"
+          echo "MARGIN_EXTENSION_DIR=$RUNNER_TEMP/store-install" >> "$GITHUB_ENV"
+      - name: Install the stable channel of Google Chrome for Testing
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --retry 3 -o channels.json https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json
+          url=$(jq -er '.channels.Stable.downloads.chrome[] | select(.platform == "linux64").url' channels.json)
+          curl --fail --location --silent --show-error --retry 3 -o chrome.zip "$url"
+          unzip -q chrome.zip
+          ./chrome-linux64/chrome --version
+          echo "CHROMIUM_PATH=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
+      - run: npm run test:browser
+        env:
+          MARGIN_STORE_SCREENSHOT_PATH: ${{ github.workspace }}/artifacts/chrome-web-store/editor.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: chrome-web-store
+          path: artifacts/chrome-web-store/
+          if-no-files-found: error
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: [test, chrome-store]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -70,11 +107,15 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: tested-release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: chrome-web-store
       - name: Verify and publish the tested ZIP and its SHA-256 checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check --strict margin-pdf-annotator.zip.sha256
+          sha256sum --check --strict margin-chrome-web-store.zip.sha256
           release_flags=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             release_flags+=(--prerelease --latest=false)
@@ -86,8 +127,11 @@ jobs:
 
           **Install or update.** Download **margin-pdf-annotator.zip** under **Assets** and extract it. For a first installation, choose **Load unpacked** at **chrome://extensions** and select the **Margin** folder. To update, replace the files in your existing Margin folder and click **Reload** on its extension card.
 
+          **Chrome Web Store submission.** The publisher upload is **margin-chrome-web-store.zip**. It has been tested in the stable channel of Google Chrome for Testing. [Listing, images and review instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHROMEWEBSTORE.md).
+
           [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
-          gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip margin-pdf-annotator.zip.sha256 "${release_flags[@]}" \
+          gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip margin-pdf-annotator.zip.sha256 \
+            margin-chrome-web-store.zip margin-chrome-web-store.zip.sha256 "${release_flags[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Margin ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/margin-release.md"

@@ -77,6 +77,13 @@ try {
   assert.equal(await page.locator('.thumbnail').count(),3)
   const sampleText=page.locator('.paper.current .textLayer span').filter({hasText:'Every ridge holds'})
   await sampleText.first().waitFor()
+  if (process.env.MARGIN_STORE_SCREENSHOT_PATH) {
+    await page.setViewportSize({width:1280,height:800})
+    await ready()
+    await page.locator('.thumbnail canvas').nth(2).waitFor()
+    await page.evaluate(()=>document.fonts.ready)
+    await page.screenshot({path:process.env.MARGIN_STORE_SCREENSHOT_PATH,animations:'disabled'})
+  }
   for (const width of [760,1360]) {
     await page.setViewportSize({width,height:920})
     const panel = await page.locator('#annotations-panel').boundingBox()
