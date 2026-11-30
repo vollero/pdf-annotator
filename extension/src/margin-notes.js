@@ -44,7 +44,7 @@ export function clearMargins(sheet) {
   sheet.marginEntries = undefined
 }
 
-export function showMargins(sheet, sides, edit) {
+export function showMargins(sheet, sides, edit, destinations) {
   if (sides === sheet.marginEntries) return
   clearMargins(sheet)
   if (!sides) return
@@ -59,7 +59,8 @@ export function showMargins(sheet, sides, edit) {
     const entries = notes.slice().sort((a,b) => a.y - b.y).map(({mark,y}) => {
       const content = document.createElement('span')
       const status = noteStatus(mark)
-      renderNoteText(content,mark,status)
+      renderNoteText(content,mark,status,true,destinations.create)
+      destinations.append(content,mark)
       const label = 'Edit margin note'
       const {element,button} = wrapNoteAction(content,label,()=>edit(mark,sheet))
       element.className = 'margin-note'

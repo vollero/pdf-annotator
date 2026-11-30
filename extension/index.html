@@ -57,6 +57,7 @@
         <div class="preview-bar">
           <span id="preview-source"></span>
           <button type="button" id="preview-pin" data-icon="pin"><span>Pin preview</span></button>
+          <button type="button" id="preview-erase" class="icon-button" data-icon="eraser" title="Erase annotation" aria-label="Erase annotation"></button>
         </div>
         <div id="preview-text" role="tooltip"></div>
       </div>
@@ -223,6 +224,11 @@
     <details><summary>Export notebooks</summary><label>Notebooks <select multiple id="book-exports"></select></label><button id="book-print">Save selected as PDF</button><button id="book-print-page">Save page PDF</button></details>
     <output id="book-status" role="status"></output><button id="book-retry">Retry page save</button>
     </section></div></dialog>
+  <aside id="destination-tooltip" popover="manual" role="tooltip"></aside>
+  <dialog id="destination-visit" aria-labelledby="visit-title">
+    <h2 id="visit-title"></h2><div id="visit-text"></div>
+    <button class="button" type="button" data-close autofocus>Back to editing</button>
+  </dialog>
   <dialog id="link-picker" aria-labelledby="link-picker-title">
     <div class="dialog-head"><h2 id="link-picker-title">Choose a link destination</h2><button type="button" class="icon-button" data-close data-icon="close" aria-label="Close link picker"></button></div>
     <label for="link-mode">Destination</label>

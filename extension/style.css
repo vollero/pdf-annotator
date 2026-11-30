@@ -103,9 +103,9 @@ aside { background: var(--sidebar); display: flex; flex-direction: column; min-h
 #sheets[data-tool="erase"] .paper { cursor: crosshair }
 #sheets[data-tool="erase"] .textLayer { pointer-events: none; user-select: none }
 #sheets[data-tool="erase"] .ink > [data-id] > path { stroke: transparent; stroke-width: 8 }
-#sheets[data-tool="erase"] .ink > [data-id] { pointer-events: visiblePainted; cursor: crosshair }
+#sheets.find-annotation .ink > [data-id],#sheets[data-tool="erase"] .ink > [data-id] { pointer-events: visiblePainted; cursor: crosshair }
 .erase-hit { display: none }
-#sheets[data-tool="erase"] .erase-hit { display: inline }
+#sheets.find-annotation .erase-hit,#sheets[data-tool="erase"] .erase-hit { display: inline }
 @media (hover:hover) { #sheets[data-tool="erase"] .ink > [data-id]:hover { filter: drop-shadow(0 0 2px #a84122) } }
 #sheets[data-tool="select"] .note-marker { pointer-events: all; cursor: pointer }
 #sheets[data-tool="select"] .page-note-text .note-link { pointer-events: auto }
@@ -222,6 +222,8 @@ dialog::backdrop { background: #26272050 }.dialog-head,.dialog-actions { display
 #note-preview { --preview-height: min(calc(var(--note-lines) * var(--note-size) * 1.55 + 56px), 38dvh); position: fixed; z-index: 7; display: flex; flex-direction: column; gap: 5px; overflow: hidden; max-width: calc(100vw - 16px); max-height: var(--preview-height); border-left: 3px solid var(--tone); box-shadow: 0 3px 14px #28271b20 }
 #note-preview.pinned { position: absolute; inset: 8px 8px auto auto; max-width: calc(100% - 16px); max-height: min(calc(100% - 16px), var(--preview-height)); z-index: 3 }
 .preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted) }
+#preview-source { flex: 1; min-width: 0; overflow-wrap: anywhere }
+#preview-erase { flex: none; color: #874632 }
 #preview-pin { flex: none; padding: 4px 7px; gap: 4px; border: 1px solid var(--line); font: 600 12px/1.25 system-ui, sans-serif; background: #fff }
 #preview-pin .icon { width: 14px; height: 14px }
 #preview-text { min-height: 0; overflow: auto; overscroll-behavior: contain }
@@ -307,6 +309,20 @@ body.dragging #stage { outline: 3px dashed var(--accent); outline-offset: -6px }
 .note-links > div,.note-links li { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .note-links ul { margin: 0; padding: 0; list-style: none }
 .note-links li { margin-top: 6px; overflow-wrap: anywhere }
+.note-destinations { display: block; margin-top: .4em }
+.note-destinations > * { display: block; width: fit-content }
+.note-link[aria-disabled="true"] { color: var(--muted); cursor: default; text-decoration: none }
+.note-links li { flex-wrap: wrap; justify-content: flex-end }
+.note-links li > :first-child { flex: 1 1 12em; min-width: 0 }
+#destination-tooltip,#destination-visit { box-sizing: border-box; width: min(var(--note-panel),calc(100vw - 12px)); max-height: 40dvh; overflow: auto; padding: 10px 14px; border: 1px solid var(--line); border-inline-start: 3px solid var(--tone,var(--accent)); border-radius: 8px; box-shadow: 0 4px 16px #28271b26; background: #fffdf5; color: var(--ink); overflow-wrap: anywhere }
+#destination-tooltip { margin: 0; position: fixed; inset: auto; pointer-events: none }
+#destination-tooltip > strong,#visit-title { font-size: 13px; color: var(--muted) }
+#destination-tooltip div,#visit-text { white-space: pre-wrap; font: 400 var(--note-size)/1.45 var(--note-font) }
+#destination-visit { position: fixed; inset: 8px 8px auto auto; margin: 0 }
+#visit-title { margin: 0 0 6px }
+#destination-visit .button { margin-top: 8px }
+dialog.visiting-destination { visibility: hidden }
+dialog.visiting-destination::backdrop,#destination-visit::backdrop { background: transparent }
 .card-links { margin: 7px 0; font-size: 13px }
 .card-links summary { cursor: pointer }
 .card-links strong,.card-links button { display: block; margin-top: 6px; text-align: start; overflow-wrap: anywhere }

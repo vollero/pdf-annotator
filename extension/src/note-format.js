@@ -51,6 +51,15 @@ function writeTokens(tokens, parent, output, depth = 0, indent = '', style = {})
         write?.(token.raw,style)
         break
       case 'link': {
+        if (token.href.startsWith('#annotation-')) {
+          let id
+          try { id=decodeURIComponent(token.href.slice('#annotation-'.length)) } catch { /* Invalid fragments stay inert. */ }
+          const ref=id && output.mark.links?.find(link=>link.annotation===id)
+          const element=parent && ref && output.create?.(output.mark,ref)
+          if (element) { element.replaceChildren(); parent.append(element) }
+          writeTokens(token.tokens,element || parent,output,depth+1,indent,style)
+          break
+        }
         if (!isWebAddress(token.href)) { text(token.raw); break }
         const link = output.links ? child('a') : null
         if (link) {
@@ -116,19 +125,19 @@ function writeTokens(tokens, parent, output, depth = 0, indent = '', style = {})
 export function readableNoteText(mark) {
   if (mark.textFormat !== 'markdown') return mark.text
   const parts = []
-  writeTokens(noteTokens(mark),null,{write:value => parts.push(value)})
+  writeTokens(noteTokens(mark),null,{mark,write:value => parts.push(value)})
   return parts.join('')
 }
 
 export function noteTextRuns(mark, status) {
   const runs = status ? [{text:status+' · '}] : []
   if (mark.textFormat === 'markdown') {
-    writeTokens(noteTokens(mark),null,{write:(text,style) => runs.push({text,...style})})
+    writeTokens(noteTokens(mark),null,{mark,write:(text,style) => runs.push({text,...style})})
   } else runs.push({text:mark.text})
   return runs
 }
 
-export function renderNoteText(target, mark, status = '', links = true) {
+export function renderNoteText(target, mark, status = '', links = true, create) {
   const prefix = status ? status+' · ' : ''
   if (mark.textFormat !== 'markdown') {
     target.textContent = prefix + mark.text
@@ -136,6 +145,6 @@ export function renderNoteText(target, mark, status = '', links = true) {
   }
   const fragment = document.createDocumentFragment()
   if (prefix) fragment.append(prefix)
-  writeTokens(noteTokens(mark),fragment,{links})
+  writeTokens(noteTokens(mark),fragment,{links,mark,create:links ? create : undefined})
   target.replaceChildren(fragment)
 }

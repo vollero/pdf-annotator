@@ -3,16 +3,25 @@ import { linkKey, linkTitle, maxLinks, resolveLink, validLinks } from './documen
 
 const $ = id=>document.getElementById(id)
 
-export function bindLinkEditor({getPdf,getMarks}) {
+export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onChange}) {
   const dialog=$('link-picker'), paper=$('link-paper'), results=$('link-results')
   let list, addButton
   let owner, links, index, choices, marksById, pdf, pageNumber, viewport, job, generation=0
 
   function listAttached() {
-    const byId=new Map(getMarks().map(mark=>[mark.id,mark]))
+    if (!list) return
     list.replaceChildren(...links.map(link=>{
-      const row=document.createElement('li'), name=document.createElement('span'), remove=document.createElement('button')
-      name.textContent=linkTitle(resolveLink(link,byId))
+      const row=document.createElement('li'), remove=document.createElement('button')
+      const name=destinations.create(owner,link)
+      row.append(name)
+      if (list===$('note-links-list') && $('note-markdown').checked && link.annotation?.isWellFormed() && destinations.resolve(link)) {
+        const insert=document.createElement('button')
+        insert.type='button'
+        insert.className='appearance-link'
+        insert.textContent='Insert in text'
+        insert.onclick=()=>insertReference(link)
+        row.append(insert)
+      }
       remove.type='button'
       remove.className='appearance-link'
       remove.textContent='Remove'
@@ -20,9 +29,10 @@ export function bindLinkEditor({getPdf,getMarks}) {
       remove.onclick=()=>{
         links=links.filter(item=>item!==link)
         listAttached()
+        onChange()
         addButton.focus()
       }
-      row.append(name,remove)
+      row.append(remove)
       return row
     }))
   }
@@ -169,6 +179,7 @@ export function bindLinkEditor({getPdf,getMarks}) {
     }
     links=[...links,link]
     listAttached()
+    onChange()
     dialog.close()
   }
   dialog.onclose=()=>{
@@ -177,7 +188,7 @@ export function bindLinkEditor({getPdf,getMarks}) {
     job=viewport=pageNumber=pdf=index=choices=marksById=undefined
     paper.hidden=true
   }
-  return (mark,linkList=$('note-links-list'),add=$('note-add-link'))=>{
+  function edit(mark,linkList=$('note-links-list'),add=$('note-add-link')) {
     owner=mark
     list=linkList
     addButton=add
@@ -187,4 +198,5 @@ export function bindLinkEditor({getPdf,getMarks}) {
     listAttached()
     return ()=>links===initial ? undefined : links
   }
+  return {edit,refresh:listAttached}
 }

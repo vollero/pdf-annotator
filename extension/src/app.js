@@ -1,5 +1,6 @@
+import { bindDestinations } from './note-destinations.js'
 import { bindLinkEditor } from './link-editor.js'
-import { applyLinkChanges, linkTitle, resolveLink } from './document-links.js'
+import { applyLinkChanges, linkTitle } from './document-links.js'
 import {bindPenNavigation} from './pen-navigation.js'
 import {bindNotebook} from './notebook-editor.js'
 import {exportBooks,isBookFile,readBooks} from './notebook-files.js'
@@ -60,7 +61,7 @@ function cards() {
   if ($('timeline-dialog').open) return
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
-    jump:jumpTo,followLink,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:removeMark,
+    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
 }
@@ -101,8 +102,9 @@ async function recolor(mark) {
   if (!compatibleMarkTypes(current,mark)) { toast('This annotation is no longer in the document.'); return }
   if (color!==current.color.toLowerCase()) change(marks.map(m=>m===current ? {...m,color} : m))
 }
-const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote})
-const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote)
+const destinations=bindDestinations(()=>viewer.marks,followLink)
+const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote,destinations})
+const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations)
 const cancelGesture=bindGestures({
   viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,
   add:added=>{
@@ -155,6 +157,7 @@ const timeline=bindTimeline({
   flush:()=>writes,privateWindow,notify:toast,inspectBook:mark=>openBook(mark,true),
   preview(shown,mark) {
     cancelGesture()
+    destinations.hide()
     notePreview.clear()
     viewer.setMarks(shown)
     cards()
@@ -171,7 +174,11 @@ function refresh() {
   const visible = visibleMarks(marks,sets)
   if (selected && !visible.some(mark=>mark.id===selected)) selected=null
   if (!timeline.active) viewer.setMarks(visible)
+  destinations.hide()
   notePreview.refresh()
+  if ($('note-dialog').open || $('annotation-links-dialog').open) linkEditor.refresh()
+  if ($('note-dialog').open) previewDraft()
+  if ($('destination-visit').open) renderVisit()
   $('undo').disabled=!undo.length; $('redo').disabled=!redo.length
   renderSets(sets,marks)
   $('export').title = sets.hidden.length || sets.archived?.length ? 'Export PDF with visible annotation sets only' : 'Export annotated PDF'
@@ -340,12 +347,44 @@ async function jumpTo(mark,part=mark,indicate=false) {
     setTimeout(()=>marker.remove(),4000)
   }
 }
-function followLink(source,link) {
-  const byId=new Map(viewer.marks.map(mark=>[mark.id,mark]))
-  const dest=resolveLink(link,byId)
-  if (dest) jumpTo(dest.target ?? source,dest,true)
+let visit
+function renderVisit() {
+  const target=visit.dest.target && viewer.marks.find(mark=>mark.id===visit.dest.target.id)
+  const dest=target ? destinations.resolve({annotation:target.id}) : visit.dest.target ? null : visit.dest
+  $('visit-title').textContent=dest?.target ? titles[target.type]+' · Page '+dest.page : linkTitle(dest)
+  if (target) renderNoteText($('visit-text'),target,'',false)
+  else $('visit-text').replaceChildren()
 }
-const editLinks=bindLinkEditor({getPdf:()=>viewer.pdf,getMarks:()=>viewer.marks})
+function followLink(source,dest,trigger) {
+  if (timeline.active) return
+  const dialog=trigger.closest('dialog')
+  if (dialog) {
+    visit={dest,dialog,session,trigger,page:viewer.page,selected,left:$('scroller').scrollLeft,top:$('scroller').scrollTop}
+    renderVisit()
+    dialog.classList.add('visiting-destination')
+    $('destination-visit').showModal()
+  } else {
+    if (dest.target) {
+      if (notePreview.pinnedId!==dest.target.id) notePreview.togglePin(dest.target.id)
+    } else notePreview.clear()
+  }
+  jumpTo(dest.target ?? source,dest,true)
+}
+$('destination-visit').onclose=async()=>{
+  const prior=visit
+  if (!prior) return
+  visit=null
+  prior.dialog.classList.remove('visiting-destination')
+  if (prior.session!==session || !prior.dialog.open) return
+  selected=prior.selected
+  await viewer.go(prior.page)
+  if (prior.session!==session || !prior.dialog.open || visit) return
+  $('scroller').scrollTo(prior.left,prior.top)
+  const focus=prior.trigger.isConnected ? prior.trigger : prior.dialog.querySelector('textarea,button')
+  focus?.focus({preventScroll:true})
+}
+const linkEditor=bindLinkEditor({getPdf:()=>viewer.pdf,getMarks:()=>viewer.marks,destinations,insertReference,onChange:previewDraft})
+const editLinks=linkEditor.edit
 function editDocumentLinks(original) {
   const doc=session, dialog=$('annotation-links-dialog')
   const getLinks=editLinks(original,$('annotation-links-list'),$('annotation-add-link'))
@@ -377,6 +416,7 @@ function openNote(mark, marginSheet, details=false) {
   notePreview.hideHover()
   const existing=marks.some(m=>m.id===mark.id)
   if (!existing) mark=assignSet(mark,sets.active)
+  $('note-markdown').checked = mark.textFormat === 'markdown'
   noteDraft={mark,session,existing,marginSheet,getLinks:editLinks(mark)}
   const comment = mark.type === 'comment'
   const noteTitle = mark.type === 'region' ? 'region note' : 'note'
@@ -395,7 +435,6 @@ function openNote(mark, marginSheet, details=false) {
   $('note-author').setCustomValidity('')
   $('note-tags').setCustomValidity('')
   $('remember-author').checked = false
-  $('note-markdown').checked = mark.textFormat === 'markdown'
   $('markdown-preview').open = false
   $('markdown-preview').hidden = !$('note-markdown').checked
   $('draft-preview').replaceChildren()
@@ -412,16 +451,38 @@ $('note-delete').onclick=()=>{
     $('scroller').focus({preventScroll:true})
   }
 }
+function insertReference(link) {
+  const field=$('note-text'), dest=destinations.resolve(link)
+  if (!dest?.target || !noteDraft) return
+  const label=field.value.slice(field.selectionStart,field.selectionEnd).trim().replace(/\s+/gu,' ') || titles[dest.target.type]+' on page '+dest.page
+  const href=encodeURIComponent(link.annotation).replace(/[()]/g,c=>c==='('?'%28':'%29')
+  const escaped=label.replace(/[\\[\]*_<!\x60&~]/g,c=>'\\'+c)
+  const text='['+escaped+'](#annotation-'+href+')'
+  if (field.value.length-field.selectionEnd+field.selectionStart+text.length>field.maxLength) {
+    field.focus()
+    field.setCustomValidity('The link would exceed the note length limit.')
+    field.reportValidity()
+    field.setCustomValidity('')
+    return
+  }
+  field.setRangeText(text,field.selectionStart,field.selectionEnd,'end')
+  field.focus()
+  previewDraft()
+}
 function draftContent() {
   return {text:$('note-text').value,textFormat:$('note-markdown').checked ? 'markdown' : undefined}
 }
 function previewDraft() {
-  if ($('markdown-preview').open && !$('markdown-preview').hidden) renderNoteText($('draft-preview'),draftContent())
+  if ($('markdown-preview').open && !$('markdown-preview').hidden && noteDraft) {
+    const draft={...noteDraft.mark,...draftContent(),links:noteDraft.getLinks() ?? noteDraft.mark.links}
+    renderNoteText($('draft-preview'),draft,'',true,destinations.create)
+  }
 }
 $('note-text').addEventListener('input',previewDraft)
 for (const input of [$('note-author'),$('note-tags')]) input.oninput = ()=>input.setCustomValidity('')
 $('markdown-preview').ontoggle = previewDraft
 $('note-markdown').onchange = () => {
+  linkEditor.refresh()
   $('markdown-preview').hidden = !$('note-markdown').checked
   previewDraft()
 }
@@ -560,7 +621,9 @@ async function load(file,initial=[],ticket=beginImport()) {
     signal.throwIfAborted()
     saved=readDraft(saved,pdf.numPages)
     savedSets=setView(setNames(savedSets.names,saved),savedSets)
+    destinations.hide()
     notePreview.clear()
+    $('destination-visit').close()
     $('link-picker').close()
     $('annotation-links-dialog').close()
     $('note-dialog').close()

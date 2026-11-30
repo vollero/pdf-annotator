@@ -1,10 +1,10 @@
 import { titles } from './annotations.js'
-import { isNote, noteStatus } from './mark-data.js'
+import { noteStatus } from './mark-data.js'
 import { renderNoteText } from './note-format.js'
 import { commentByline } from './comment-details.js'
 
 // Listen on the page stack because scrolling and zooming replace its SVG markers.
-export function bindNotePreview(stack, preview, findNote, edit) {
+export function bindNotePreview(stack, preview, findNote, edit, remove, destinations) {
   const scroller = stack.parentElement
   const body = preview.querySelector('#preview-text'), source = preview.querySelector('#preview-source')
   const button = preview.querySelector('#preview-pin')
@@ -32,14 +32,15 @@ export function bindNotePreview(stack, preview, findNote, edit) {
   function hideHover() {
     if (marker) clear()
   }
-  function render(note) {
+  function render(note,refreshLinks=false) {
     const pinned = pinnedId !== null
     const last = note.passages?.at(-1)?.page ?? note.page
     source.textContent = titles[note.type] + ' · ' + (note.page === last ? 'Page '+note.page : 'Pages '+note.page+'–'+last)
     const byline = commentByline(note)
     if (byline) source.append(' · '+byline)
-    if (displayed !== note) {
-      renderNoteText(body,note,noteStatus(note))
+    if (displayed !== note || (refreshLinks && note.links?.length)) {
+      renderNoteText(body,note,noteStatus(note),true,destinations.create)
+      destinations.append(body,note)
       displayed = note
     }
     body.setAttribute('role',pinned || body.querySelector('a') ? 'note' : 'tooltip')
@@ -52,7 +53,7 @@ export function bindNotePreview(stack, preview, findNote, edit) {
   function togglePin(id) {
     if (pinnedId === id) { clear(); return }
     const note = findNote(id)
-    if (!note || !isNote(note)) return
+    if (!note) return
     const keepScroll = marker?.dataset.id === id
     releaseMarker()
     pinnedId = id
@@ -64,7 +65,7 @@ export function bindNotePreview(stack, preview, findNote, edit) {
   function refresh() {
     if (pinnedId === null) { hideHover(); return }
     const note = findNote(pinnedId)
-    if (note && isNote(note)) render(note)
+    if (note) render(note,true)
     else clear()
   }
 
@@ -78,11 +79,14 @@ export function bindNotePreview(stack, preview, findNote, edit) {
     hideHover()
     const note = findNote(next.dataset.id)
     if (!note) return
+    showAt(next,note,next.getBoundingClientRect())
+  }
+
+  function showAt(next,note,box) {
     marker = next
     redraws.observe(stack, {childList:true, subtree:true})
     render(note)
     body.scrollTop = 0
-    const box = next.getBoundingClientRect()
     const {width, height} = preview.getBoundingClientRect()
     const top = box.bottom + 4 + height <= innerHeight - 8 ? box.bottom + 4 : box.top - height - 4
     preview.style.left = Math.max(8, Math.min(box.left, innerWidth - width - 8)) + 'px'
@@ -98,6 +102,23 @@ export function bindNotePreview(stack, preview, findNote, edit) {
     }, 160)
   }
 
+  stack.addEventListener('contextmenu',event=>{
+    if (stack.dataset.tool!=='select' || event.target.closest('a') || document.querySelector('dialog[open]')) return
+    let target=event.target.closest('.note-marker,.margin-note')
+    if (!target && event.target.closest('.paper')) {
+      // Enable SVG hit testing just for this lookup, so normal text selection still works.
+      stack.classList.add('find-annotation')
+      try { target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.ink > [data-id]') }
+      finally { stack.classList.remove('find-annotation') }
+    }
+    const mark=target && findNote(target.dataset.id)
+    if (!mark) return
+    event.preventDefault()
+    clear()
+    const box=event.clientX || event.clientY ? {left:event.clientX,top:event.clientY,bottom:event.clientY} : target.getBoundingClientRect()
+    showAt(target,mark,box)
+    button.focus({preventScroll:true})
+  })
   stack.addEventListener('pointerover',show)
   stack.addEventListener('focusin',show)
   stack.addEventListener('pointerout',leave)
@@ -105,6 +126,10 @@ export function bindNotePreview(stack, preview, findNote, edit) {
   preview.addEventListener('pointerenter',() => clearTimeout(closeTimer))
   preview.addEventListener('pointerleave',leave)
   preview.addEventListener('focusout',leave)
+  preview.querySelector('#preview-erase').onclick=()=>{
+    const note=findNote(pinnedId ?? marker?.dataset.id)
+    if (note && remove(note)) clear()
+  }
   button.onclick = () => togglePin(pinnedId ?? marker?.dataset.id)
   stack.addEventListener('keydown',event => {
     if (event.target.closest('a')) return

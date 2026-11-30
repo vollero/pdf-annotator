@@ -144,6 +144,8 @@ Equations render offline in Margin. **Export annotations** preserves the LaTeX i
 
 ## Pin a note preview
 
+In the current source build, you can right-click a Margin mark in **Select** mode to open its preview. Choose the **Erase annotation** icon beside **Pin preview** to delete that mark. On a tablet, open the annotation card’s **…** menu for the same actions. **Undo** restores the mark.
+
 1. Hover over a compact note marker or a region’s border in **Select** mode, then click **Pin preview**. You can also open a note’s **…** menu in **Annotations** and choose **Pin preview**. The menu works for expanded notes and passage comments, too.
 2. The preview stays in the upper-right corner of the PDF viewer as you scroll, change pages, zoom, or hide the workspace. Its heading identifies the source page. Edits to the note and changes to its action checkbox appear in the preview.
 3. Click **Unpin preview** or press **Esc** while reading to close it. With a keyboard, focus a note marker and press **P** to pin or unpin it. Pinning a different note replaces the current preview.
@@ -294,6 +296,12 @@ To start from a highlight or drawing, open its **… → Edit document links** m
 In the **Annotations** sidebar, expand **Document links** on a card. Choose an entry under **Links to** to jump to the destination. An orange ring marks the spot. An annotation that other notes reference also lists them under **Linked from**. Links to annotations follow their current location. Hiding or deleting the target shows **Unavailable annotation** until the target is visible again.
 
 **Export annotations** carries editable links to the same PDF on another device running desktop Margin 0.6.0 or Android Margin 0.2.0 or later. In an exported PDF, comment text lists the shared destinations by page, and reopening it in Margin restores links among the exported annotations. [Link migration format](docs/annotation-migration.md#format-14-and-document-links)
+
+### Read and follow a linked note
+
+In the current source build, saved destinations appear beneath the note text in its preview, expanded PDF box and margin copy. Hover over a link or focus it with **Tab** to read the linked annotation and its page. Click, tap or press **Enter** to jump to that location. The destination note stays open in the corner so you can read it or follow its next link. A link to a PDF point marks the spot with a ring.
+
+To put a link on particular words, enable **Format as Markdown**, attach the target with **Add link…**, select the words in the note, then choose **Insert in text** beside the destination. **Preview formatting** lets you try it before saving. Following a link from an open editor shows the destination on the PDF. **Back to editing** returns to the source with unfinished edits and replies intact.
 
 ## Move annotations to another copy of the same PDF
 

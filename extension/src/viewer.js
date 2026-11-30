@@ -36,7 +36,8 @@ export async function readPDF(bytes, signal) {
 
 const $=id=>document.getElementById(id)
 export class Viewer {
-  constructor({onPage, onError, onEditNote}) {
+  constructor({onPage, onError, onEditNote, destinations}) {
+    this.destinations = destinations
     this.onPage = onPage
     this.onError = onError
     this.onEditNote = onEditNote
@@ -112,6 +113,7 @@ export class Viewer {
       const element = document.createElement('div')
       element.className = 'paper'
       element.dataset.page = number
+      element.id = 'pdf-page-'+number
       element.setAttribute('role', 'group')
       element.setAttribute('aria-label', 'Page ' + number)
       const row = document.createElement('div')
@@ -211,7 +213,7 @@ export class Viewer {
     const items = []
     for (const mark of this.marks) {
       const part = partOnPage(mark,sheet.number)
-      if (part) items.push(paintMark(mark,sheet.base.width,sheet.base.height,interactive,part))
+      if (part) items.push(paintMark(mark,sheet.base.width,sheet.base.height,interactive,part,this.destinations))
     }
     svg.replaceChildren(...items)
   }
@@ -336,7 +338,7 @@ export class Viewer {
   renderSheet(sheet) {
     const width = sheet.element.getBoundingClientRect().width
     if (!width) return
-    showMargins(sheet,this.marginPages.get(sheet.number),this.onEditNote)
+    showMargins(sheet,this.marginPages.get(sheet.number),this.onEditNote,this.destinations)
     if (sheet.job?.width === width) return sheet.job.promise
     this.release(sheet)
     const job = {width}

@@ -1,4 +1,3 @@
-import { linkTitle, resolveLink } from './document-links.js'
 import { dateLine } from './annotation-dates.js'
 import { icon } from './icons.js'
 import { readableNoteText, renderNoteText } from './note-format.js'
@@ -46,7 +45,7 @@ function fillFilter(select,values) {
   select.parentElement.hidden = !labels.size
 }
 
-export function renderCards({marks,page,currentOnly,selected,jump,followLink,editDocumentLinks,openNotebook,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
+export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
   const container=document.getElementById('cards'), frag=document.createDocumentFragment()
   document.getElementById('annotation-count').textContent=marks.length
   const actionFilter = document.getElementById('action-filter')
@@ -116,7 +115,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,followLink,edi
     head.append(symbol,el('span','card-title',title),del,more)
     if (sets.names.length) head.insertBefore(el('span','card-set',setLabel(sets,mark.set ?? defaultSet)),del)
     const content = document.createDocumentFragment()
-    renderNoteText(content,mark)
+    renderNoteText(content,mark,'',true,destinations.create)
     if (mark.type === 'comment') content.prepend(el('span','card-quote',quotedText(mark)))
     const label = 'Show on page '+part.page
     const {element:body,button} = wrapNoteAction(content,label,()=>jump(mark,part))
@@ -141,11 +140,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,followLink,edi
           if (!list.length) continue
           items.append(el('strong','',heading))
           for (const link of list) {
-            const dest=resolveLink(link,byId)
-            const button=el('button','appearance-link',linkTitle(dest))
-            button.disabled=!dest
-            button.onclick=()=>followLink(mark,link)
-            items.append(button)
+            items.append(destinations.create(mark,link,true))
           }
         }
       }
@@ -192,19 +187,22 @@ export function renderCards({marks,page,currentOnly,selected,jump,followLink,edi
         change.prepend(icon('draw'))
         change.onclick=()=>{closeCardMenus();edit(mark)}
         menu.append(change)
-        const pin=el('button','',notePreview.pinnedId===mark.id ? 'Unpin preview' : 'Pin preview')
-        pin.prepend(icon('pin'))
-        pin.onclick=()=>{
-          closeCardMenus()
-          notePreview.togglePin(mark.id)
-          more.focus({preventScroll:true})
-        }
-        menu.append(pin)
       } else {
         const links=el('button','','Edit document links')
         links.onclick=()=>{closeCardMenus();editDocumentLinks(mark)}
         menu.append(links)
       }
+      const pin=el('button','',notePreview.pinnedId===mark.id ? 'Unpin preview' : 'Pin preview')
+      pin.prepend(icon('pin'))
+      pin.onclick=()=>{
+        closeCardMenus()
+        notePreview.togglePin(mark.id)
+        more.focus({preventScroll:true})
+      }
+      const menuDelete=el('button','','Delete')
+      menuDelete.prepend(icon('eraser'))
+      menuDelete.onclick=del.onclick
+      menu.append(pin,menuDelete)
       if (isPageNote(mark)) {
         const toRegion = mark.type === 'note'
         const button = el('button','',toRegion ? 'Convert to region note' : 'Convert to point note')
@@ -253,10 +251,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,followLink,edi
         focusActions()
       }
       menu.append(color)
-      const menuDelete=el('button','','Delete')
-      menuDelete.prepend(icon('trash'))
-      menuDelete.onclick=del.onclick
-      menu.append(menuDelete);card.append(menu)
+      card.append(menu)
       menu.querySelector('button,select').focus()
     }
     frag.append(card)

@@ -37,6 +37,14 @@ test('web destinations are readable in PDF comments, expanded boxes and search',
   }
 })
 
+test('internal references preserve readable labels and formatting in PDF text',()=>{
+  const mark={text:'See [**the figure**](#annotation-fig%20%282%29).',textFormat:'markdown',links:[{annotation:'fig (2)'}]}
+  assert.equal(readableNoteText(mark),'See the figure.')
+  assert.deepEqual(noteTextRuns(mark).find(run=>run.strong),{text:'the figure',strong:true})
+  assert.equal(readableNoteText({...mark,text:'[malformed](#annotation-%zz)'}),'malformed')
+  assert.equal(readableNoteText({...mark,text:'`[literal](#annotation-fig)`'}),'[literal](#annotation-fig)')
+})
+
 test('equations preserve TeX in PDF text, including Markdown punctuation and display boundaries',()=>{
   const formula = '$x_1*y_2*z$'
   const display = '$$\n\\frac{a_1}{b_2}\n$$'

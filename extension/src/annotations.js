@@ -14,7 +14,7 @@ export function shape(name, attrs) {
   for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value)
   return el
 }
-export function paintMark(mark, width, height, interactive = false, part = mark) {
+export function paintMark(mark, width, height, interactive = false, part = mark, destinations) {
   const group = shape('g', { 'data-id':mark.id })
   if (part.rects && mark.style) {
     const ink = shape('g',{fill:'none',stroke:mark.color,'data-markup':mark.style})
@@ -82,7 +82,8 @@ export function paintMark(mark, width, height, interactive = false, part = mark)
       const body = shape('foreignObject',{x:5,y:4,width:Math.max(0,w-10),height:Math.max(0,h-8)})
       const text = document.createElement('div')
       text.className = 'page-note-text'
-      renderNoteText(text,mark,status,interactive)
+      renderNoteText(text,mark,status,interactive,destinations?.create)
+      if (interactive) destinations?.append(text,mark)
       if (text.querySelector('a')) {
         editTarget = marker.firstElementChild
         editTarget.classList.add('note-edit-target')
