@@ -34,7 +34,10 @@ export function bindDestinations(getMarks, follow) {
     anchor=element
     element.setAttribute('aria-describedby',preview.id)
     preview.showPopover()
-    const box=element.getBoundingClientRect(), size=preview.getBoundingClientRect()
+    position()
+  }
+  function position() {
+    const box=anchor.getBoundingClientRect(), size=preview.getBoundingClientRect()
     const top=box.bottom+size.height+6<=innerHeight ? box.bottom+4 : box.top-size.height-4
     preview.style.left=Math.max(4,Math.min(box.left,innerWidth-size.width-4))+'px'
     preview.style.top=Math.max(4,top)+'px'
@@ -43,8 +46,14 @@ export function bindDestinations(getMarks, follow) {
   document.addEventListener('close',event=>{
     if (anchor && (!anchor.isConnected || event.target.contains(anchor))) hide()
   },true)
-  document.addEventListener('scroll',hide,true)
-  window.addEventListener('resize',hide)
+  function reposition() {
+    if (!anchor) return
+    if (anchor.isConnected && anchor===document.activeElement) position()
+    else hide()
+  }
+  // Focusing an offscreen link also scrolls its editor. Keep that link's preview attached.
+  document.addEventListener('scroll',reposition,true)
+  window.addEventListener('resize',reposition)
   document.addEventListener('keydown',event=>{
     if (event.key==='Escape' && anchor) { hide();event.preventDefault();event.stopImmediatePropagation() }
   },true)
@@ -62,7 +71,8 @@ export function bindDestinations(getMarks, follow) {
     if (!asButton) el.href='#pdf-page-'+dest.page
     el.onpointerenter=event=>{if (event.pointerType!=='touch') show(el,link)}
     el.onfocus=()=>show(el,link)
-    el.onpointerleave=el.onblur=()=>{if(anchor===el)hide()}
+    el.onpointerleave=()=>{if (anchor===el && document.activeElement!==el) hide()}
+    el.onblur=()=>{if (anchor===el) hide()}
     el.onclick=event=>{
       event.preventDefault()
       event.stopPropagation()

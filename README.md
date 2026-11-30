@@ -13,7 +13,7 @@ For pictures of the **Load unpacked** button and pin menu, see [Chrome’s illus
 
 Already using Margin? Keep the existing installation folder when you upgrade so Chromium can reopen your drafts. [Update Margin](#update-margin)
 
-**Try the release candidate.** To preview a linked note, jump to it, or erase an annotation beside Pin, download the candidate for your device and use the same installation steps. [Chromium 0.6.2-rc.1 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.1/margin-pdf-annotator.zip) · [Android 0.2.2-rc.1 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.1/margin-android.apk) · [Using linked notes](#read-and-follow-a-linked-note)
+**Try the release candidate.** To preview a linked note, jump to it, or erase an annotation beside Pin, download the candidate for your device and use the same installation steps. [Chromium 0.6.2-rc.2 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.2/margin-pdf-annotator.zip) · [Android 0.2.2-rc.2 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.2/margin-android.apk) · [Using linked notes](#read-and-follow-a-linked-note)
 
 ## Handwritten notebooks on Android and desktop
 

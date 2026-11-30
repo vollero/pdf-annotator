@@ -41,6 +41,8 @@ export async function checkLinkedNotePreview(page,importAnnotations) {
   await editor.locator('#reply-text').fill('Check the unit before sending.')
   const linked=editor.locator('#note-links-list').getByRole('link')
   await linked.focus()
+  // Chromium may deliver the focus-induced scroll after the focus event.
+  await editor.evaluate(el=>el.dispatchEvent(new Event('scroll')))
   await tooltip.getByText('Calibration',{exact:true}).waitFor()
   await linked.press('Enter')
   await page.locator('#destination-visit').getByText('Calibration',{exact:true}).waitFor()
