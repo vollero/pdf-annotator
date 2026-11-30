@@ -113,4 +113,26 @@ export async function checkTextMarkup(page, downloadAnnotations, importAnnotatio
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   await open('Reviewed markup.pdf',await readFile(await download.path()))
   assert.deepEqual(JSON.parse((await downloadAnnotations(page)).buffer).annotations,data.annotations)
+
+  const tall=await PDFDocument.create()
+  const line='Selection at the edge'
+  tall.addPage([520,2200]).drawText(line,{x:360,y:850,size:12})
+  await open('Selection placement.pdf',Buffer.from(await tall.save()))
+  const scroll=page.locator('#scroller')
+  const scrollTop=await run(line).evaluate(el=>{
+    const scroller=el.closest('#scroller')
+    scroller.scrollTop+=el.getBoundingClientRect().bottom-scroller.getBoundingClientRect().bottom+10
+    return scroller.scrollTop
+  })
+  await select(line)
+  await actions.waitFor()
+  const menu=await actions.boundingBox(), anchor=await run(line).boundingBox(), viewport=await scroll.boundingBox()
+  assert.ok(menu.y+menu.height<=anchor.y && anchor.y-menu.y-menu.height<12,'Menu flips above the selection at the bottom edge')
+  assert.ok(menu.x>=viewport.x && menu.x+menu.width<=viewport.x+viewport.width,'Menu fits horizontally')
+  await scroll.evaluate(el=>{el.scrollTop=0})
+  await actions.waitFor({state:'hidden'})
+  await scroll.evaluate((el,y)=>{el.scrollTop=y},scrollTop)
+  await actions.waitFor()
+  await actions.getByRole('button',{name:'Dismiss selection menu'}).click()
+  assert.equal(await page.locator('.card').count(),0)
 }
