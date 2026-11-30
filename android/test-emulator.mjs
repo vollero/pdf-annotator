@@ -6,9 +6,10 @@ import {setTimeout as sleep} from 'node:timers/promises'
 const id='io.github.vollero.margin.dev'
 const adb=(...args)=>execFileSync('adb',args,{encoding:'utf8',timeout:20000}).trim()
 async function tapPickerItem(matches,navigateDownloads=false) {
-  let xml='',openedDrawer=false,openedDownloads=false,selected=false
+  let xml='',selected=false
   const foreground=()=>adb('shell','dumpsys','activity','activities').split('\n').find(line=>/topResumedActivity=ActivityRecord/.test(line)) ?? ''
-  for(let i=0;i<12;i++) {
+  const deadline=Date.now()+90000
+  for(let i=0;Date.now()<deadline;i++) {
     const top=foreground()
     if (selected && top.includes(id+'/')) return
     if (!top.includes('documentsui')) {await sleep(500);continue}
@@ -19,23 +20,28 @@ async function tapPickerItem(matches,navigateDownloads=false) {
       xml=adb('shell','cat',file)
     } catch {await sleep(600);continue}
     const nodes=Array.from(xml.matchAll(/<node\b[^>]*>/g),m=>m[0])
-    const confirm=selected && navigateDownloads && nodes.find(n=>/text="Open"/i.test(n) && /clickable="true"/.test(n) && /enabled="true"/.test(n))
+    const named=text=>node=>node.includes('text="'+text+'"')
+    const waiting=nodes.some(node=>/text="(?:Pixel Launcher|System UI) isn't responding"/i.test(node))
+    const drawer=navigateDownloads && nodes.some(named('Open from'))
+    const downloads=nodes.some(named('Files in Downloads'))
+    const failed=nodes.some(node=>/load content at the moment/i.test(node))
+    const confirm=selected && navigateDownloads && nodes.find(node=>/text="Open"/i.test(node) && node.includes('clickable="true"') && node.includes('enabled="true"'))
     const target=confirm || nodes.find(matches)
-    // A busy emulator can put a launcher or System UI alert over DocumentsUI.
-    let fallback = nodes.some(n=>/text="(?:Pixel Launcher|System UI) isn't responding"/i.test(n))
-      ? nodes.find(n=>/text="Wait"/i.test(n)) : undefined
-    if(!target && !fallback && navigateDownloads && !openedDownloads) {
-      fallback=nodes.find(n=>/text="Downloads"/i.test(n) && /clickable="true"/.test(n))
-      if(fallback)openedDownloads=true
-      else if(!openedDrawer){fallback=nodes.find(n=>/content-desc="Show roots"/i.test(n));openedDrawer=!!fallback}
-      else {fallback=nodes.find(n=>/text="Downloads"/i.test(n));openedDownloads=!!fallback}
-    }
-    for(const node of [target || fallback].filter(Boolean)) {
+    // The drawer overlays the document grid. Its header and Downloads root follow the grid in the hierarchy.
+    let node
+    if (waiting) node=nodes.find(named('Wait'))
+    else if (drawer) node=nodes.findLast(named('Downloads'))
+    else if (target) node=target
+    else if (navigateDownloads && (!downloads || failed)) node=nodes.find(node=>node.includes('content-desc="Show roots"'))
+    if (node) {
       const coords=node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
-      if(!coords)continue
-      const [,x,y,u,v]=coords.map(Number)
-      adb('shell','input','tap',String((x+u)>>1),String((y+v)>>1))
-      if(target)selected=true
+      if (coords) {
+        const [,x,y,u,v]=coords.map(Number)
+        if (u>x && v>y) {
+          adb('shell','input','tap',String((x+u)>>1),String((y+v)>>1))
+          if (node===target) selected=true
+        }
+      }
     }
     await sleep(500)
   }
