@@ -25,6 +25,7 @@ import { checkMathNotes } from './math-notes.mjs'
 import { checkDeletion } from './delete-annotations.mjs'
 import { checkLinkedNotePreview } from './linked-note-preview.mjs'
 import { checkDocumentLinks } from './document-links.mjs'
+import { checkLinkTree } from './link-tree.mjs'
 import { checkNoteLinks } from './note-links.mjs'
 import { checkAnnotationSets } from './annotation-sets.mjs'
 import { checkRenameSet } from './rename-set.mjs'
@@ -212,6 +213,7 @@ try {
   await checkTimeline(page,downloadAnnotations,importAnnotations)
   await checkNotebooks(page)
   await checkDocumentLinks(page,downloadAnnotations,importAnnotations)
+  await checkLinkTree(page,importAnnotations)
   await checkLinkedNotePreview(page,importAnnotations)
   await checkDeletion(page,downloadAnnotations,importAnnotations)
   // A cleartext PDF address on a remote host must be blocked by the extension policy.

@@ -1,5 +1,6 @@
 import { bindDestinations } from './note-destinations.js'
 import { bindLinkEditor } from './link-editor.js'
+import { bindLinkTree } from './link-tree.js'
 import { applyLinkChanges, linkTitle } from './document-links.js'
 import {bindPenNavigation} from './pen-navigation.js'
 import {bindNotebook} from './notebook-editor.js'
@@ -59,6 +60,11 @@ function cards() {
     session.readingPage=viewer.page;savePreference('reading.'+session.file.id,String(viewer.page))
   }
   if ($('timeline-dialog').open) return
+  if (!linkTree.panel.hidden) {
+    $('annotation-count').textContent=viewer.marks.length
+    linkTree.update(viewer.marks,viewer.page,selected)
+    return
+  }
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
     jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:removeMark,
@@ -104,6 +110,7 @@ async function recolor(mark) {
 }
 const destinations=bindDestinations(()=>viewer.marks,followLink)
 const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote,destinations})
+const linkTree=bindLinkTree(destinations,followLink,cards)
 const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations)
 const cancelGesture=bindGestures({
   viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,
@@ -327,7 +334,7 @@ for (const picker of [$('tool-style'),$('selection-style')]) {
   }
 }
 
-async function jumpTo(mark,part=mark,indicate=false) {
+async function jumpTo(mark,part=mark,indicate=false,focusPage=true) {
   selected=mark.id
   const sheet = viewer.sheets[part.page - 1]
   if (viewer.page !== part.page || sheet.element.dataset.ready !== 'true') await viewer.go(part.page)
@@ -347,7 +354,7 @@ async function jumpTo(mark,part=mark,indicate=false) {
     marker.style.top=y*100+'%'
     paper.append(marker)
     paper.tabIndex=-1
-    paper.focus({preventScroll:true})
+    if (focusPage) paper.focus({preventScroll:true})
     setTimeout(()=>marker.remove(),4000)
   }
 }
@@ -372,7 +379,7 @@ function followLink(source,dest,trigger) {
       if (notePreview.pinnedId!==dest.target.id) notePreview.togglePin(dest.target.id)
     } else notePreview.clear()
   }
-  jumpTo(dest.target ?? source,dest,true)
+  jumpTo(dest.target ?? source,dest,true,!trigger.closest('#link-tree'))
 }
 $('destination-visit').onclose=async()=>{
   const prior=visit
@@ -634,6 +641,7 @@ async function load(file,initial=[],ticket=beginImport()) {
     $('sets-dialog').close()
     $('recovery-dialog').close()
     timeline.close()
+    linkTree.reset()
     $('open-timeline').disabled=false
     $('restore-draft').disabled=privateWindow
     $('restore-draft').hidden=privateWindow

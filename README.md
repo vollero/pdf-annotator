@@ -319,6 +319,12 @@ In the **Annotations** sidebar, expand **Document links** on a card. Choose an e
 
 **Export annotations** carries editable links to the same PDF on another device running desktop Margin 0.6.0 or Android Margin 0.2.0 or later. In an exported PDF, comment text lists the shared destinations by page, and reopening it in Margin restores links among the exported annotations. [Link migration format](docs/annotation-migration.md#format-14-and-document-links)
 
+### Navigate the note link tree
+
+In the current source build, choose **Annotations → Link tree**. Pick a **Starting annotation** to jump to it. The picker groups visible notes, passage comments, highlights and drawings by page, including marks without links.
+
+Under **Links to** or **Linked from**, click a name to visit that annotation or PDF point. Use the arrow beside an annotation to expand its connections while keeping your place in the tree. A link marked **Already on this branch** takes you back to that annotation. Hidden or deleted targets appear as **Unavailable annotation**. Choose **Link tree** again to return to the list with your search and filters.
+
 ### Read and follow a linked note
 
 In the release candidate, saved destinations appear beneath the note text in its preview, expanded PDF box and margin copy. Hover over a link or focus it with **Tab** to read the linked annotation and its page. Click, tap or press **Enter** to jump to that location. The destination note stays open in the corner so you can read it or follow its next link. A link to a PDF point marks the spot with a ring.

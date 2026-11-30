@@ -1,4 +1,5 @@
 import { dateLine } from './annotation-dates.js'
+import { incomingLinks } from './document-links.js'
 import { icon } from './icons.js'
 import { readableNoteText, renderNoteText } from './note-format.js'
 import { wrapNoteAction } from './note-action.js'
@@ -84,13 +85,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
   const focusedLink = focusedBody ? [...focusedBody.querySelectorAll('a')].indexOf(focused) : -1
   const focusIndex = focused.matches('.card-check') ? [...container.querySelectorAll('.card-check')].indexOf(focused) : -1
   let focusedResult
-  const byId=new Map(marks.map(mark=>[mark.id,mark]))
-  const incoming=new Map()
-  for (const source of marks) for (const link of source.links ?? []) {
-    if (!link.annotation || !byId.has(link.annotation)) continue
-    if (!incoming.has(link.annotation)) incoming.set(link.annotation,[])
-    incoming.get(link.annotation).push({annotation:source.id})
-  }
+  const incoming=incomingLinks(marks)
   const expanded=new Set([...container.querySelectorAll('.card-links[open]')].map(node=>node.dataset.id))
   let previous
   for(const {mark,part} of visible) {

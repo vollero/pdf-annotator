@@ -74,7 +74,10 @@
       <div class="filters">
       <button id="manage-sets" class="appearance-link" type="button" aria-haspopup="dialog" disabled>Annotation sets</button>
       <button id="open-timeline" class="appearance-link" type="button" aria-haspopup="dialog" disabled>Timeline</button>
+      <button id="link-tree-toggle" class="appearance-link" type="button" aria-pressed="false" aria-controls="link-tree" disabled>Link tree</button>
       <span id="writing-set" hidden></span>
+      </div>
+      <div class="filters" id="annotation-filters">
       <label class="annotation-search"><span class="sr-only">Search annotations</span>
         <input type="search" id="annotation-search" placeholder="Search annotations" aria-controls="cards" autocomplete="off">
       </label>
@@ -89,6 +92,11 @@
       </div>
       <div id="search-summary" role="status"></div>
       <div id="cards"></div>
+      <nav id="link-tree" aria-label="Note link tree" hidden>
+        <label for="link-tree-root">Starting annotation</label>
+        <select id="link-tree-root"></select>
+        <div id="link-tree-branches"></div>
+      </nav>
       <div class="annotation-files" role="group" aria-label="Annotation files">
         <button id="import-annotations" class="button" disabled>Import annotations</button>
         <button id="export-annotations" class="button" disabled>Export annotations</button>

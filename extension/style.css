@@ -160,6 +160,22 @@ body.pdf-only { grid-template-rows: minmax(0,1fr) auto }
 .filter-wrap select { width: 100%; height: 32px; padding: 0 11px; appearance: none; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; background: #fff; cursor: pointer }
 .filter-wrap span { position: absolute; right: 9px; top: 9px; pointer-events: none }.filter-wrap .icon { width: 14px; height: 14px }
 #cards { overflow: auto; padding: 0 17px 25px }
+#link-tree-toggle[aria-pressed="true"] { color: #81391e; border-color: #ba795b; background: #faede4 }
+#link-tree { overflow: auto; min-height: 0; padding: 0 17px 25px }
+#link-tree label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600 }
+#link-tree-root { width: 100%; padding: 7px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 6px; font: inherit }
+#link-tree-branches { margin: 12px 0; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere }
+#link-tree-branches .note-link { font: 400 var(--note-size)/1.45 var(--note-font) }
+#link-tree-branches > .note-link { font-weight: 600 }
+#link-tree-branches h3 { margin: 12px 0 4px; font-size: 12px; color: var(--muted) }
+#link-tree-branches ul { list-style: none; padding: 0; margin: 0 }
+.link-tree-row { display: flex; align-items: baseline; gap: 5px; padding-block: 4px }
+.link-tree-row small { display: block; font: 12px/1.4 system-ui; color: var(--muted) }
+.link-tree-expand { flex: none; align-self: flex-start; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 5px }
+.link-tree-expand .icon { width: 14px; height: 14px }
+.link-tree-expand[aria-expanded="true"] .icon { transform: rotate(90deg) }
+.link-tree-children { border-inline-start: 1px solid var(--line); margin-inline-start: 8px; padding-inline-start: 9px }
+.link-tree-children .link-tree-children .link-tree-children .link-tree-children { margin-inline-start: 0; padding-inline-start: 2px }
 .annotation-files { margin-top: auto; padding: 10px; border-top: 1px solid var(--line); display: flex; gap: 6px; flex: none }
 .annotation-files .button { flex: 1 1 0; min-width: 0; padding: 3px 5px; font-size: 12px; line-height: 1.2; white-space: normal }
 .page-label { display: flex; align-items: center; gap: 6px; margin: 16px 1px 10px; font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 650; color: #6d7067 }

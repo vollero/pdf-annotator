@@ -11,6 +11,16 @@ export function linkKey(link) {
   return link.annotation !== undefined ? 'a:'+link.annotation : 'p:'+link.page+':'+link.point.join(',')
 }
 
+export function incomingLinks(marks) {
+  const incoming=new Map()
+  for (const source of marks) for (const link of source.links ?? []) {
+    if (!link.annotation) continue
+    if (!incoming.has(link.annotation)) incoming.set(link.annotation,[])
+    incoming.get(link.annotation).push({annotation:source.id})
+  }
+  return incoming
+}
+
 export function validLinks(links,owner,pages) {
   if (!Array.isArray(links) || !links.length || links.length>maxLinks) return false
   const seen=new Set()
