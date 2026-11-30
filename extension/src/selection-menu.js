@@ -1,3 +1,5 @@
+import {bindAndroidTextSelection} from './platform.js'
+
 // A collapsed range gives the caret edge even for RTL text and backward selections.
 function endpoint(range,start) {
   const caret=range.cloneRange()
@@ -12,6 +14,7 @@ function endpoint(range,start) {
 
 export function bindSelectionMenu(scroller,getTool,getRange,apply) {
   const menu=document.getElementById('selection-actions'), style=document.getElementById('selection-style')
+  if (globalThis.MarginAndroid) bindAndroidTextSelection(scroller,getTool)
   let range, backward=false, pointer=null, frame=0
 
   function clear() {

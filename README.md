@@ -226,7 +226,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 ## Mark text with different styles
 
 1. Open the arrow beside **Highlight**. Choose **Solid underline**, **Dashed underline**, **Dotted underline**, **Strikethrough**, or **Outline box**. Choose a color and drag over the words. The tool keeps that style for your next mark. Choose **Highlight** in the same menu to return to a filled highlight.
-2. In the release candidate, choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. Pick a style, then choose **Apply** for markup alone or **Comment** to add a note in that style. Choose **No markup → Comment** to keep the quotation with a small note marker. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
+2. In the release candidate, choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. On Android, long-press a word to select it. Pick a style, then choose **Apply** for markup alone or **Comment** to add a note in that style. Choose **No markup → Comment** to keep the quotation with a small note marker. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
 3. To restyle an existing mark, find its card in **Annotations**, open **…**, and change **Markup style**. **Undo** reverses the change. A passage comment keeps its quotation, note, and checkbox.
 
 **Export PDF** keeps the marks visible in other PDF readers. **Export annotations** carries the editable style to another copy of the exact same PDF.
