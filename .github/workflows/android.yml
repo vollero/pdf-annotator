@@ -97,7 +97,7 @@ jobs:
 
           **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace.
 
-          [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Linked notes]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#read-and-follow-a-linked-note) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
+          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Linked notes]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#read-and-follow-a-linked-note) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-android.apk margin-android.apk.sha256 --verify-tag "${flags[@]}" \
             --title "Margin Android ${GITHUB_REF_NAME#android-v}" \

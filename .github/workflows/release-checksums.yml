@@ -1,0 +1,39 @@
+name: Backfill release checksums
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-checksums.yml']
+permissions:
+  contents: write
+concurrency: release-checksum-backfill
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Add missing SHA-256 files to published installers
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '
+            .[] | select(.draft == false) | . as $release
+            | .assets[] | select(.name == "margin-pdf-annotator.zip" or .name == "margin-android.apk")
+            | . as $asset | select(all($release.assets[]; .name != ($asset.name + ".sha256")))
+            | [$release.tag_name, .name, .digest] | @tsv' > installers.tsv
+          while IFS=$'\t' read -r tag name digest; do
+            (
+              cd "$(mktemp -d)"
+              gh release download "$tag" --pattern "$name"
+              sha256sum "$name" > "$name.sha256"
+              read -r actual _ < "$name.sha256"
+              if [[ "sha256:$actual" != "$digest" ]]; then
+                echo "::error::Downloaded $name differs from the digest recorded for $tag"
+                exit 1
+              fi
+              gh release upload "$tag" "$name.sha256"
+              echo "$tag: $name $actual"
+            )
+          done < installers.tsv

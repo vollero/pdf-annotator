@@ -15,6 +15,24 @@ Already using Margin? Keep the existing installation folder when you upgrade so 
 
 **Try the release candidate.** To preview a linked note, jump to it, or erase an annotation beside Pin, download the candidate for your device and use the same installation steps. [Chromium 0.6.2-rc.2 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.2/margin-pdf-annotator.zip) · [Android 0.2.2-rc.2 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.2/margin-android.apk) · [Using linked notes](#read-and-follow-a-linked-note)
 
+### Verify a download
+
+Every stable release and release candidate includes a SHA-256 checksum for its installer. Under **Assets** on the release page, download the installer and the matching `.sha256` file into the same folder. Open a terminal in that folder before extracting the ZIP or installing the APK. [Margin releases](https://github.com/vollero/pdf-annotator/releases)
+
+| System | Chromium ZIP | Android APK |
+| --- | --- | --- |
+| Linux | `sha256sum -c margin-pdf-annotator.zip.sha256` | `sha256sum -c margin-android.apk.sha256` |
+| macOS | `shasum -a 256 -c margin-pdf-annotator.zip.sha256` | `shasum -a 256 -c margin-android.apk.sha256` |
+
+On **Windows**, run these commands in PowerShell. For Android, set `$file` to `'margin-android.apk'`.
+
+```powershell
+$file = 'margin-pdf-annotator.zip'
+(Get-FileHash -Algorithm SHA256 $file).Hash -eq ((Get-Content "$file.sha256") -split '\s+')[0]
+```
+
+`OK` on Linux or macOS, or `True` on Windows, means the file matches the published checksum. If it fails, download both files again from the same release before installing.
+
 ## Handwritten notebooks on Android and desktop
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.

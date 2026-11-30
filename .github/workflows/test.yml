@@ -30,7 +30,9 @@ jobs:
           cp -R dist "$RUNNER_TEMP/package/Margin"
           cd "$RUNNER_TEMP/package"
           zip -qr "$GITHUB_WORKSPACE/margin-pdf-annotator.zip" Margin
-          unzip -q "$GITHUB_WORKSPACE/margin-pdf-annotator.zip" -d "$RUNNER_TEMP/install-check"
+          cd "$GITHUB_WORKSPACE"
+          sha256sum margin-pdf-annotator.zip > margin-pdf-annotator.zip.sha256
+          unzip -q margin-pdf-annotator.zip -d "$RUNNER_TEMP/install-check"
           echo "MARGIN_EXTENSION_DIR=$RUNNER_TEMP/install-check/Margin" >> "$GITHUB_ENV"
       - run: npm run test:browser
         env:
@@ -54,6 +56,7 @@ jobs:
           name: tested-release
           path: |
             margin-pdf-annotator.zip
+            margin-pdf-annotator.zip.sha256
             margin-editor.png
           if-no-files-found: error
           retention-days: 7
@@ -67,10 +70,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: tested-release
-      - name: Publish the tested ZIP
+      - name: Verify and publish the tested ZIP and its SHA-256 checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          sha256sum --check --strict margin-pdf-annotator.zip.sha256
           release_flags=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             release_flags+=(--prerelease --latest=false)
@@ -84,8 +88,8 @@ jobs:
 
           **Install or update.** Download **margin-pdf-annotator.zip** under **Assets** and extract it. For a first installation, choose **Load unpacked** at **chrome://extensions** and select the **Margin** folder. To update, replace the files in your existing Margin folder and click **Reload** on its extension card.
 
-          [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Linked notes]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#read-and-follow-a-linked-note) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
+          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Linked notes]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#read-and-follow-a-linked-note) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
-          gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip "${release_flags[@]}" \
+          gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip margin-pdf-annotator.zip.sha256 "${release_flags[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Margin ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/margin-release.md"
