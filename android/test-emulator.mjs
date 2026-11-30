@@ -71,6 +71,48 @@ async function launch() {
 }
 let {page}=await launch()
 assert.match(await page.title(),/Reading the Alps/)
+await page.getByRole('button',{name:'Select',exact:true}).click()
+const line=page.locator('.paper.current .textLayer span').filter({hasText:'Every ridge holds'}).first()
+await line.scrollIntoViewIfNeeded()
+const word=await line.evaluate(el=>{
+  const r=document.createRange()
+  r.setStart(el.firstChild,0)
+  r.setEnd(el.firstChild,5)
+  const b=r.getBoundingClientRect()
+  return {x:b.x+b.width/2,y:b.y+b.height/2}
+})
+// Use native input so WebView runs Android's long-press selection and handle UI.
+const scale=await page.evaluate(()=>devicePixelRatio*visualViewport.scale)
+const probe=[Math.round(word.x*scale),Math.round(word.y*scale)]
+await page.evaluate(()=>{
+  window.pickerProbe=null
+  document.addEventListener('pointerdown',e=>{window.pickerProbe={x:e.clientX,y:e.clientY}},{capture:true,once:true})
+})
+adb('shell','input','tap',...probe.map(String))
+await page.waitForFunction(()=>window.pickerProbe)
+const tapped=await page.evaluate(()=>window.pickerProbe)
+const nativeX=String(Math.round(probe[0]+(word.x-tapped.x)*scale))
+const nativeY=String(Math.round(probe[1]+(word.y-tapped.y)*scale))
+await page.evaluate(()=>{
+  window.selectionEvents=[]
+  for (const type of ['pointerdown','pointerup','pointercancel','contextmenu','selectionchange']) {
+    document.addEventListener(type,event=>window.selectionEvents.push([type,event.pointerType,event.target.tagName,getSelection().toString().slice(0,40)]),{capture:true})
+  }
+})
+adb('shell','input','swipe',nativeX,nativeY,nativeX,nativeY,'900')
+const selection=page.getByRole('group',{name:'Selected passage'})
+await selection.waitFor({timeout:12000}).catch(async error=>{
+  console.error('Native selection',await page.evaluate(()=>({events:window.selectionEvents,tool:document.querySelector('#sheets').dataset.tool,focus:document.activeElement.id})))
+  throw error
+})
+await selection.getByRole('combobox').selectOption('none')
+await selection.getByRole('button',{name:'Comment',exact:true}).click()
+assert.match(await page.locator('#passage-quote').textContent(),/Every/i)
+await page.locator('#note-text').fill('Tablet passage note')
+await page.locator('#note-save').click()
+await page.locator('.card').filter({hasText:'Tablet passage note'}).waitFor()
+console.log('Long-pressed PDF text and attached a passage note using the contextual menu.')
+await page.locator('#undo').click()
 await page.locator('button[data-tool="note"]').click()
 await page.locator('.paper.current').click({position:{x:60,y:80}})
 await page.locator('#note-text').fill('Emulator derivation')
@@ -151,26 +193,4 @@ await notebookCard.waitFor({state:'detached'})
 await page.locator('#undo').click()
 await notebookCard.waitFor()
 console.log('Tapped a linked note, read its preview, erased it beside Pin, and restored it with Undo.')
-await page.getByRole('button',{name:'Select',exact:true}).click()
-const line=page.locator('.paper.current .textLayer span').filter({hasText:'Every ridge holds'}).first()
-await line.scrollIntoViewIfNeeded()
-const word=await line.evaluate(el=>{
-  const r=document.createRange()
-  r.setStart(el.firstChild,0)
-  r.setEnd(el.firstChild,5)
-  const b=r.getBoundingClientRect()
-  return {x:b.x+b.width/2,y:b.y+b.height/2}
-})
-await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[word]})
-await sleep(800)
-await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
-const selection=page.getByRole('group',{name:'Selected passage'})
-await selection.waitFor()
-await selection.getByRole('combobox').selectOption('none')
-await selection.getByRole('button',{name:'Comment',exact:true}).click()
-assert.match(await page.locator('#passage-quote').textContent(),/Every/i)
-await page.locator('#note-text').fill('Tablet passage note')
-await page.locator('#note-save').click()
-await page.locator('.card').filter({hasText:'Tablet passage note'}).waitFor()
-console.log('Long-pressed PDF text and attached a passage note using the contextual menu.')
 process.exit(0)
