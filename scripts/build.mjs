@@ -17,7 +17,8 @@ await cp(path.join(root,'node_modules/marked/LICENSE'),path.join(vendor,'MARKED-
 await cp(path.join(root,'node_modules/katex/dist/katex.mjs'),path.join(vendor,'katex.mjs'))
 await cp(path.join(root,'node_modules/katex/LICENSE'),path.join(vendor,'KATEX-LICENSE'))
 const pdfjs = path.join(root, 'node_modules/pdfjs-dist')
-for (const name of ['build/pdf.min.mjs', 'build/pdf.worker.min.mjs', 'cmaps', 'standard_fonts', 'wasm', 'iccs']) {
+// The standard PDF.js build assumes newer Map methods than Chrome 141 provides.
+for (const name of ['legacy/build/pdf.min.mjs', 'legacy/build/pdf.worker.min.mjs', 'cmaps', 'standard_fonts', 'wasm', 'iccs']) {
   await cp(path.join(pdfjs, name), path.join(vendor, path.basename(name)), { recursive: true })
 }
 await cp(path.join(pdfjs, 'LICENSE'), path.join(vendor, 'PDFJS-LICENSE'))

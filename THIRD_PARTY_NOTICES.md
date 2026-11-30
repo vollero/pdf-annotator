@@ -15,6 +15,7 @@ Margin uses Marked to tokenize Markdown note text. Its license and upstream noti
 | Component | Attribution and terms | License file in the extension |
 | --- | --- | --- |
 | PDF.js renderer and worker | Mozilla Foundation, Apache-2.0 | `vendor/PDFJS-LICENSE` |
+| core-js 3.48.0 included in the PDF.js compatibility build | Denis Pushkarev and CoreJS Company, MIT | `licenses/core-js.txt` |
 | Brotli decoder in the worker | Copyright 2017 Google Inc. and the Brotli Authors, MIT | `licenses/Brotli.txt` |
 | Adobe CMaps | Adobe Systems Incorporated, BSD-3-Clause | `vendor/cmaps/LICENSE` |
 | Foxit fonts | PDFium Authors, BSD-3-Clause | `vendor/standard_fonts/LICENSE_FOXIT` |

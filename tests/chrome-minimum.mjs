@@ -18,6 +18,10 @@ try {
   assert.equal(context.browser().version().split('.')[0], manifest.minimum_chrome_version)
   const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker')
   const page = await context.newPage()
+  page.on('pageerror', error => console.error(error.message))
+  page.on('console', message => {
+    if (['error','warning'].includes(message.type())) console.error(message.text())
+  })
   await page.goto(new URL('index.html',worker.url()).href)
   const paper = page.locator('.paper.current[data-ready="true"]')
   await paper.waitFor()

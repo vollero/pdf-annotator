@@ -69,4 +69,4 @@ The publisher can certify that user data is never sold or transferred outside pe
 
 | Display version | Numeric manifest version | Date | Status |
 | --- | --- | --- | --- |
-| 0.6.2-rc.4 | 0.6.1.4 | 2026-11-30 | Prepared for first submission. Publisher upload and Google review pending. |
+| 0.6.2-rc.4 | 0.6.1.4 | 2026-11-30 | First Store package, with PDF rendering support for Chrome 141 and HTTPS for remote PDF imports. Publisher upload and Google review pending. |
