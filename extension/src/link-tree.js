@@ -21,6 +21,7 @@ export function bindLinkTree(destinations, follow, redraw) {
       const label = document.createElement('h3')
       label.textContent = heading
       const list = document.createElement('ul')
+      list.setAttribute('aria-label', heading)
       container.append(label, list)
       for (const link of links) {
         const item = document.createElement('li')
