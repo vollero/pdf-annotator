@@ -6,7 +6,7 @@ import {setTimeout as sleep} from 'node:timers/promises'
 const id='io.github.vollero.margin.dev'
 const adb=(...args)=>execFileSync('adb',args,{encoding:'utf8',timeout:20000}).trim()
 async function tapPickerItem(matches,navigateDownloads=false) {
-  let xml='',selected=false
+  let xml='',selected=false,retryAt=0
   const foreground=()=>adb('shell','dumpsys','activity','activities').split('\n').find(line=>/topResumedActivity=ActivityRecord/.test(line)) ?? ''
   const deadline=Date.now()+90000
   for(let i=0;Date.now()<deadline;i++) {
@@ -33,13 +33,17 @@ async function tapPickerItem(matches,navigateDownloads=false) {
     else if (drawer) node=nodes.findLast(named('Downloads'))
     else if (target) node=target
     else if (navigateDownloads && (!downloads || failed)) node=nodes.find(node=>node.includes('content-desc="Show roots"'))
-    if (node) {
+    if (node && (node!==target || confirm || Date.now()>=retryAt) && foreground().includes('documentsui')) {
       const coords=node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)
       if (coords) {
         const [,x,y,u,v]=coords.map(Number)
         if (u>x && v>y) {
           adb('shell','input','tap',String((x+u)>>1),String((y+v)>>1))
-          if (node===target) selected=true
+          if (node===target) {
+            selected=true
+            // Allow the picker to hand the file back before retrying a delayed tap.
+            retryAt=Date.now()+3000
+          }
         }
       }
     }
