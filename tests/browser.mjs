@@ -275,6 +275,9 @@ try {
   await context.close()
   context = await launch()
   const launcher = await context.newPage()
+  // Wait for Chrome to register the unpacked extension in the restarted profile.
+  await launcher.goto('chrome://extensions/?id=' + extensionId)
+  await launcher.locator('#allow-incognito[checked]').waitFor()
   const editorUrl = new URL('index.html',sw.url()).href
   await launcher.goto(editorUrl)
   assert.equal(await launcher.evaluate(()=>chrome.extension.isAllowedIncognitoAccess()),true)
