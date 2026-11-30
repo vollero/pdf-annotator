@@ -13,7 +13,7 @@ For pictures of the **Load unpacked** button and pin menu, see [Chrome’s illus
 
 Already using Margin? Keep the existing installation folder when you upgrade so Chromium can reopen your drafts. [Update Margin](#update-margin)
 
-The Chrome Web Store submission is in preparation. The ZIP above is the current public installation route. [Chrome privacy policy](PRIVACY.md)
+For details on local drafts and what happens when you open a web PDF, see the [Chrome privacy policy](PRIVACY.md).
 
 **Try the release candidate.** To mark selected text or attach a note from the menu beside the passage, download the candidate for your device and use the same installation steps. [Chrome and Chromium 0.6.2-rc.4 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.4/margin-pdf-annotator.zip) · [Android 0.2.2-rc.3 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.3/margin-android.apk) · [Using the selection menu](#mark-text-with-different-styles)
 
@@ -372,8 +372,6 @@ With Node.js 24 installed, run these commands in a clone of this repository.
 npm ci
 npm run build
 ```
-
-To prepare a publisher upload, install Python 3 and run `npm run package:store`. The ZIP, listing text, artwork and reviewer instructions are described in the [Chrome Web Store submission guide](CHROMEWEBSTORE.md).
 
 Load the generated `dist` folder with **Load unpacked**. After a source change, rebuild and click **Reload** on the extension card. Run the unit and Chromium integration tests with the following commands.
 
