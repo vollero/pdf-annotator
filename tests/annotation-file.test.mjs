@@ -170,7 +170,7 @@ test('conversion uses the displayed footprint and migrates the same annotation i
 
 test('invalid or oversized packages are rejected as a whole', async () => {
   for (const patch of [
-    {format:'workspace'}, {version:15}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
+    {format:'workspace'}, {version:16}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
     {annotations:[drawing,drawing]}, {annotations:[drawing,{...sample[0],page:4}]},
     {annotations:[{...drawing,points:[[1.1,1],[0,0]]}]}, {annotations:[{...drawing,attachment:'x'}]},
     {annotations:Array(2001).fill(drawing)}
@@ -223,6 +223,12 @@ test('passage comments preserve quotes and reject incompatible versions or inval
   assert.equal(data.version,3)
   const incoming = await readAnnotations(file(comment),hash,3)
   assert.deepEqual(incoming,[comment])
+  const noteOnly={...comment,style:'none'}
+  const transfer=JSON.parse(await file(noteOnly).text())
+  assert.equal(transfer.version,15)
+  assert.deepEqual(await readAnnotations(file(noteOnly),hash,3),[noteOnly])
+  await assert.rejects(readAnnotations(new Blob([JSON.stringify({...transfer,version:14})]),hash,3),/Invalid/)
+  assert.throws(()=>file({...sample.find(mark=>mark.type==='highlight'),style:'none'}),/Invalid/)
   assert.equal(mergeAnnotations([comment],incoming).updated,0)
   for (const parts of [[], [...passages].reverse(), [passages[0],passages[0]], [{...passages[0],page:4}],
     [passages[0],{...passages[1],page:4}], [{...passages[0],rects:[]}], [{...passages[0],quote:' '}],

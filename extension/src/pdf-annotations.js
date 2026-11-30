@@ -1,7 +1,7 @@
 import { linkTitle, resolveLink } from './document-links.js'
 import {inlineStroke,inkOutline} from './notebook-ink.js'
 import { threadRows } from './discussion.js'
-import { readMark, readDraft, maxMarkCount, noteStatus, fitNotePoint, noteDimensions } from './mark-data.js'
+import { commentMarkerPoint, readMark, readDraft, maxMarkCount, noteStatus, fitNotePoint, noteDimensions } from './mark-data.js'
 import { noteTextMask } from './note-text-mask.js'
 import { noteTextRuns, readableNoteText } from './note-format.js'
 import { DocumentLimitError } from './input.js'
@@ -215,7 +215,12 @@ export async function exportDocument(bytes, marks, getViewport, noteFont = {font
       if (!views.has(part.page)) views.set(part.page,await getViewport(part.page))
       const page=pages[part.page-1]
       let painted = mark
-      if (mark.type === 'comment') painted = {type:'highlight',color:mark.color,style:mark.style,rects:part.rects}
+      if (mark.type === 'comment') {
+        const {width,height}=views.get(part.page)
+        painted = mark.style === 'none'
+          ? {type:'note',color:mark.color,point:commentMarkerPoint(part.rects,width,height)}
+          : {type:'highlight',color:mark.color,style:mark.style,rects:part.rects}
+      }
       if (mark.type === 'region') painted = {type:'highlight',color:mark.color,style:'outline-box',rects:[[...mark.point,...mark.size]]}
       const annotation=doc.context.obj({
         Type:'Annot',P:page.ref,F:4,T:S(mark.author ?? 'Margin'),NM:S(mark.id),Contents:contents,

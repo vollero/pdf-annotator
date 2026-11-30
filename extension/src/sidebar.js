@@ -218,7 +218,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
       if (mark.type === 'highlight' || mark.type === 'comment') {
         const label = el('label','','Markup style')
         const picker = el('select')
-        populateMarkupPicker(picker,mark.style)
+        populateMarkupPicker(picker,mark.style,mark.type==='comment')
         picker.onchange = () => {
           setStyle(mark,picker.value)
           focusActions()

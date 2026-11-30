@@ -104,6 +104,8 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
 
   stack.addEventListener('contextmenu',event=>{
     if (stack.dataset.tool!=='select' || event.target.closest('a') || document.querySelector('dialog[open]')) return
+    const selection=getSelection()
+    if (!selection.isCollapsed && event.target.closest('.textLayer') && selection.containsNode(event.target,true)) return
     let target=event.target.closest('.note-marker,.margin-note')
     if (!target && event.target.closest('.paper')) {
       // Enable SVG hit testing just for this lookup, so normal text selection still works.

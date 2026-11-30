@@ -314,11 +314,15 @@ function selectTool(value) {
 }
 for(const button of document.querySelectorAll('button[data-tool]')) button.onclick=()=>selectTool(button.dataset.tool)
 for (const picker of [$('tool-style'),$('selection-style')]) {
-  populateMarkupPicker(picker)
+  populateMarkupPicker(picker,'highlight',picker === $('selection-style'))
   picker.onchange = () => {
     const style = picker.value
-    $('tool-style').value = $('selection-style').value = style
-    $('tool-style-name').textContent = $('selection-style-name').textContent = markupLabels[style]
+    $('selection-style').value = style
+    $('selection-actions').querySelector('[data-selection="highlight"]').disabled = style === 'none'
+    if (style !== 'none') {
+      $('tool-style').value = style
+      $('tool-style-name').textContent = markupLabels[style]
+    }
     if (picker === $('tool-style')) selectTool('highlight')
   }
 }
@@ -891,7 +895,9 @@ document.addEventListener('keydown',e=>{
   }
   const toolKeys={v:'select',h:'highlight',d:'draw',n:'note',r:'region',e:'erase'}
   if(toolKeys[key]) selectTool(toolKeys[key])
-  if(key==='arrowleft' || key==='arrowright') {e.preventDefault();viewer.go(viewer.page+(key==='arrowright'?1:-1))}
+  if ((key==='arrowleft' || key==='arrowright') && !e.shiftKey && !e.target.closest('#selection-actions')) {
+    e.preventDefault();viewer.go(viewer.page+(key==='arrowright'?1:-1))
+  }
   if(key==='escape') {closeCardMenus();selectTool('select')}
 })
 

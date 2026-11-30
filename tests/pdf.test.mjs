@@ -170,6 +170,14 @@ test('a passage spanning two PDF pages is one editable comment with native highl
     assert.ok(annotation.lookup(PDFName.of('AP')))
   }
   assert.deepEqual((await unpack(outlined)).marks,styled)
+  const noteOnly=[{...marks[0],style:'none'}]
+  const notes=await exportDocument(await original.save(),noteOnly,async n=>(await pdf.getPage(n)).getViewport({scale:1}))
+  for (const page of (await PDFDocument.load(notes)).getPages()) {
+    const annotation=page.node.Annots().lookup(0)
+    assert.equal(annotation.lookup(PDFName.of('Subtype')).decodeText(),'Text')
+    assert.equal(annotation.has(PDFName.of('QuadPoints')),false)
+  }
+  assert.deepEqual((await unpack(notes)).marks,noteOnly)
   await Promise.all([pdf.destroy(),reopened.destroy()])
 })
 

@@ -62,12 +62,11 @@
         <div id="preview-text" role="tooltip"></div>
       </div>
       <div id="selection-actions" role="group" aria-label="Selected passage" hidden>
-        <button class="button primary" data-selection="comment" title="Comment on selection (C)">Comment</button>
-        <div class="markup-tool">
-          <button class="button" data-selection="highlight" id="selection-style-name">Highlight</button>
-          <label class="markup-picker" data-icon="down" title="Choose selection markup style"><select id="selection-style" aria-label="Selection markup style"></select></label>
-        </div>
+        <select id="selection-style" aria-label="Selection markup style"></select>
+        <button class="button primary" data-selection="highlight" title="Apply markup without a note">Apply</button>
+        <button class="button" data-selection="comment" data-icon="note" aria-haspopup="dialog" title="Attach a note to the selection (C)">Comment</button>
         <button class="button" data-selection="copy">Copy</button>
+        <button class="icon-button" data-selection="dismiss" data-icon="close" title="Dismiss selection menu (Esc)" aria-label="Dismiss selection menu"></button>
       </div>
     </section>
     <aside id="annotations-panel" aria-labelledby="annotations-heading">

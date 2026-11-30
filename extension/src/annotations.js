@@ -1,12 +1,13 @@
 import {inlineStroke,inkPath} from './notebook-ink.js'
-import { fitNotePoint, isNote, noteDimensions, noteStatus } from './mark-data.js'
+import { commentMarkerPoint, fitNotePoint, isNote, noteDimensions, noteStatus } from './mark-data.js'
 import { markupLabels, markupStrokes, markupThickness } from './markup.js'
 import { renderNoteText } from './note-format.js'
 
 export { titles, anchor } from './document-links.js'
 export const NS = 'http://www.w3.org/2000/svg'
-export function populateMarkupPicker(select, style = 'highlight') {
+export function populateMarkupPicker(select, style = 'highlight', allowNoMarkup = false) {
   for (const [value,label] of Object.entries(markupLabels)) select.add(new Option(label,value))
+  if (allowNoMarkup) select.add(new Option('No markup','none'))
   select.value = style
 }
 export function shape(name, attrs) {
@@ -16,7 +17,7 @@ export function shape(name, attrs) {
 }
 export function paintMark(mark, width, height, interactive = false, part = mark, destinations) {
   const group = shape('g', { 'data-id':mark.id })
-  if (part.rects && mark.style) {
+  if (part.rects && mark.style && mark.style !== 'none') {
     const ink = shape('g',{fill:'none',stroke:mark.color,'data-markup':mark.style})
     for (const {points,closed,thickness,dash,dotted} of markupStrokes(part.rects,width,height,mark.style)) {
       const path = shape(closed ? 'polygon' : 'polyline',{
@@ -32,7 +33,7 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
       group.append(hit)
     }
     group.append(ink)
-  } else if (part.rects) {
+  } else if (part.rects && !mark.style) {
     const fill = shape('g',{})
     for (const [x,y,w,h] of part.rects) fill.append(shape('rect',{
       x:x*width, y:y*height, width:w*width, height:h*height, fill:mark.color, opacity:.48
@@ -56,15 +57,8 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
     group.append(line)
   }
   if (isNote(mark)) {
-    let x, y
-    if (mark.type === 'comment') {
-      const [left,top,w] = part.rects.at(-1)
-      x = Math.max(0,Math.min(width - 18,(left + w)*width + 2))
-      y = Math.max(0,Math.min(height - 18,top*height))
-    } else {
-      const [u,v] = fitNotePoint(mark.point,width,height,mark)
-      x = u*width; y = v*height
-    }
+    const [u,v] = mark.type === 'comment' ? commentMarkerPoint(part.rects,width,height) : fitNotePoint(mark.point,width,height,mark)
+    const x = u*width, y = v*height
     const marker = shape('g',{'data-id':mark.id,transform:'translate('+x+' '+y+')',class:'note-marker'})
     let editTarget = marker
     group.append(marker)

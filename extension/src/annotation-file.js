@@ -9,9 +9,10 @@ import { importDiscussion } from './discussion.js'
 const format = 'margin-annotations'
 const maxFileBytes = 16 * 1024 * 1024
 const hashPattern = /^[0-9a-f]{64}$/
-const latestVersion = 14
+const latestVersion = 15
 
 function requiredVersion(mark) {
+  if (mark.style === 'none') return 15
   if (mark.links) return 14
   if (mark.notebook || mark.ink) return 13
   if (mark.createdAt || mark.updatedAt) return 12

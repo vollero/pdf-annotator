@@ -1,3 +1,4 @@
+import { bindSelectionMenu } from './selection-menu.js'
 import { paintMark } from './annotations.js'
 import { defaultRegionSize, fitNotePoint, resizeNote } from './mark-data.js'
 import { withMarkupStyle } from './markup.js'
@@ -66,18 +67,8 @@ function selectedPassages(viewer, range) {
 
 export function bindGestures({viewer, getTool, getColor, getStyle, add, note, remove, setNoteBox, hideNotePreview, notify}) {
   const stack = document.getElementById('sheets')
-  const actions = document.getElementById('selection-actions')
-  let range
-  function updateSelection() {
-    const inSelect = getTool() === 'select' && !document.querySelector('dialog[open]')
-    const next = inSelect && selectedRange()
-    if (!next && inSelect && actions.contains(document.activeElement) && range && !range.collapsed && range.startContainer.isConnected) return
-    range = next ? next.cloneRange() : null
-    actions.hidden = !range
-  }
-  document.addEventListener('selectionchange',updateSelection)
-  actions.addEventListener('mousedown',event => { if (!event.target.closest('select')) event.preventDefault() })
-  function applySelection(action, selected) {
+  const clearMenu = bindSelectionMenu(viewer.scroller,getTool,selectedRange,applySelection)
+  function applySelection(action, selected, style) {
     if (!selected) return
     const passages = selectedPassages(viewer,selected)
     if (!passages.length) { notify('Select visible PDF text to annotate it.'); return }
@@ -87,25 +78,12 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, re
       return
     }
     window.getSelection().removeAllRanges()
-    actions.hidden = true
-    range = null
     if (action === 'highlight') {
-      add(passages.map(({page,quote,rects}) => withMarkupStyle({id:crypto.randomUUID(),type:'highlight',page,color,text:quote,rects},getStyle())))
+      add(passages.map(({page,quote,rects}) => withMarkupStyle({id:crypto.randomUUID(),type:'highlight',page,color,text:quote,rects},style)))
     } else {
-      note(withMarkupStyle({id:crypto.randomUUID(),type:'comment',page:passages[0].page,color,text:'',passages},getStyle()))
+      note(withMarkupStyle({id:crypto.randomUUID(),type:'comment',page:passages[0].page,color,text:'',passages},style))
     }
   }
-  actions.addEventListener('click',event => {
-    const button = event.target.closest('[data-selection]')
-    if (button) applySelection(button.dataset.selection,range)
-  })
-  document.addEventListener('keydown',event => {
-    if (event.key.toLowerCase() === 'c' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat &&
-        !actions.hidden && !event.target.closest('input,select,textarea,dialog,[contenteditable="true"]')) {
-      event.preventDefault()
-      applySelection('comment',range)
-    }
-  })
   let active = null
   function reset() {
     if (!active) return
@@ -270,7 +248,7 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, re
     if (textSelection) {
       requestAnimationFrame(() => {
         if (ink !== sheet.ink || !ink.isConnected) return
-        applySelection('highlight',selectedRange())
+        applySelection('highlight',selectedRange(),getStyle())
       })
     } else if (mark.type === 'region') {
       if (!regionDragged) {
@@ -322,5 +300,5 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, re
     }
   },true)
   window.addEventListener('blur', reset)
-  return () => { reset(); range = null; actions.hidden = true }
+  return () => { reset(); clearMenu() }
 }

@@ -35,6 +35,11 @@ export function noteDimensions(mark, width, height) {
 }
 
 // Store positions and sizes relative to the displayed, rotated crop box.
+export function commentMarkerPoint(rects,width,height) {
+  const [left,top,w] = rects.at(-1)
+  return fitNotePoint([left+w+2/width,top],width,height,{type:'note'})
+}
+
 export function fitNotePoint([x,y], width, height, mark) {
   const [w,h] = noteDimensions(mark,width,height)
   return [Math.max(0,Math.min(x,1-w/width)),Math.max(0,Math.min(y,1-h/height))]
@@ -125,7 +130,7 @@ export function readMark(raw, page, pages = maxPages) {
   }
   if (Object.hasOwn(raw,'style')) {
     if ((type !== 'highlight' && type !== 'comment') || typeof raw.style !== 'string' ||
-        raw.style === 'highlight' || !Object.hasOwn(markupLabels,raw.style)) return
+        raw.style === 'highlight' || !(Object.hasOwn(markupLabels,raw.style) || (type === 'comment' && raw.style === 'none'))) return
     mark.style = raw.style
   }
   if (isNote(mark)) {

@@ -13,7 +13,7 @@ For pictures of the **Load unpacked** button and pin menu, see [Chrome’s illus
 
 Already using Margin? Keep the existing installation folder when you upgrade so Chromium can reopen your drafts. [Update Margin](#update-margin)
 
-**Try the release candidate.** To preview a linked note, jump to it, or erase an annotation beside Pin, download the candidate for your device and use the same installation steps. [Chromium 0.6.2-rc.2 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.2/margin-pdf-annotator.zip) · [Android 0.2.2-rc.2 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.2/margin-android.apk) · [Using linked notes](#read-and-follow-a-linked-note)
+**Try the release candidate.** To mark selected text or attach a note from the menu beside the passage, download the candidate for your device and use the same installation steps. [Chromium 0.6.2-rc.3 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.3/margin-pdf-annotator.zip) · [Android 0.2.2-rc.3 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.3/margin-android.apk) · [Using the selection menu](#mark-text-with-different-styles)
 
 ### Verify a download
 
@@ -226,7 +226,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 ## Mark text with different styles
 
 1. Open the arrow beside **Highlight**. Choose **Solid underline**, **Dashed underline**, **Dotted underline**, **Strikethrough**, or **Outline box**. Choose a color and drag over the words. The tool keeps that style for your next mark. Choose **Highlight** in the same menu to return to a filled highlight.
-2. If you’ve already selected words with **Select**, use the arrow in the selection toolbar at the bottom of the PDF. Click the button showing the style’s name to mark the words, or click **Comment** to attach a note in that style.
+2. In the release candidate, choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. Pick a style, then choose **Apply** for markup alone or **Comment** to add a note in that style. Choose **No markup → Comment** to keep the quotation with a small note marker. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
 3. To restyle an existing mark, find its card in **Annotations**, open **…**, and change **Markup style**. **Undo** reverses the change. A passage comment keeps its quotation, note, and checkbox.
 
 **Export PDF** keeps the marks visible in other PDF readers. **Export annotations** carries the editable style to another copy of the exact same PDF.
@@ -235,7 +235,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 
 ## Comment on a passage
 
-1. Choose **Select** and select the words you want to discuss. Choose **Comment** at the bottom of the PDF, or press **C** while the text is selected. The same toolbar lets you mark or copy the selection.
+1. Choose **Select** and select the words you want to discuss. Choose **Comment** from the selection menu, or press **C** while the text is selected. Press **Tab** to focus the menu and choose a style with the keyboard.
 2. Read the quotation above the editor, write your comment, and click **Save comment**. Select **Track as action** if you want a checkbox. For a passage that crosses a page break, use **Continuous scrolling** and select across both pages.
 3. The **Annotations** panel shows a quotation preview and your comment on one card. Click the card to return to the passage. To read the full quote or edit your comment, click the note marker beside the passage or choose **… → Edit comment**. Search matches both the full quote and your words.
 
@@ -326,7 +326,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.6.0** and Android **0.2.0** read formats 1–14, including existing notebooks and older annotation files. Exports containing document links require format 14. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.6.0** and Android **0.2.0** read formats 1–14, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A passage comment saved with **No markup** requires format 15 (Chromium 0.6.2-rc.3 or Android 0.2.2-rc.3 or later). Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)

@@ -6,6 +6,7 @@ Desktop Margin **0.6.0** and Android Margin **0.2.0** read formats 1–14, inclu
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
+| Passage comment with **No markup** | 15 | Desktop 0.6.2-rc.3 or Android 0.2.2-rc.3 |
 | Links to annotations or PDF points | 14 | Desktop 0.6.0 or Android 0.2.0 |
 | Handwritten notebooks or pressure-aware PDF ink | 13 | 0.5.0-rc.1 or Android tablet build |
 | Any annotation with a known creation or edit date | 12 | 0.4.0-rc.8 |
@@ -184,3 +185,7 @@ Any Margin annotation can carry up to 64 destinations in `links`. An annotation 
 Desktop Margin 0.6.0 and Android Margin 0.2.0 introduced format 14. An export uses it when at least one annotation has links. Documents with notebooks use the same manifest inside a `.marginbook` package. Both routes verify the original PDF fingerprint. Links on matching imported notes are combined by destination, so importing an older review or repeating an import preserves existing references. Removing a link on one device does not remove it on another through import.
 
 The registry and reverse links use the visible annotation sets. A link to a deleted or hidden mark stays in the local draft and annotation migration until removed. Source PDF export includes point links and references to visible exported annotations. A standard PDF reader displays destinations in the comment text. Interactive jumps and reverse links are available in Margin.
+
+## Format 15 and passage comments without markup
+
+Choosing **No markup → Comment** stores `"style": "none"` on a passage comment. Its quotation and rectangles still anchor the note to each selected page. **Export PDF** writes a native note marker beside the passage on each page. **Export annotations** uses format 15 when a comment has this style. Other annotations continue to use the earliest format that supports their fields.
