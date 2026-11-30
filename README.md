@@ -13,6 +13,8 @@ For pictures of the **Load unpacked** button and pin menu, see [Chrome’s illus
 
 Already using Margin? Keep the existing installation folder when you upgrade so Chromium can reopen your drafts. [Update Margin](#update-margin)
 
+**Try the release candidate.** To preview a linked note, jump to it, or erase an annotation beside Pin, download the candidate for your device and use the same installation steps. [Chromium 0.6.2-rc.1 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.1/margin-pdf-annotator.zip) · [Android 0.2.2-rc.1 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.1/margin-android.apk) · [Using linked notes](#read-and-follow-a-linked-note)
+
 ## Handwritten notebooks on Android and desktop
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
@@ -144,7 +146,7 @@ Equations render offline in Margin. **Export annotations** preserves the LaTeX i
 
 ## Pin a note preview
 
-In the current source build, you can right-click a Margin mark in **Select** mode to open its preview. Choose the **Erase annotation** icon beside **Pin preview** to delete that mark. On a tablet, open the annotation card’s **…** menu for the same actions. **Undo** restores the mark.
+In the release candidate, you can right-click a Margin mark in **Select** mode to open its preview. Choose the **Erase annotation** icon beside **Pin preview** to delete that mark. On a tablet, open the annotation card’s **…** menu for the same actions. **Undo** restores the mark.
 
 1. Hover over a compact note marker or a region’s border in **Select** mode, then click **Pin preview**. You can also open a note’s **…** menu in **Annotations** and choose **Pin preview**. The menu works for expanded notes and passage comments, too.
 2. The preview stays in the upper-right corner of the PDF viewer as you scroll, change pages, zoom, or hide the workspace. Its heading identifies the source page. Edits to the note and changes to its action checkbox appear in the preview.
@@ -299,7 +301,7 @@ In the **Annotations** sidebar, expand **Document links** on a card. Choose an e
 
 ### Read and follow a linked note
 
-In the current source build, saved destinations appear beneath the note text in its preview, expanded PDF box and margin copy. Hover over a link or focus it with **Tab** to read the linked annotation and its page. Click, tap or press **Enter** to jump to that location. The destination note stays open in the corner so you can read it or follow its next link. A link to a PDF point marks the spot with a ring.
+In the release candidate, saved destinations appear beneath the note text in its preview, expanded PDF box and margin copy. Hover over a link or focus it with **Tab** to read the linked annotation and its page. Click, tap or press **Enter** to jump to that location. The destination note stays open in the corner so you can read it or follow its next link. A link to a PDF point marks the spot with a ring.
 
 To put a link on particular words, enable **Format as Markdown**, attach the target with **Add link…**, select the words in the note, then choose **Insert in text** beside the destination. **Preview formatting** lets you try it before saving. Following a link from an open editor shows the destination on the PDF. **Back to editing** returns to the source with unfinished edits and replies intact.
 

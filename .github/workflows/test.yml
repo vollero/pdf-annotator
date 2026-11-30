@@ -78,13 +78,13 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Choose **Erase** (**E**) and click a Margin note, highlight, drawing or passage comment to remove it from the PDF draft. Tap the border to erase a region note. You can also choose **Delete** on the annotation card or in a saved note’s editor.
+          Hover over a document link or focus it with **Tab** to preview the linked note. Click or press **Enter** to jump to its page and open it. In a Markdown note, use **Insert in text** to turn selected words into the link. **Back to editing** returns to an unfinished draft.
 
-          Use **Undo** to restore a deleted annotation and any attached notebook. Choose **Export PDF** to save a copy with the mark removed.
+          Right-click a mark in **Select** mode and choose the eraser beside **Pin preview**. **Undo** restores the annotation, its replies and any attached notebook.
 
           **Install or update.** Download **margin-pdf-annotator.zip** under **Assets** and extract it. For a first installation, choose **Load unpacked** at **chrome://extensions** and select the **Margin** folder. To update, replace the files in your existing Margin folder and click **Reload** on its extension card.
 
-          [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
+          [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Linked notes]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#read-and-follow-a-linked-note) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip "${release_flags[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
