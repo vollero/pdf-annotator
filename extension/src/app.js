@@ -113,7 +113,7 @@ const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote,destinat
 const linkTree=bindLinkTree(destinations,followLink,cards)
 const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations)
 const cancelGesture=bindGestures({
-  viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,
+  viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
   add:added=>{
     selected=added[0].id
     change([...marks,...added.map(mark=>assignSet(mark,sets.active))],toast,revealSet(sets.active))
@@ -320,18 +320,14 @@ function selectTool(value) {
   })
 }
 for(const button of document.querySelectorAll('button[data-tool]')) button.onclick=()=>selectTool(button.dataset.tool)
-for (const picker of [$('tool-style'),$('selection-style')]) {
-  populateMarkupPicker(picker,'highlight',picker === $('selection-style'))
-  picker.onchange = () => {
-    const style = picker.value
-    $('selection-style').value = style
-    $('selection-actions').querySelector('[data-selection="highlight"]').disabled = style === 'none'
-    if (style !== 'none') {
-      $('tool-style').value = style
-      $('tool-style-name').textContent = markupLabels[style]
-    }
-    if (picker === $('tool-style')) selectTool('highlight')
-  }
+function setMarkupStyle(style) {
+  $('tool-style').value = style
+  $('tool-style-name').textContent = markupLabels[style]
+}
+populateMarkupPicker($('tool-style'))
+$('tool-style').onchange = () => {
+  setMarkupStyle($('tool-style').value)
+  selectTool('highlight')
 }
 
 async function jumpTo(mark,part=mark,indicate=false,focusPage=true) {

@@ -38,6 +38,7 @@ jobs:
         env:
           MARGIN_PREVIEW_PATH: ${{ github.workspace }}/margin-editor.png
           MARGIN_NOTE_PREVIEW_PATH: ${{ github.workspace }}/margin-note-appearance.png
+          MARGIN_SELECTION_PREVIEW_PATH: ${{ github.workspace }}/margin-selection.png
           MARGIN_PALETTE_PREVIEW_PATH: ${{ github.workspace }}/margin-palette.png
       - name: Save the README preview for review before tagging
         if: github.ref == 'refs/heads/main'
@@ -48,6 +49,7 @@ jobs:
             margin-editor.png
             margin-note-appearance.png
             margin-palette.png
+            margin-selection.png
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

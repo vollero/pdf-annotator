@@ -65,9 +65,9 @@ function selectedPassages(viewer, range) {
   return passages
 }
 
-export function bindGestures({viewer, getTool, getColor, getStyle, add, note, remove, setNoteBox, hideNotePreview, notify}) {
+export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, add, note, remove, setNoteBox, hideNotePreview, notify}) {
   const stack = document.getElementById('sheets')
-  const clearMenu = bindSelectionMenu(viewer.scroller,getTool,selectedRange,applySelection)
+  const clearMenu = bindSelectionMenu({scroller:viewer.scroller,getTool,getStyle,getColor,getRange:selectedRange,apply:applySelection})
   function applySelection(action, selected, style) {
     if (!selected) return
     const passages = selectedPassages(viewer,selected)
@@ -77,6 +77,7 @@ export function bindGestures({viewer, getTool, getColor, getStyle, add, note, re
       navigator.clipboard.writeText(passages.map(part => part.quote).join('\n')).catch(() => notify('Use the browser’s Copy command to copy the selection.'))
       return
     }
+    if (style !== 'none') setStyle(style)
     window.getSelection().removeAllRanges()
     if (action === 'highlight') {
       add(passages.map(({page,quote,rects}) => withMarkupStyle({id:crypto.randomUUID(),type:'highlight',page,color,text:quote,rects},style)))

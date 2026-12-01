@@ -105,8 +105,7 @@ await selection.waitFor({timeout:12000}).catch(async error=>{
   console.error('Native selection',await page.evaluate(()=>({events:window.selectionEvents,tool:document.querySelector('#sheets').dataset.tool,focus:document.activeElement.id})))
   throw error
 })
-await selection.getByRole('combobox').selectOption('none')
-await selection.getByRole('button',{name:'Comment',exact:true}).click()
+await selection.getByRole('button',{name:'Comment only',exact:true}).click()
 assert.match(await page.locator('#passage-quote').textContent(),/Every/i)
 await page.locator('#note-text').fill('Tablet passage note')
 await page.locator('#note-save').click()

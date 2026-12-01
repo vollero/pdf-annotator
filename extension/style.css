@@ -204,8 +204,47 @@ body.pdf-only { grid-template-rows: minmax(0,1fr) auto }
 .card-body { padding: 0; margin: 10px 0 0; width: 100%; display: block; text-align: left; border-radius: 0; max-height: calc(var(--note-lines) * 1lh); overflow: auto }
 .card-body:hover { text-decoration: underline; background: none !important }
 .card-body.quoted { padding-left: 9px; border-left: 3px solid var(--tone) }
-#selection-actions { position: absolute; z-index: 4; display: flex; align-items: center; flex-wrap: wrap; width: max-content; max-width: calc(100% - 12px); gap: 4px; padding: 4px; background: white; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 8px #25261c24 }
-#selection-style { min-width: 0; max-width: 100%; height: 36px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px; background: white; font-size: 13px }
+#selection-actions {
+  position: absolute; z-index: 4; width: 376px; max-width: calc(100% - 12px); overflow: auto;
+  container-type: inline-size; user-select: none; -webkit-user-select: none;
+  background: #fff; border: 1px solid #d5d4cb; border-radius: 12px;
+  box-shadow: 0 5px 18px #37352925, 0 1px 3px #3735291a;
+}
+.selection-heading, .selection-footer { display: flex; align-items: center; gap: 5px; padding: 4px 8px }
+#selection-title { margin-inline: 5px auto; font-size: 13px; font-weight: 650 }
+.selection-heading button, .selection-footer button, .selection-footer label {
+  min-height: 34px; padding: 0 7px; gap: 5px; font-size: 12px; font-weight: 550;
+}
+.selection-heading .icon, .selection-footer .icon { width: 15px; height: 15px }
+.selection-heading .icon-button { width: 34px; color: var(--muted) }
+#selection-effects { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3px; padding: 0 9px 9px }
+#selection-effects button {
+  min-width: 0; min-height: 54px; flex-direction: column; gap: 4px; padding: 4px 1px;
+  border: 1px solid #e6e5dc; background: var(--sidebar); font-size: 11px; font-weight: 550;
+}
+#selection-effects button:is(:hover,:focus-visible) { background: var(--soft-orange); border-color: #b77455 }
+.effect-sample {
+  display: grid; place-items: center; position: relative; width: 28px; height: 23px;
+  font: 600 18px/1 Georgia, serif; color: var(--ink);
+  --stroke: color-mix(in srgb, var(--selection-color) 72%, #38392d);
+}
+[data-effect="highlight"] .effect-sample { background: color-mix(in srgb, var(--selection-color) 70%, white); border-radius: 3px }
+[data-effect="outline-box"] .effect-sample { box-shadow: inset 0 0 0 1.5px var(--stroke); border-radius: 2px }
+[data-effect$="underline"] .effect-sample::after, [data-effect="strikethrough"] .effect-sample::after {
+  content: ""; position: absolute; inset-inline: 1px; bottom: 1px; border-bottom: 2px solid var(--stroke);
+}
+[data-effect="dashed-underline"] .effect-sample::after { border-bottom-style: dashed }
+[data-effect="dotted-underline"] .effect-sample::after { border-bottom-style: dotted }
+[data-effect="strikethrough"] .effect-sample::after { bottom: 45% }
+.selection-footer { justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); background: var(--sidebar) }
+.selection-footer label { display: inline-flex; align-items: center; cursor: pointer }
+.selection-footer input { margin: 0 2px 0 0; width: 16px; height: 16px; accent-color: var(--accent) }
+.selection-footer label:has(:focus-visible) { outline: 2px solid var(--accent); border-radius: 4px }
+@container (max-width: 339px) { #selection-effects { grid-template-columns: repeat(3,minmax(0,1fr)) } }
+@media (pointer: coarse) {
+  .selection-heading button, .selection-footer button, .selection-footer label { min-height: 44px }
+  .selection-heading .icon-button { width: 44px }
+}
 #passage-quote, .card-quote { display: block; color: var(--ink); font: 400 var(--note-size)/1.45 var(--note-font); white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 10px; border-left: 3px solid var(--tone,var(--accent)); }
 #passage-quote { margin: 0 0 14px; max-height: 20dvh; overflow: auto }
 .card-quote { margin-bottom: 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }

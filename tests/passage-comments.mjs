@@ -30,7 +30,7 @@ export async function checkPassageComments(page, downloadAnnotations, importAnno
     assert.ok(Math.min(Math.abs(menu.y-edge.bottom),Math.abs(menu.y+menu.height-edge.top))<=9,'Menu is beside the selected line')
   }
   await nearFocus()
-  await actions.getByRole('button',{name:'Comment',exact:true}).click()
+  await actions.getByRole('button',{name:'Comment only',exact:true}).click()
   const editor = page.getByRole('dialog',{name:'Comment on passage'})
   assert.match(await editor.locator('blockquote').textContent(),/first measurement/)
   await editor.getByRole('button',{name:'Cancel'}).click()

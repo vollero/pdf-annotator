@@ -1,4 +1,10 @@
 import {bindAndroidTextSelection} from './platform.js'
+import {markupLabels} from './markup.js'
+
+const shortLabels = {
+  underline:'Underline', 'dashed-underline':'Dashed', 'dotted-underline':'Dotted',
+  strikethrough:'Strike', 'outline-box':'Outline'
+}
 
 // A collapsed range gives the caret edge even for RTL text and backward selections.
 function endpoint(range,start) {
@@ -12,13 +18,50 @@ function endpoint(range,start) {
   if (line) return new DOMRect(start ? line.left : line.right,line.top,0,line.height)
 }
 
-export function bindSelectionMenu(scroller,getTool,getRange,apply) {
-  const menu=document.getElementById('selection-actions'), style=document.getElementById('selection-style')
+export function bindSelectionMenu({scroller,getTool,getStyle,getColor,getRange,apply}) {
+  const menu=document.getElementById('selection-actions')
+  const effects=document.getElementById('selection-effects')
+  const withComment=document.getElementById('selection-with-comment')
+  const buttons=Object.entries(markupLabels).map(([style,label])=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.dataset.effect=style
+    button.setAttribute('aria-label',label)
+    button.title=label
+    const sample=document.createElement('span')
+    sample.className='effect-sample'
+    sample.setAttribute('aria-hidden','true')
+    sample.textContent='Aa'
+    button.append(sample,document.createTextNode(shortLabels[style] ?? label))
+    return button
+  })
+  effects.replaceChildren(...buttons)
+
+  function setTabStop(style) {
+    for (const button of buttons) button.tabIndex=button.dataset.effect===style ? 0 : -1
+  }
+  effects.addEventListener('keydown',event=>{
+    const current=buttons.indexOf(event.target)
+    if (current<0 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return
+    let index
+    switch (event.key) {
+      case 'ArrowRight': index=(current+1)%buttons.length; break
+      case 'ArrowLeft': index=(current+buttons.length-1)%buttons.length; break
+      case 'Home': index=0; break
+      case 'End': index=buttons.length-1; break
+      default: return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    setTabStop(buttons[index].dataset.effect)
+    buttons[index].focus({preventScroll:true})
+  })
   if (globalThis.MarginAndroid) bindAndroidTextSelection(scroller,getTool)
   let range, backward=false, pointer=null, frame=0
 
   function clear() {
     range=null
+    withComment.checked=false
     menu.hidden=true
   }
   function place() {
@@ -35,6 +78,7 @@ export function bindSelectionMenu(scroller,getTool,getRange,apply) {
     if (!visible(edge)) { menu.hidden=true; return }
     const gap=6
     menu.style.maxWidth=Math.max(0,right-left-2*gap)+'px'
+    menu.style.maxHeight=Math.max(0,bottom-top-2*gap)+'px'
     menu.hidden=false
     const box=menu.getBoundingClientRect()
     const x=Math.max(left+gap,Math.min(edge.left-box.width/2,right-gap-box.width))
@@ -49,6 +93,8 @@ export function bindSelectionMenu(scroller,getTool,getRange,apply) {
     if (pointer!==null || getTool()!=='select' || document.querySelector('dialog[open]')) return clear()
     const next=getRange()
     if (next) {
+      if (!range) setTabStop(getStyle())
+      menu.style.setProperty('--selection-color',getColor())
       range=next.cloneRange()
       const selection=getSelection()
       backward=selection.focusNode===range.startContainer && selection.focusOffset===range.startOffset
@@ -73,24 +119,30 @@ export function bindSelectionMenu(scroller,getTool,getRange,apply) {
   new ResizeObserver(schedule).observe(scroller)
   window.visualViewport?.addEventListener('resize',schedule)
   window.visualViewport?.addEventListener('scroll',schedule)
-  // Preserve the browser selection when clicking an action. The native picker can
-  // take focus, so commands also retain a Range until the reader chooses an action.
-  menu.addEventListener('mousedown',event=>{if (event.target.closest('button')) event.preventDefault()})
+  // Keep the passage selected when activating a control with a pointer.
+  menu.addEventListener('mousedown',event=>{
+    if (event.target.closest('button,label')) event.preventDefault()
+  })
   function dismiss() {
     if (menu.contains(document.activeElement)) scroller.focus({preventScroll:true})
     clear()
     getSelection().removeAllRanges()
   }
-  function choose(action) {
+  function choose(action,style) {
     if (action==='dismiss') return dismiss()
     if (!range || range.collapsed || !scroller.contains(range.commonAncestorContainer)) return clear()
     const selected=range
-    if (action!=='copy') clear()
-    apply(action,selected,style.value)
+    if (action!=='copy') {
+      if (menu.contains(document.activeElement)) scroller.focus({preventScroll:true})
+      clear()
+    }
+    apply(action,selected,style)
   }
   menu.addEventListener('click',event=>{
-    const button=event.target.closest('[data-selection]')
-    if (button) choose(button.dataset.selection)
+    const button=event.target.closest('button')
+    if (!button) return
+    if (button.dataset.effect) choose(withComment.checked ? 'comment' : 'highlight',button.dataset.effect)
+    else choose(button.dataset.selection,'none')
   })
   document.addEventListener('keydown',event=>{
     if (menu.hidden || document.querySelector('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey) return
@@ -100,10 +152,10 @@ export function bindSelectionMenu(scroller,getTool,getRange,apply) {
       dismiss()
     } else if (event.key==='Tab' && !event.shiftKey && !menu.contains(document.activeElement)) {
       event.preventDefault()
-      style.focus({preventScroll:true})
-    } else if (event.key.toLowerCase()==='c' && !event.repeat && !event.target.closest('input,select,textarea,[contenteditable="true"]')) {
+      effects.querySelector('[tabindex="0"]').focus({preventScroll:true})
+    } else if (event.key.toLowerCase()==='c' && !event.repeat && (menu.contains(event.target) || !event.target.closest('input,select,textarea,[contenteditable="true"]'))) {
       event.preventDefault()
-      choose('comment')
+      choose('comment',event.target.dataset.effect ?? getStyle())
     }
   })
   menu.addEventListener('focusout',event=>{

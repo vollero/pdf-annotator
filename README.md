@@ -253,7 +253,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 ## Mark text with different styles
 
 1. Open the arrow beside **Highlight**. Choose **Solid underline**, **Dashed underline**, **Dotted underline**, **Strikethrough**, or **Outline box**. Choose a color and drag over the words. The tool keeps that style for your next mark. Choose **Highlight** in the same menu to return to a filled highlight.
-2. Choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. On Android, long-press a word to select it. Pick a style, then choose **Apply** for markup alone or **Comment** to add a note in that style. Choose **No markup → Comment** to keep the quotation with a small note marker. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
+2. Choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. On Android, long-press a word to select it. In the new **Text markup** panel, click the preview for the effect you want. To write a note with that effect, check **Attach comment** first. Choose **Comment only** to keep the quotation with a small note marker. Desktop 0.7.0 and Android 0.2.2 show a style list with **Apply** and **Comment** buttons. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
 3. To restyle an existing mark, find its card in **Annotations**, open **…**, and change **Markup style**. **Undo** reverses the change. A passage comment keeps its quotation, note, and checkbox.
 
 **Export PDF** keeps the marks visible in other PDF readers. **Export annotations** carries the editable style to another copy of the exact same PDF.
@@ -262,7 +262,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 
 ## Comment on a passage
 
-1. Choose **Select** and select the words you want to discuss. Choose **Comment** from the selection menu, or press **C** while the text is selected. Press **Tab** to focus the menu and choose a style with the keyboard.
+1. Choose **Select** and select the words you want to discuss. Choose **Comment only** to keep the passage unmarked, or check **Attach comment** and click an effect. With the keyboard, press **Tab** to focus the effects, use **←** or **→** to browse, and press **Enter** to apply. Press **C** to write a comment using the focused effect or the current toolbar style.
 2. Read the quotation above the editor, write your comment, and click **Save comment**. Select **Track as action** if you want a checkbox. For a passage that crosses a page break, use **Continuous scrolling** and select across both pages.
 3. The **Annotations** panel shows a quotation preview and your comment on one card. Click the card to return to the passage. To read the full quote or edit your comment, click the note marker beside the passage or choose **… → Edit comment**. Search matches both the full quote and your words.
 

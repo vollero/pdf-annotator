@@ -1,5 +1,6 @@
 const paths = {
   open: '<path d="M3 18V6a1 1 0 0 1 1-1h6l2 3h7a1 1 0 0 1 1 1v2"/><path d="M4 19h14l3-8H7z"/>',
+  copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/>',
   export: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   saved: '<path d="M8 18H6a4 4 0 0 1-1-7.9 7 7 0 0 1 13.4-1.5A4.7 4.7 0 0 1 20 17"/><path d="m10 16 2.5 2.5 5-5"/>',

@@ -188,4 +188,4 @@ The registry and reverse links use the visible annotation sets. A link to a dele
 
 ## Format 15 and passage comments without markup
 
-Choosing **No markup → Comment** stores `"style": "none"` on a passage comment. Its quotation and rectangles still anchor the note to each selected page. **Export PDF** writes a native note marker beside the passage on each page. **Export annotations** uses format 15 when a comment has this style. Other annotations continue to use the earliest format that supports their fields.
+Choosing **Comment only** (called **No markup → Comment** in desktop 0.7.0 and Android 0.2.2) stores `"style": "none"` on a passage comment. Its quotation and rectangles still anchor the note to each selected page. **Export PDF** writes a native note marker beside the passage on each page. **Export annotations** uses format 15 when a comment has this style. Other annotations continue to use the earliest format that supports their fields.
