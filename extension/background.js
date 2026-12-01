@@ -13,7 +13,7 @@ function toolbarSource(address) {
 
 extensionApi.action.onClicked.addListener(async tab => {
   // A browser with a shared background must keep private PDFs out of regular tabs.
-  if (tab.incognito && !extensionApi.extension?.inIncognitoContext) return
+  if (tab.incognito && extensionApi.runtime.getManifest().incognito === 'not_allowed') return
   const source = toolbarSource(tab.url)
   if (!source) {
     await extensionApi.tabs.create({windowId:tab.windowId,url: editor})

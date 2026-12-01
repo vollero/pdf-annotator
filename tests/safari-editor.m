@@ -2,8 +2,13 @@
 #import <AppKit/AppKit.h>
 #import <WebKit/WebKit.h>
 
+static WKWebView *editor;
+
 static void fail(NSString *reason) {
     NSLog(@"Safari extension check failed: %@", reason);
+    [editor evaluateJavaScript:@"JSON.stringify([location.href, document.readyState, document.querySelector('#save-state')?.textContent, document.querySelector('#toast')?.textContent, document.querySelector('.paper')?.outerHTML.slice(0,200), window.marginTestErrors])"
+        completionHandler:^(id value, NSError *error) { NSLog(@"Editor state: %@ %@", value, error); }];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1]];
     exit(1);
 }
 
@@ -48,7 +53,15 @@ int main(int argc, const char *argv[]) {
         NSRect bounds = NSMakeRect(0, 0, 1280, 900);
         NSWindow *window = [[NSWindow alloc] initWithContentRect:bounds styleMask:NSWindowStyleMaskTitled
             backing:NSBackingStoreBuffered defer:NO];
-        WKWebView *view = [[WKWebView alloc] initWithFrame:bounds configuration:context.webViewConfiguration];
+        WKWebViewConfiguration *configuration = context.webViewConfiguration;
+        NSString *diagnostics = @"window.marginTestErrors = []; const record = (...m) => marginTestErrors.push(m.map(String).join(' '));"
+            "addEventListener('securitypolicyviolation', e => record(e.effectiveDirective, e.blockedURI));"
+            "addEventListener('error', e => record(e.message, e.filename, e.target?.src), true);"
+            "addEventListener('unhandledrejection', e => record(e.reason));"
+            "for (const name of ['warn','error']) { const log = console[name].bind(console); console[name] = (...m) => { record(...m); log(...m); }; }";
+        [configuration.userContentController addUserScript:[[WKUserScript alloc] initWithSource:diagnostics injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
+        WKWebView *view = [[WKWebView alloc] initWithFrame:bounds configuration:configuration];
+        editor = view;
         window.contentView = view;
         [window orderFront:nil];
         [view loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"index.html" relativeToURL:context.baseURL]]];

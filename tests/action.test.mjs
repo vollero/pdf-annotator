@@ -8,7 +8,7 @@ test(scheme+' toolbar delivers the clicked PDF once, to the editor tab it opened
   let click, message, close, address, nextId=10
   const memory = new Map(), editor=scheme+'://example/index.html'
   const chrome={
-    runtime:{id:'example',getURL:()=>editor,onMessage:{addListener:fn=>{message=fn}}},
+    runtime:{id:'example',getManifest:()=>({incognito:namespace==='chrome'?'split':'not_allowed'}),getURL:()=>editor,onMessage:{addListener:fn=>{message=fn}}},
     action:{onClicked:{addListener:fn=>{click=fn}}},
     tabs:{create:async({url})=>{address=url;return {id:++nextId}},
       update:async(_id,{url})=>{address=url},onRemoved:{addListener:fn=>{close=fn}}},
@@ -17,7 +17,10 @@ test(scheme+' toolbar delivers the clicked PDF once, to the editor tab it opened
   }
   runInNewContext(await readFile('extension/background.js','utf8'),{[namespace]:chrome,URL})
   await click({incognito:true,url:'https://example.org/private.pdf'})
-  assert.equal(address,undefined)
+  if (namespace==='chrome') {
+    assert.equal(address,editor+'#open')
+    await close(nextId)
+  } else assert.equal(address,undefined)
   await click({url:'https://example.org/a%20b.PDF?download=1#page=2'})
   assert.equal(address,editor+'#open')
   const sender={url:address,frameId:0,id:'example',tab:{id:nextId}}

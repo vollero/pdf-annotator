@@ -1,17 +1,17 @@
-"""Install the packaged Firefox or Edge extension and use its actual editor tab."""
+"""Install the packaged Firefox extension and use its actual editor tab."""
 
 import json
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 import zipfile
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.firefox.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 
-target = sys.argv[1]
+target = "firefox"
 archive = Path("artifacts", target, f"margin-{target}.zip").resolve()
 with tempfile.TemporaryDirectory() as temporary:
     directory = Path(temporary)
@@ -20,36 +20,22 @@ with tempfile.TemporaryDirectory() as temporary:
     with zipfile.ZipFile(archive) as bundle:
         bundle.extractall(directory / "extension")
     manifest = json.loads((directory / "extension/manifest.json").read_text())
-    if target == "firefox":
-        identifier = manifest["browser_specific_settings"]["gecko"]["id"]
-        uuid = "f20d30ab-04c6-4aeb-8e55-6dd03b334339"
-        options = webdriver.FirefoxOptions()
-        options.add_argument("-headless")
-        options.set_preference("extensions.webextensions.uuids", json.dumps({identifier: uuid}))
-        options.set_preference("browser.download.folderList", 2)
-        options.set_preference("browser.download.dir", str(downloads))
-        options.set_preference("browser.download.useDownloadDir", True)
-        options.set_preference("browser.helperApps.neverAsk.saveToDisk", "application/pdf")
-        options.set_preference("pdfjs.disabled", True)
-        driver = webdriver.Firefox(options=options)
-    elif target == "edge":
-        options = webdriver.EdgeOptions()
-        options.add_argument("--headless=new")
-        options.add_argument("--remote-debugging-pipe")
-        options.add_argument("--enable-unsafe-extension-debugging")
-        options.add_experimental_option("prefs", {"download.default_directory": str(downloads)})
-        driver = webdriver.Edge(options=options)
-    else:
-        raise ValueError(f"Unknown browser: {target}")
+    identifier = manifest["browser_specific_settings"]["gecko"]["id"]
+    uuid = "f20d30ab-04c6-4aeb-8e55-6dd03b334339"
+    options = webdriver.FirefoxOptions()
+    options.add_argument("-headless")
+    options.set_preference("extensions.webextensions.uuids", json.dumps({identifier: uuid}))
+    options.set_preference("browser.download.folderList", 2)
+    options.set_preference("browser.download.dir", str(downloads))
+    options.set_preference("browser.download.useDownloadDir", True)
+    options.set_preference("browser.helperApps.neverAsk.saveToDisk", "application/pdf")
+    options.set_preference("pdfjs.disabled", True)
+    driver = webdriver.Firefox(options=options, service=Service(service_args=["--allow-system-access"]))
 
     with driver:
         print(driver.capabilities["browserName"], driver.capabilities["browserVersion"], flush=True)
-        if target == "firefox":
-            assert driver.install_addon(str(archive), temporary=True) == identifier
-            url = f"moz-extension://{uuid}/index.html"
-        else:
-            extension = driver.execute_cdp_cmd("Extensions.loadUnpacked", {"path": str(directory / "extension")})
-            url = f"chrome-extension://{extension['id']}/index.html"
+        assert driver.install_addon(str(archive), temporary=True) == identifier
+        url = f"moz-extension://{uuid}/index.html"
         driver.set_window_size(1400, 1000)
         driver.get(url)
         wait = WebDriverWait(driver, 60)

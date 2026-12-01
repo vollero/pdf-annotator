@@ -136,11 +136,14 @@ jobs:
           shasum -a 256 -c "margin-$TARGET.zip.sha256"
           unzip -q "margin-$TARGET.zip" -d "$RUNNER_TEMP/extension"
       - name: Open, annotate, reload and export in the installed desktop browser
-        if: matrix.browser != 'safari'
+        if: matrix.browser == 'firefox'
         run: |
           python3 -m venv "$RUNNER_TEMP/webdriver"
           "$RUNNER_TEMP/webdriver/bin/pip" install --disable-pip-version-check selenium==4.38.0
-          "$RUNNER_TEMP/webdriver/bin/python" tests/desktop-browser.py "$TARGET"
+          MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 "$RUNNER_TEMP/webdriver/bin/python" tests/firefox-editor.py
+      - name: Install the package in Microsoft Edge and annotate a PDF
+        if: matrix.browser == 'edge'
+        run: CHROMIUM_PATH="$(command -v microsoft-edge)" MARGIN_EXTENSION_DIR="$RUNNER_TEMP/extension" MARGIN_TEST_BROWSER=edge node tests/chrome-minimum.mjs
       - name: Open, annotate, reload and export with macOS WebKit's extension controller
         if: matrix.browser == 'safari'
         run: |

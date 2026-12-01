@@ -1,8 +1,24 @@
 # Margin – PDF Annotator
 
-Mark a passage, draw on a scan, or leave a note on a PDF. Margin works in **desktop Chrome or Chromium 141 or later**. Share a marked-up PDF, or move just your annotations to another copy of the same document.
+Mark a passage, draw on a scan, or leave a note on a PDF. Use the stable desktop release in Chrome or Chromium. The desktop release candidate also supports Mozilla Firefox, Microsoft Edge and Safari on Mac. Share a marked-up PDF, or move just your annotations to another copy of the same document.
 
 ## Install Margin
+
+### Mozilla Firefox, Microsoft Edge and Safari on Mac
+
+Download the ZIP for your browser under **Assets** in the [desktop 0.7.0 release candidate](https://github.com/vollero/pdf-annotator/releases/tag/v0.7.0-rc.1). Each package includes the editor and its sample PDF. Once installed, click **Margin – PDF Annotator** in the browser toolbar or Extensions menu, then choose **Open PDF** to open your own file.
+
+| Desktop browser | Install the candidate | How long it stays installed |
+| --- | --- | --- |
+| **Microsoft Edge 141+** | Extract **margin-edge.zip** into a folder you can keep. Open `edge://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. | Stays installed across restarts. To update, replace the files in the same folder and click **Reload** on the Margin card. |
+| **Mozilla Firefox 140+** | Keep **margin-firefox.zip** intact. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP. | Lasts until Firefox restarts. Repeat the installation to use it again. |
+| **Safari on Mac** | In **Safari → Settings → Advanced**, enable **Show features for web developers**. In **Developer**, choose **Add Temporary Extension…**, select **margin-safari.zip**, approve the prompt and enable Margin in **Extensions**. This installation option requires Safari 18.4 or newer. | Safari removes a temporary extension after 24 hours or when you quit. Repeat the installation to use it again. |
+
+**Keep your work when you change browsers or use a temporary install.** Choose **Export annotations** before the installation expires or you remove it. Keep the export and the exact original PDF. Open that PDF in the other installation and choose **Import annotations**. Margin checks its SHA-256 fingerprint before importing. If you want a copy anyone can read, choose **Export PDF**. [Annotation migration guide](docs/annotation-migration.md)
+
+These Firefox and Safari packages are for temporary use in a regular browser window. The Firefox download is unsigned. The Safari download is a web extension ZIP for macOS. [Firefox temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) · [Edge sideloading](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading) · [Safari temporary installation](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)
+
+### Chrome and Chromium 141 or later
 
 1. **[Download Margin for Chrome and Chromium (.zip)](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip).** The stable ZIP contains the ready-to-use extension.
 2. **Extract the ZIP.** On Windows, right-click it and choose **Extract All**. On macOS, double-click it. On Linux, use your archive manager’s **Extract** command. Move the extracted **Margin** folder somewhere you’ll keep it, such as your Documents folder. Open it once to check that it contains `manifest.json`.
@@ -13,7 +29,7 @@ For pictures of the **Load unpacked** button and pin menu, see [Chrome’s illus
 
 Already using Margin? Keep the existing installation folder when you upgrade so Chromium can reopen your drafts. [Update Margin](#update-margin)
 
-For details on local drafts and what happens when you open a web PDF, see the [Chrome privacy policy](PRIVACY.md).
+For details on local drafts and what happens when you open a web PDF, see the [desktop extension privacy policy](PRIVACY.md).
 
 **New in desktop 0.6.2 and Android 0.2.2.** Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
 
@@ -25,6 +41,8 @@ Every stable release and release candidate includes a SHA-256 checksum for its i
 | --- | --- | --- |
 | Linux | `sha256sum -c margin-pdf-annotator.zip.sha256` | `sha256sum -c margin-android.apk.sha256` |
 | macOS | `shasum -a 256 -c margin-pdf-annotator.zip.sha256` | `shasum -a 256 -c margin-android.apk.sha256` |
+
+For a Firefox, Edge or Safari ZIP, substitute its filename in the command. For example, on Mac run `shasum -a 256 -c margin-safari.zip.sha256`.
 
 On **Windows**, run these commands in PowerShell. For Android, set `$file` to `'margin-android.apk'`.
 
@@ -54,7 +72,7 @@ On your first launch from a new tab, Margin opens *Reading the Alps*. It already
 ## Open your own PDF
 
 - **From your computer.** Click **Open PDF** in the editor or drag a PDF onto the page.
-- **From a website.** While viewing a PDF whose address path ends in `.pdf`, click Margin in the browser toolbar or Extensions menu. It opens that document in a new editor tab. Margin requests the clicked address without cookies. Remote PDFs opened this way require HTTPS. For an HTTP-only site, save a copy and choose **Open PDF**. If the site requires a login, redirects to a download, or uses its own viewer, download the PDF there and use **Open PDF**.
+- **From a website.** While viewing a PDF whose address path ends in `.pdf`, click Margin in the browser toolbar or Extensions menu. It opens that document in a new editor tab. Margin requests the clicked address without cookies. Remote PDFs opened this way require HTTPS. For an HTTP-only site, save a copy and choose **Open PDF**. If the browser opens the sample instead, or the site requires a login, redirects, or blocks the request, save the PDF from its viewer and choose **Open PDF**.
 - **On a scanned page,** use **Region** to attach a note to an area, **Draw** for freehand marks, or choose **Highlight** and drag from a blank spot to mark a rectangular area.
 
 Margin accepts PDFs up to **64 MiB** and **3,000 pages**. If a scanned page exceeds the image limit (32 megapixels), open a lower-resolution copy.
@@ -357,6 +375,8 @@ Margin remembers your scrolling mode and workspace visibility the next time you 
 
 ## Update Margin
 
+For Firefox, Edge or Safari, follow the browser instructions under [Install Margin](#install-margin). To update a stable Chrome or Chromium installation, follow these steps.
+
 1. Download the stable ZIP and extract it. If you want a backup, choose **Export annotations** for each open PDF and keep the exported file with the exact PDF you used. [Download Margin](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip)
 2. Close the Margin tabs. Copy the extracted files into the **same Margin folder** you originally loaded, replacing the old files. Check that `manifest.json` is directly inside that folder.
 3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.6.2**. Reopen the original PDF to continue your draft.
@@ -386,6 +406,8 @@ npm test
 npx playwright-core install chromium
 npm run test:browser
 ```
+
+Run `npm run package:browsers` with Python 3 installed to create Firefox, Edge and Safari ZIPs and matching SHA-256 files under `artifacts/<browser>/`. Each archive has its browser manifest at the root.
 
 Set `CHROMIUM_PATH` to use an installed Chromium binary for the browser test. The source lives in `extension/`. The build bundles PDF.js, pdf-lib, the Marked Markdown parser, KaTeX, fonts, character maps, and image decoders. Margin uses `activeTab` for the tab you click and session-only extension storage to pass its address to the new editor tab.
 
