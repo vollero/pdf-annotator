@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import {runInNewContext} from 'node:vm'
 import {readFile} from 'node:fs/promises'
 
-test('toolbar delivers the clicked PDF once, to the editor tab it opened',async()=>{
+for (const [namespace,scheme] of [['chrome','chrome-extension'],['browser','moz-extension'],['browser','safari-web-extension']])
+test(scheme+' toolbar delivers the clicked PDF once, to the editor tab it opened',async()=>{
   let click, message, close, address, nextId=10
-  const memory = new Map(), editor='chrome-extension://example/index.html'
+  const memory = new Map(), editor=scheme+'://example/index.html'
   const chrome={
     runtime:{id:'example',getURL:()=>editor,onMessage:{addListener:fn=>{message=fn}}},
     action:{onClicked:{addListener:fn=>{click=fn}}},
@@ -14,7 +15,9 @@ test('toolbar delivers the clicked PDF once, to the editor tab it opened',async(
     storage:{session:{set:async v=>Object.entries(v).forEach(([k,val])=>memory.set(k,val)),
       get:async k=>({[k]:memory.get(k)}),remove:async k=>memory.delete(k)}}
   }
-  runInNewContext(await readFile('extension/background.js','utf8'),{chrome,URL})
+  runInNewContext(await readFile('extension/background.js','utf8'),{[namespace]:chrome,URL})
+  await click({incognito:true,url:'https://example.org/private.pdf'})
+  assert.equal(address,undefined)
   await click({url:'https://example.org/a%20b.PDF?download=1#page=2'})
   assert.equal(address,editor+'#open')
   const sender={url:address,frameId:0,id:'example',tab:{id:nextId}}

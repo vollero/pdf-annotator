@@ -1,0 +1,81 @@
+// Run the packaged extension with Apple's native Web Extension controller on macOS.
+#import <AppKit/AppKit.h>
+#import <WebKit/WebKit.h>
+
+static void fail(NSString *reason) {
+    NSLog(@"Safari extension check failed: %@", reason);
+    exit(1);
+}
+
+static void waitUntil(BOOL (^ready)(void), NSString *description) {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:75];
+    while (!ready()) {
+        if ([deadline timeIntervalSinceNow] <= 0) fail(description);
+        [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    }
+}
+
+static id evaluate(WKWebView *view, NSString *script) {
+    __block BOOL done = NO;
+    __block id value;
+    [view callAsyncJavaScript:script arguments:@{} inFrame:nil inContentWorld:WKContentWorld.pageWorld
+        completionHandler:^(id result, NSError *error) {
+            if (error) fail(error.description);
+            value = result;
+            done = YES;
+        }];
+    waitUntil(^BOOL{ return done; }, script);
+    return value;
+}
+
+int main(int argc, const char *argv[]) {
+    @autoreleasepool {
+        if (argc != 3) fail(@"Expected the unpacked extension folder and PDF output path");
+        [NSApplication sharedApplication];
+        [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        NSURL *folder = [NSURL fileURLWithPath:@(argv[1]) isDirectory:YES];
+        __block WKWebExtension *extension;
+        [WKWebExtension extensionWithResourceBaseURL:folder completionHandler:^(WKWebExtension *result, NSError *error) {
+            if (error) fail(error.description);
+            extension = result;
+        }];
+        waitUntil(^BOOL{ return extension != nil; }, @"Reading the extension");
+        if (!extension.hasBackgroundContent || extension.errors.count) fail(extension.errors.description);
+        WKWebExtensionController *controller = [WKWebExtensionController new];
+        WKWebExtensionContext *context = [[WKWebExtensionContext alloc] initForExtension:extension];
+        NSError *error = nil;
+        if (![controller loadExtensionContext:context error:&error]) fail(error.description);
+        NSRect bounds = NSMakeRect(0, 0, 1280, 900);
+        NSWindow *window = [[NSWindow alloc] initWithContentRect:bounds styleMask:NSWindowStyleMaskTitled
+            backing:NSBackingStoreBuffered defer:NO];
+        WKWebView *view = [[WKWebView alloc] initWithFrame:bounds configuration:context.webViewConfiguration];
+        window.contentView = view;
+        [window orderFront:nil];
+        [view loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"index.html" relativeToURL:context.baseURL]]];
+        NSString *ready = @"return !!document.querySelector('.paper.current[data-ready=true]') && !!document.querySelector('[data-id=sample-note].card-body')";
+        waitUntil(^BOOL{ return !view.loading && [evaluate(view, ready) boolValue]; }, @"Rendering the sample PDF");
+        NSString *message = @"Review saved in Safari";
+        evaluate(view, @"if (!browser.runtime.getManifest().name.includes('Margin')) throw Error('Missing extension runtime');"
+            "const card = document.querySelector('.card-body[data-id=sample-note]').closest('.card');"
+            "card.querySelector('.more').click();"
+            "[...card.querySelectorAll('button')].find(b => b.textContent.trim() === 'Edit note').click();"
+            "document.querySelector('#note-text').value = 'Review saved in Safari';"
+            "document.querySelector('#note-save').click();");
+        NSString *saved = @"return document.querySelector('#cards')?.textContent.includes('Review saved in Safari') && document.querySelector('#save-state')?.textContent.includes('Saved locally')";
+        waitUntil(^BOOL{ return [evaluate(view, saved) boolValue]; }, @"Saving the edited note");
+        [view reload];
+        waitUntil(^BOOL{ return !view.loading && [evaluate(view, ready) boolValue] && [evaluate(view, saved) boolValue]; }, @"Restoring the note");
+        NSString *data = evaluate(view, @"const downloaded = new Promise((resolve,reject) => {"
+            "const create = URL.createObjectURL.bind(URL); let pdf;"
+            "URL.createObjectURL = blob => { if(blob.type === 'application/pdf') pdf = blob; return create(blob); };"
+            "document.addEventListener('click', event => { const link = event.target.closest('a[download]');"
+            "if (!link) return; event.preventDefault();"
+            "if (!pdf || link.download !== 'Reading the Alps-annotated.pdf') { reject(Error('Unexpected download')); return; }"
+            "const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(pdf); }, true);"
+            "}); document.querySelector('#export').click(); return await downloaded;");
+        NSData *bytes = [[NSData alloc] initWithBase64EncodedString:data options:0];
+        if (![bytes writeToFile:@(argv[2]) atomically:YES]) fail(@"Writing the export");
+        NSLog(@"Restored and exported: %@", message);
+    }
+    return 0;
+}

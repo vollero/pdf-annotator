@@ -1,3 +1,4 @@
+import {privateWindow} from './platform.js'
 import {notebookPen} from './notebook-pen.js'
 import {bindPenNavigation} from './pen-navigation.js'
 import {blankPage,checkPage,inside,nextRef,pageHash,pageLimit} from './notebook-data.js'
@@ -29,7 +30,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
       }).catch(()=>{})
     }
   },{root:$('thumbs')})
-  const pen=notebookPen(sheet,$('bindings'),globalThis.chrome?.extension?.inIncognitoContext===true)
+  const pen=notebookPen(sheet,$('bindings'),privateWindow)
   $('diagnostics').hidden=!globalThis.MarginAndroid
   $('diagnostics').onclick=()=>globalThis.MarginAndroid?.penReport(pen.report())
   const live=()=>current().doc===doc && current().marks.find(m=>m.id===book?.id)

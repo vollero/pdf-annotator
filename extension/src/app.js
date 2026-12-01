@@ -6,7 +6,7 @@ import {bindPenNavigation} from './pen-navigation.js'
 import {bindNotebook} from './notebook-editor.js'
 import {exportBooks,isBookFile,readBooks} from './notebook-files.js'
 import {notebookStore,retainNotebookStorage} from './storage.js'
-import {androidSave} from './platform.js'
+import {androidSave, extensionApi, privateWindow} from './platform.js'
 import { bindTimeline } from './timeline.js'
 import { dateEdits, dateLine } from './annotation-dates.js'
 import { checkFileSize, DocumentLimitError, readResponse } from './input.js'
@@ -39,7 +39,6 @@ function beginImport() {
   return ++opening
 }
 let opening=0, editNumber=0, writes=Promise.resolve(), noteDraft, toastTimer, exporting=false
-const privateWindow = globalThis.chrome?.extension?.inIncognitoContext === true
 let privateAuthor = ''
 const privateStatus = 'Private session · export to keep'
 const {getColor, chooseAnnotationColor} = bindPalette({privateWindow, preference, savePreference, notify:toast})
@@ -915,7 +914,7 @@ async function start() {
   if (location.hash && !globalThis.MarginAndroid) {
     const clicked = location.hash === '#open'
     try {
-      const source = clicked ? await chrome.runtime.sendMessage('open-clicked-pdf') : null
+      const source = clicked ? await extensionApi.runtime.sendMessage('open-clicked-pdf') : null
       history.replaceState(null,'',location.pathname)
       if (!source) throw Error()
       const url = new URL(source)

@@ -1,3 +1,6 @@
+export const extensionApi = globalThis.browser ?? globalThis.chrome
+export const privateWindow = extensionApi?.extension?.inIncognitoContext === true
+
 // Only the bundled Android WebView installs this bridge. Transfer bounded chunks
 // to an app-private spool before handing the complete file to the document picker.
 let pending

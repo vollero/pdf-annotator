@@ -107,9 +107,55 @@ jobs:
           name: chrome-web-store
           path: artifacts/chrome-web-store/
           if-no-files-found: error
+  desktop-browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {browser: firefox, os: ubuntu-latest}
+          - {browser: edge, os: ubuntu-latest}
+          - {browser: safari, os: macos-26}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      TARGET: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: python3 scripts/package-store.py "$TARGET"
+      - name: Verify the browser package
+        run: |
+          cd "artifacts/$TARGET"
+          shasum -a 256 -c "margin-$TARGET.zip.sha256"
+          unzip -q "margin-$TARGET.zip" -d "$RUNNER_TEMP/extension"
+      - name: Open, annotate, reload and export in the installed desktop browser
+        if: matrix.browser != 'safari'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/webdriver"
+          "$RUNNER_TEMP/webdriver/bin/pip" install --disable-pip-version-check selenium==4.38.0
+          "$RUNNER_TEMP/webdriver/bin/python" tests/desktop-browser.py "$TARGET"
+      - name: Open, annotate, reload and export with macOS WebKit's extension controller
+        if: matrix.browser == 'safari'
+        run: |
+          xcrun clang -fobjc-arc -mmacosx-version-min=15.4 -framework AppKit -framework WebKit tests/safari-editor.m -o "$RUNNER_TEMP/safari-editor"
+          "$RUNNER_TEMP/safari-editor" "$RUNNER_TEMP/extension" "$RUNNER_TEMP/review.pdf"
+          node tests/check-browser-export.mjs "$RUNNER_TEMP/review.pdf" "Review saved in Safari"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-${{ matrix.browser }}
+          path: artifacts/${{ matrix.browser }}/
+          if-no-files-found: error
+          retention-days: 7
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, chrome-store]
+    needs: [test, chrome-store, desktop-browsers]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -120,12 +166,19 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: chrome-web-store
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: desktop-*
+          merge-multiple: true
       - name: Verify and publish the tested ZIP and its SHA-256 checksum
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check --strict margin-pdf-annotator.zip.sha256
           sha256sum --check --strict margin-chrome-web-store.zip.sha256
+          for browser in firefox edge safari; do
+            sha256sum --check --strict "margin-$browser.zip.sha256"
+          done
           release_flags=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
             release_flags+=(--prerelease --latest=false)
@@ -133,17 +186,18 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Open **Annotations → Link tree** to follow links and backlinks between notes, passage comments, highlights and drawings. Choose a destination to jump to its PDF location. You can also preview linked notes and erase a mark from its preview beside **Pin**.
+          Margin now runs in desktop Mozilla Firefox, Microsoft Edge and macOS Safari. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 
-          Select PDF text to open a menu beside the passage. Choose a style and **Apply** to mark the words, or choose **Comment** to attach a note. **No markup** keeps the quotation and shows a note marker. **Copy** and **Dismiss** leave the PDF untouched.
+          | Browser | Download | Installation |
+          | --- | --- | --- |
+          | Chrome or Chromium 141+ | \`margin-pdf-annotator.zip\` | Extract, open **chrome://extensions**, enable **Developer mode**, choose **Load unpacked** and select the Margin folder. |
+          | Microsoft Edge 141+ | \`margin-edge.zip\` | Extract into a permanent folder. Choose **Load unpacked** at **edge://extensions** and select that folder. |
+          | Mozilla Firefox | \`margin-firefox.zip\` | Open **about:debugging#/runtime/this-firefox** and choose **Load Temporary Add-on**. Reload the ZIP after restarting Firefox. |
+          | Safari on Mac | \`margin-safari.zip\` | Choose **Settings → Developer → Add Temporary Extension**. Safari removes it when you quit or after 24 hours. |
 
-          Margin supports Chrome and Chromium 141 or later. Open remote PDFs from HTTPS tabs. For an HTTP-only site, download the PDF and choose **Open PDF**.
-
-          **Install or update.** Download **margin-pdf-annotator.zip** under **Assets** and extract it. For a first installation, choose **Load unpacked** at **chrome://extensions** and select the **Margin** folder. To update, replace the files in your existing Margin folder and click **Reload** on its extension card.
-
-          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Note link tree]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#navigate-the-note-link-tree) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
+          Export annotations before a temporary installation expires. Each archive includes a separate SHA-256 checksum. [Installation, backup and checksum guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip margin-pdf-annotator.zip.sha256 \
-            margin-chrome-web-store.zip margin-chrome-web-store.zip.sha256 "${release_flags[@]}" \
+            margin-chrome-web-store.zip margin-chrome-web-store.zip.sha256 margin-{edge,firefox,safari}.zip{,.sha256} "${release_flags[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Margin ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/margin-release.md"

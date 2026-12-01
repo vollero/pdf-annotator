@@ -1,4 +1,5 @@
-const editor = chrome.runtime.getURL('index.html')
+const extensionApi = globalThis.browser ?? globalThis.chrome
+const editor = extensionApi.runtime.getURL('index.html')
 const sourceKey = tabId => 'pdf-source-' + tabId
 
 function toolbarSource(address) {
@@ -10,38 +11,40 @@ function toolbarSource(address) {
   return url.href
 }
 
-chrome.action.onClicked.addListener(async tab => {
+extensionApi.action.onClicked.addListener(async tab => {
+  // A browser with a shared background must keep private PDFs out of regular tabs.
+  if (tab.incognito && !extensionApi.extension?.inIncognitoContext) return
   const source = toolbarSource(tab.url)
   if (!source) {
-    await chrome.tabs.create({windowId:tab.windowId,url: editor})
+    await extensionApi.tabs.create({windowId:tab.windowId,url: editor})
     return
   }
   // Register the clicked address before loading the editor. Session storage survives
-  // service-worker suspension and is cleared when Chromium exits.
-  const target = await chrome.tabs.create({windowId:tab.windowId,url: 'about:blank'})
+  // background suspension and is cleared when the browser exits.
+  const target = await extensionApi.tabs.create({windowId:tab.windowId,url: 'about:blank'})
   const key = sourceKey(target.id)
   try {
-    await chrome.storage.session.set({[key]: {source, expires: Date.now() + 60_000}})
-    await chrome.tabs.update(target.id, {url: editor + '#open'})
+    await extensionApi.storage.session.set({[key]: {source, expires: Date.now() + 60_000}})
+    await extensionApi.tabs.update(target.id, {url: editor + '#open'})
   } catch {
-    await chrome.storage.session.remove(key)
-    await chrome.tabs.update(target.id, {url: editor + '#open'}).catch(() => {})
+    await extensionApi.storage.session.remove(key)
+    await extensionApi.tabs.update(target.id, {url: editor + '#open'}).catch(() => {})
   }
 })
 
 const consuming = new Set()
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message !== 'open-clicked-pdf' || sender.id !== chrome.runtime.id ||
+extensionApi.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message !== 'open-clicked-pdf' || sender.id !== extensionApi.runtime.id ||
       sender.frameId !== 0 || sender.url !== editor + '#open' || !Number.isInteger(sender.tab?.id)) return
   const key = sourceKey(sender.tab.id)
   if (consuming.has(key)) { reply(null); return }
   consuming.add(key)
-  chrome.storage.session.get(key).then(async values => {
-    await chrome.storage.session.remove(key)
+  extensionApi.storage.session.get(key).then(async values => {
+    await extensionApi.storage.session.remove(key)
     const entry = values[key]
     reply(entry?.expires > Date.now() ? entry.source : null)
   }).catch(() => reply(null)).finally(() => consuming.delete(key))
   return true
 })
 
-chrome.tabs.onRemoved.addListener(id => chrome.storage.session.remove(sourceKey(id)))
+extensionApi.tabs.onRemoved.addListener(id => extensionApi.storage.session.remove(sourceKey(id)))
