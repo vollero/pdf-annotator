@@ -11,7 +11,7 @@ export async function checkTextMarkup(page, downloadAnnotations, importAnnotatio
   sheet.drawText(second,{x:35,y:165,size:16})
   const open = async (name,buffer) => {
     await page.locator('#file').setInputFiles({name,mimeType:'application/pdf',buffer})
-    await page.locator('#filename').filter({hasText:name}).waitFor()
+    await page.locator('#filename').filter({hasText:name}).waitFor({state:'attached'})
     await page.locator('.paper.current[data-ready="true"]').waitFor()
   }
   await open('Text markup.pdf',Buffer.from(await doc.save()))
