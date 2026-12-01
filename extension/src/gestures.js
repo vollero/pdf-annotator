@@ -1,3 +1,4 @@
+import {drawingBrushes} from './drawing-data.js'
 import { bindSelectionMenu } from './selection-menu.js'
 import { paintMark } from './annotations.js'
 import { defaultRegionSize, fitNotePoint, resizeNote } from './mark-data.js'
@@ -65,7 +66,7 @@ function selectedPassages(viewer, range) {
   return passages
 }
 
-export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, add, note, remove, setNoteBox, hideNotePreview, notify}) {
+export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, startRecordingStroke, add, note, remove, setNoteBox, hideNotePreview, notify}) {
   const stack = document.getElementById('sheets')
   const clearMenu = bindSelectionMenu({scroller:viewer.scroller,getTool,getStyle,getColor,getRange:selectedRange,apply:applySelection})
   function applySelection(action, selected, style) {
@@ -142,12 +143,13 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, add
     if (active.marker) return dragNote(event,p)
     const {width, height} = sheet.base
     if (mark.type === 'draw') {
-      const samples=mark.ink ? event.getCoalescedEvents?.() : null
+      const samples=mark.ink || mark.recording ? event.getCoalescedEvents?.() : null
       for(const ev of samples?.length ? samples : [event]) {
         const pos=point(ev,sheet.element),last=mark.points.at(-1)
         if(Math.hypot((pos[0]-last[0])*width,(pos[1]-last[1])*height)<.5)continue
         mark.points.push(pos)
         if(mark.ink)mark.ink.pressure.push(clamp(ev.pressure || .5))
+        if(mark.recording) mark.recording.times.push(Math.max(mark.recording.times.at(-1),Math.min(86400000,Math.round(ev.timeStamp-active.clockStart))))
       }
     } else if (mark.type === 'region') {
       if (!active.regionDragged && Math.hypot(event.clientX-active.pressX,event.clientY-active.pressY)<4) return
@@ -211,7 +213,22 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, add
     event.preventDefault()
     if (type === 'draw' || type==='highlight' && event.pointerType==='pen' && getStyle()==='highlight') {
       mark.type='draw'; mark.points=[start];mark.text=type==='highlight'?'Handwritten highlight':'Freehand drawing'
-      if(event.pointerType==='pen')mark.ink={brush:type==='highlight'?'highlight':'pen',width:type==='highlight'?.016:.0035,pressure:[clamp(event.pressure || .5)]}
+      const brush=type==='highlight' ? 'highlight' : document.getElementById('draw-brush').value
+      if (event.pointerType==='pen' || brush!=='pen') {
+        mark.ink={brush,width:drawingBrushes[brush].width,pressure:[clamp(event.pressure || .5)]}
+      }
+      if (type==='draw') {
+        const session=startRecordingStroke(sheet.number,event.timeStamp)
+        if (session) {
+          active.clockStart=session.start
+          mark.recording={id:session.id,times:[Math.round(event.timeStamp-session.start)]}
+        }
+        if (brush!=='pen') mark.text=drawingBrushes[brush].label+' drawing'
+      }
+    }
+    if (type==='region') {
+      const style=document.getElementById('region-shape').value
+      if (style!=='rectangle') mark.regionShape=style
     }
     if (mark.type === 'highlight') {
       mark.rects = []
@@ -264,6 +281,7 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, add
       if (mark.points.length === 1) {
         const [x, y] = start
         if(mark.ink)mark.ink.pressure.push(mark.ink.pressure[0])
+        if(mark.recording)mark.recording.times.push(mark.recording.times[0])
         mark.points.push([clamp(x + (x > .5 ? -.2 : .2) / width), y])
       }
       add([mark])

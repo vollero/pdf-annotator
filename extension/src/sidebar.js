@@ -46,7 +46,7 @@ function fillFilter(select,values) {
   select.parentElement.hidden = !labels.size
 }
 
-export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
+export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,replayDrawing,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
   const container=document.getElementById('cards'), frag=document.createDocumentFragment()
   document.getElementById('annotation-count').textContent=marks.length
   const actionFilter = document.getElementById('action-filter')
@@ -144,6 +144,12 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
       details.ontoggle=showLinks
       showLinks()
       card.append(details)
+    }
+    if (mark.recording) {
+      const replay=el('button','appearance-link','Replay drawing')
+      replay.setAttribute('aria-haspopup','dialog')
+      replay.onclick=()=>replayDrawing(mark)
+      card.append(replay)
     }
     if (mark.notebook) {
       const button=el('button','appearance-link','Open notebook · '+mark.notebook.length+(mark.notebook.length===1?' page':' pages'))

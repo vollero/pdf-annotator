@@ -60,7 +60,11 @@ export function mergePages(local=[],incoming=[],base=[]) {
   if (!validRefs(refs)) throw Error('A notebook supports up to 256 pages.')
   return refs
 }
-export function radius(s,p) { return s.width*(s.tool==='highlight' ? 1 : 0.2+0.8*p[2])/2 }
+export function radius(s,p) {
+  if (s.tool==='pencil') return s.width*(.7+.3*p[2])/2
+  if (s.tool==='brush') return s.width*(.12+.88*p[2]**1.5)/2
+  return s.width*(s.tool==='highlight' ? 1 : 0.2+0.8*p[2])/2
+}
 export function inside([x,y],polygon) {
   let hit=false
   for (let i=0,j=polygon.length-1;i<polygon.length;j=i++) {

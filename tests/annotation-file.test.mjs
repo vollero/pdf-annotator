@@ -170,7 +170,7 @@ test('conversion uses the displayed footprint and migrates the same annotation i
 
 test('invalid or oversized packages are rejected as a whole', async () => {
   for (const patch of [
-    {format:'workspace'}, {version:16}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
+    {format:'workspace'}, {version:17}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
     {annotations:[drawing,drawing]}, {annotations:[drawing,{...sample[0],page:4}]},
     {annotations:[{...drawing,points:[[1.1,1],[0,0]]}]}, {annotations:[{...drawing,attachment:'x'}]},
     {annotations:Array(2001).fill(drawing)}
@@ -321,4 +321,23 @@ test('version 5 transfers the size of a point note and can restore a compact mar
   const restored = mergeAnnotations([expanded],await read(1,compact))
   assert.deepEqual(restored.marks,[compact])
   assert.equal(JSON.parse(await file(...restored.marks).text()).version,1)
+})
+
+test('format 16 validates recorded time samples, brush choices and region shapes', async()=>{
+  const region={id:'area',type:'region',text:'Equation',color:'#abcdef',page:1,point:[.1,.2],size:[.3,.4]}
+  const ink={brush:'brush',width:.012,pressure:[.15,.85]}
+  const recording={id:'derivation-1',times:[0,520]}
+  const marks=[{...region,regionShape:'triangle'},{...drawing,recording,ink}]
+  const data=JSON.parse(await file(...marks).text())
+  const read=(annotations,version=16)=>readAnnotations(new Blob([JSON.stringify({...data,version,annotations})]),hash,3)
+  assert.equal(data.version,16)
+  assert.deepEqual(await read(marks),marks)
+  await assert.rejects(read(marks,15),/Invalid/)
+  assert.equal(JSON.parse(await file(region).text()).version,6)
+  assert.equal(JSON.parse(await file({...drawing,ink:{...ink,brush:'pen'}}).text()).version,13)
+  assert.equal(JSON.parse(await file({...drawing,ink:{...ink,brush:'pencil'}}).text()).version,16)
+  assert.equal(convertPageNote(marks[0],500,360).regionShape,undefined)
+  for (const invalid of [{...drawing,regionShape:'diamond'},{...region,regionShape:'star'},{...region,recording},
+    {...drawing,ink:{...ink,brush:'unknown'}},...[[0],[5,4],[-1,4],[0,.25],[0,86400001]].map(times=>({...drawing,recording:{...recording,times}})),
+    {...drawing,recording:{...recording,id:''}}]) await assert.rejects(read([invalid]),/Invalid/)
 })

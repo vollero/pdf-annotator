@@ -4,7 +4,7 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.3 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.3/margin-android.apk)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.3.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.3.0/margin-android.apk)
 
 **Select a passage.** Choose **Select** and long-press a word. In the **Text markup** panel, tap an effect to mark the passage. Turn on **Attach comment** before tapping an effect to add a note, or tap **Comment only** for a quotation with a small note marker. In Android 0.2.2, choose a style and tap **Apply** or **Comment**.
 
@@ -20,13 +20,19 @@ Use a tablet running **Android 12 or later** with **Android System WebView 141 o
 
 The development package uses the ID `io.github.vollero.margin.dev`. CI can sign successive development builds with different keys. Before uninstalling or changing builds, use **Export annotations** and keep the original PDF. Uninstalling clears the app’s drafts. The release build uses the separate ID `io.github.vollero.margin` and has its own workspace.
 
+## Draw and replay directly on the PDF
+
+Use the arrow beside **Region** to select a rectangle, ellipse, triangle, or diamond. Drag its bounds with the pen, enter a note, then tap **Save note**.
+
+Use the arrow beside **Draw** to choose a pen, fine pencil, pressure-sensitive brush pen, or translucent highlighter. To show the order of steps in a derivation, tap **Record drawing**, write on the page, then tap **Stop recording**. In **Annotations**, tap **Replay drawing** on one of those strokes. Pause or drag the slider to revisit a step. Annotations exported to desktop Margin 0.8.0 or later retain the recording. [Drawing and replay guide](../README.md#draw-and-replay-a-derivation)
+
 ## Delete a PDF annotation
 
 Choose **Erase** in the PDF toolbar, then tap the highlight, drawing, note marker or region border with your pen or finger. To remove a mark from the list, tap **Delete** on its annotation card. **Undo** on the toolbar restores it, including any attached notebook. Inside a notebook, the **Stroke eraser** removes individual handwritten strokes.
 
 ## Start a handwritten notebook
 
-1. Tap **Note** and then the relevant spot on the PDF. For an equation or figure, choose **Region** and drag a box. For a passage, use **Select**, select the text, and choose **Comment**.
+1. Tap **Note** and then the relevant spot on the PDF. For an equation or figure, choose **Region** and drag an outline. For a passage, use **Select**, select the text, and choose **Comment**.
 2. Enter a title, for example *Derivation of the boundary condition*. Add an author or tags if useful, then tap **Save and open notebook**. You can also open a previously saved note and give it a notebook.
 3. In landscape, the source page and its marked location appear beside the writing surface. Adjust **Source width** or the writing **Zoom**. Portrait gives the notebook the available width. **Go to source** returns to the marked passage or location.
 4. Write with the pen. Select a color or line width. **Highlighter** uses translucent ink. **Stroke eraser** removes a whole stroke. With **Finger ink** off, use fingers to pan and pinch the writing area. Turn it on to write with a finger. On a desktop, use the mouse or a stylus.

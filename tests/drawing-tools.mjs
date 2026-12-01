@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {PDFDocument} from 'pdf-lib'
+
+export async function checkDrawingTools(page,downloadAnnotations,importAnnotations) {
+  const pdf=await PDFDocument.create()
+  pdf.addPage([480,360]).drawText('Drawing exercise')
+  pdf.addPage([480,360])
+  const open=async(name,buffer)=>{
+    await page.locator('#file').setInputFiles({name,buffer,mimeType:'application/pdf'})
+    await page.locator('#filename').filter({hasText:name}).waitFor()
+    await page.locator('.paper.current[data-ready="true"]').waitFor()
+  }
+  await open('Drawing exercise.pdf',Buffer.from(await pdf.save()))
+  const paper=page.locator('.paper.current[data-ready="true"]')
+  const box=await paper.boundingBox()
+  async function stroke(y) {
+    await page.mouse.move(box.x+50,box.y+y)
+    await page.mouse.down()
+    await page.mouse.move(box.x+120,box.y+y+25,{steps:5})
+    await page.mouse.up()
+  }
+  for (const [i,shape] of ['ellipse','triangle','diamond'].entries()) {
+    await page.getByLabel('Region shape').selectOption(shape)
+    await stroke(45+i*40)
+    await page.locator('#note-text').fill('Area '+shape)
+    await page.locator('#note-save').click()
+  }
+  assert.equal(await paper.locator('ellipse.region-edge').count(),1)
+  assert.equal(await paper.locator('polygon.region-edge').count(),2)
+  await page.getByLabel('Region shape').selectOption('rectangle')
+  await page.getByLabel('Pencil style').selectOption('pencil')
+  await page.getByRole('button',{name:'Record drawing',exact:true}).click()
+  await stroke(165)
+  await page.getByLabel('Pencil style').selectOption('brush')
+  await stroke(200)
+  await page.getByRole('button',{name:'Stop recording',exact:true}).click()
+  await page.getByLabel('Pencil style').selectOption('highlight')
+  await stroke(235)
+  await page.getByRole('button',{name:'Record drawing',exact:true}).click()
+  await page.locator('button[data-tool="select"]').click()
+  await page.getByLabel('Pencil style').selectOption('pen')
+  assert.equal(await page.locator('#record-drawing').getAttribute('aria-pressed'),'false')
+  const transfer=await downloadAnnotations(page)
+  const {annotations,version}=JSON.parse(transfer.buffer)
+  assert.equal(version,16)
+  assert.deepEqual(annotations.slice(0,3).map(m=>m.regionShape),['ellipse','triangle','diamond'])
+  const [first,second,plain]=annotations.slice(3)
+  assert.deepEqual([first,second,plain].map(m=>m.ink.brush),['pencil','brush','highlight'])
+  assert.equal(plain.recording,undefined)
+  assert.equal(first.recording.id,second.recording.id)
+  assert.equal(first.recording.times[0],0)
+  assert.ok(second.recording.times[0]>first.recording.times.at(-1))
+
+  const dialog=page.getByRole('dialog',{name:/Drawing replay/})
+  async function checkReplay() {
+    await page.getByRole('button',{name:'Replay drawing',exact:true}).last().click()
+    await dialog.locator('.replay-page').waitFor()
+    const seek=dialog.getByRole('slider')
+    await seek.focus()
+    await page.keyboard.press('End')
+    await page.waitForFunction(()=>document.querySelectorAll('#drawing-player svg path').length===2)
+    assert.equal(await seek.inputValue(),String(second.recording.times.at(-1)))
+    await page.keyboard.press('Home')
+    assert.equal(await dialog.locator('svg path').count(),1)
+    await dialog.getByRole('button',{name:'Play',exact:true}).click()
+    await dialog.getByRole('button',{name:'Replay',exact:true}).waitFor()
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({state:'hidden'})
+  }
+  await checkReplay()
+  await page.locator('#save-state').getByText('Saved locally',{exact:true}).waitFor()
+  await page.reload()
+  await paper.waitFor()
+  await checkReplay()
+  const card=page.locator('.card').filter({hasText:'Brush pen drawing'})
+  await card.locator('.delete-mark').click()
+  await importAnnotations(page,transfer,'1 added, 0 updated')
+  await checkReplay()
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
+  await open('Drawing exercise annotated.pdf',await readFile(await download.path()))
+  await checkReplay()
+}

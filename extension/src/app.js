@@ -18,6 +18,8 @@ import { anchor,populateMarkupPicker,titles } from './annotations.js'
 import { bindPalette } from './palette.js'
 import { markupLabels, withMarkupStyle } from './markup.js'
 import { Viewer,readPDF } from './viewer.js'
+import {drawingBrushes} from './drawing-data.js'
+import {bindDrawingPlayer} from './drawing-player.js'
 import { bindGestures } from './gestures.js'
 import { bindNotePreview } from './note-preview.js'
 import { openDiscussion } from './discussion-editor.js'
@@ -31,6 +33,7 @@ import { mergeTags, parseTags, validAuthor } from './comment-details.js'
 const $=id=>document.getElementById(id)
 decorate()
 let session, marks=[], undo=[], redo=[], selected=null, tool='select'
+let recording
 let sets = initialSets
 let activeImport = new AbortController()
 function beginImport() {
@@ -56,6 +59,7 @@ function state(label,kind='saved') {
   $('save-state').dataset.state=kind
 }
 function cards() {
+  if (recording && (recording.page!==viewer.page || recording.set!==sets.active)) stopRecording()
   if(globalThis.MarginAndroid && session && !$('timeline-dialog').open && viewer.page!==session.readingPage) {
     session.readingPage=viewer.page;savePreference('reading.'+session.file.id,String(viewer.page))
   }
@@ -67,6 +71,7 @@ function cards() {
   }
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
+    replayDrawing:mark=>{stopRecording();replayDrawing(mark)},
     jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
@@ -110,10 +115,21 @@ async function recolor(mark) {
 }
 const destinations=bindDestinations(()=>viewer.marks,followLink)
 const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote,destinations})
+const replayDrawing=bindDrawingPlayer(viewer,toast)
 const linkTree=bindLinkTree(destinations,followLink,cards)
 const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations)
 const cancelGesture=bindGestures({
   viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
+  startRecordingStroke(page,stamp) {
+    if (!recording) return
+    if (recording.page!==page || recording.start!==undefined && stamp-recording.start>86400000) {
+      stopRecording()
+      toast('Recording ended. Choose Record drawing to start another.')
+      return
+    }
+    recording.start ??= stamp
+    return recording
+  },
   add:added=>{
     selected=added[0].id
     change([...marks,...added.map(mark=>assignSet(mark,sets.active))],toast,revealSet(sets.active))
@@ -163,6 +179,7 @@ const timeline=bindTimeline({
   current:()=>({doc:session,marks,sets,page:viewer.page,selected,left:$('scroller').scrollLeft,top:$('scroller').scrollTop}),
   flush:()=>writes,privateWindow,notify:toast,inspectBook:mark=>openBook(mark,true),
   preview(shown,mark) {
+    stopRecording()
     cancelGesture()
     destinations.hide()
     notePreview.clear()
@@ -309,7 +326,32 @@ $('confirm-restore').onclick=()=>{
   })
 }
 
+function stopRecording() {
+  recording=undefined
+  $('record-drawing').textContent='Record drawing'
+  $('record-drawing').setAttribute('aria-pressed','false')
+}
+$('record-drawing').onclick=()=>{
+  if (recording) {stopRecording();return}
+  if (!session || tool!=='draw') return
+  recording={id:crypto.randomUUID(),page:viewer.page,set:sets.active}
+  $('record-drawing').textContent='Stop recording'
+  $('record-drawing').setAttribute('aria-pressed','true')
+}
+for (const [key,brush] of Object.entries(drawingBrushes)) $('draw-brush').add(new Option(brush.label,key))
+$('draw-brush').onchange=()=>{
+  const brush=$('draw-brush').value
+  $('draw-name').textContent=brush==='pen' ? 'Draw' : drawingBrushes[brush].label
+  selectTool('draw')
+}
+$('region-shape').onchange=()=>{
+  const picker=$('region-shape')
+  $('region-name').textContent=picker.value==='rectangle' ? 'Region' : picker.selectedOptions[0].textContent
+  selectTool('region')
+}
 function selectTool(value) {
+  if (value!=='draw' && recording) stopRecording()
+  $('record-drawing').hidden=value!=='draw'
   notePreview.hideHover()
   tool=value;cancelGesture();window.getSelection().removeAllRanges()
   $('sheets').dataset.tool=value

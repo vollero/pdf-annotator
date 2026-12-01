@@ -64,7 +64,7 @@ $file = 'margin-pdf-annotator.zip'
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.2.3 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.3/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.3.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.3.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -201,11 +201,19 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 ## Attach a note to a region
 
-1. Choose **Region** (or press **R**) and drag from one corner of a diagram, table, or scanned passage to the opposite corner. You can also click once to start with a small rectangle.
+1. Choose **Region** (or press **R**). Use the arrow beside it to choose **Rectangle**, **Ellipse**, **Triangle**, or **Diamond**. Drag across a figure or passage to fit the outline to it, or click once to place a small outline of the selected shape.
 2. Write your note and choose **Save note**. Select **Track as action** if you want a checkbox for the task. The note appears under **Annotations** as a **Region note**.
 3. Switch to **Select**. Click the outline to edit the note, drag an edge to move it, or drag its lower-right grip to resize it. The middle stays clear for reading and selecting text. With the outline focused, **Shift + an arrow key** resizes it. **Esc** cancels a drag and **Undo** reverses a saved change.
 
 **Export PDF** includes the outline and its comment so someone can review them in a PDF reader. To send only the annotations, choose **Export annotations**. The recipient can import them with the same PDF in Margin.
+
+## Draw and replay a derivation
+
+1. Open a PDF page and choose **Draw** (or press **D**). The arrow beside Draw offers **Pen** for ordinary writing, **Fine pencil** for small details, **Brush pen** for strokes that widen with pen pressure, and **Highlighter** for a broad translucent stroke. Pick a color from the toolbar.
+2. To capture how you worked through a diagram or equation, choose **Record drawing** before the first stroke. Lift the pen or mouse between lines. You can change pencil style and color as you go. Choose **Stop recording** when finished. Changing pages, drawing sets, or tools also ends the recording.
+3. In **Annotations**, choose **Replay drawing** on any stroke from the recording. Margin plays the strokes over the original PDF page, including pauses between strokes. Use **Pause**, drag the position slider to inspect a step, or choose **Replay** to start again. If your device requests reduced motion, press **Play** to begin.
+
+Each stroke stays individually editable. **Export annotations** carries the recording to Margin on another device with the same original PDF. **Export PDF** shows the finished drawing in ordinary PDF readers and preserves the replay when opened again in Margin. Recording captures only stroke positions and timing on that page.
 
 ## Convert a point note or region note
 
@@ -362,7 +370,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.7.1** and Android **0.2.3** read formats 1–15, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A passage comment saved with **No markup** requires format 15. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.8.0** and Android **0.3.0** read formats 1–16, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)

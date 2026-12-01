@@ -1,3 +1,4 @@
+import {regionPolygons} from './drawing-data.js'
 import {inlineStroke,inkPath} from './notebook-ink.js'
 import { commentMarkerPoint, fitNotePoint, isNote, noteDimensions, noteStatus } from './mark-data.js'
 import { markupLabels, markupStrokes, markupThickness } from './markup.js'
@@ -67,9 +68,25 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
     if (mark.type === 'region') {
       marker.classList.add('region-note')
       const stroke = markupThickness(w,h,'outline-box')
-      const bounds = {x:stroke/2,y:stroke/2,width:w-stroke,height:h-stroke,fill:'none'}
-      marker.append(shape('rect',{...bounds,stroke:mark.color,'stroke-width':stroke}))
-      if (interactive) marker.append(shape('rect',{...bounds,class:'region-edge',stroke:'transparent','stroke-width':Math.min(8,w/3,h/3)}))
+      const inset=stroke/2
+      let border
+      if (mark.regionShape==='ellipse') {
+        border=shape('ellipse',{cx:w/2,cy:h/2,rx:(w-stroke)/2,ry:(h-stroke)/2})
+      } else if (mark.regionShape) {
+        const points=regionPolygons[mark.regionShape].map(([u,v])=>[inset+u*(w-stroke),inset+v*(h-stroke)].join(','))
+        border=shape('polygon',{points:points.join(' '),'stroke-linejoin':'round'})
+      } else border=shape('rect',{x:inset,y:inset,width:w-stroke,height:h-stroke})
+      border.setAttribute('fill','none')
+      border.setAttribute('stroke',mark.color)
+      border.setAttribute('stroke-width',stroke)
+      marker.append(border)
+      if (interactive) {
+        const edge=border.cloneNode(false)
+        edge.setAttribute('class','region-edge')
+        edge.setAttribute('stroke','transparent')
+        edge.setAttribute('stroke-width',Math.min(8,w/3,h/3))
+        marker.append(edge)
+      }
     } else if (mark.size) {
       marker.classList.add('expanded-note')
       marker.append(shape('rect',{x:1,y:1,width:Math.max(0,w-2),height:Math.max(0,h-2),rx:2,fill:'#fffdf5',stroke:mark.color,'stroke-width':2}))

@@ -391,3 +391,15 @@ dialog.visiting-destination::backdrop,#destination-visit::backdrop { background:
 #link-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .destination-marker { position: absolute; z-index: 3; width: 18px; height: 18px; border: 3px solid #a74116; border-radius: 50%; box-shadow: 0 0 0 2px white, inset 0 0 0 1px white; transform: translate(-50%,-50%); pointer-events: none }
 #link-caption { margin: 10px 0 0; overflow-wrap: anywhere }
+
+.record-tool::before { content:""; width:9px; height:9px; border-radius:50%; background:#a43b30; flex:none }
+.record-tool[aria-pressed="true"] { background:#fae3dc; color:#822f26 }
+.record-tool[aria-pressed="true"]::before { border-radius:2px }
+@media (max-width:1250px) { #annotation-tools { overflow-x:auto } #annotation-tools > * { flex-shrink:0 } }
+@media (max-width:650px) { #record-drawing { font-size:12px; white-space:nowrap } }
+#drawing-player { width:min(820px,96vw); max-height:94dvh; padding:16px }
+.replay-page { position:relative; margin:auto; width:min(100%,calc(64dvh * var(--replay-ratio,1))); aspect-ratio:var(--replay-ratio,1); background:white; outline:1px solid var(--line) }
+.replay-page canvas,.replay-page svg { position:absolute; inset:0; width:100%; height:100% }
+.replay-controls { display:flex; align-items:center; gap:12px; margin-top:14px }
+.replay-controls input { flex:1; min-width:0; accent-color:var(--accent) }
+.replay-controls output { font-variant-numeric:tabular-nums }

@@ -27,9 +27,16 @@
         <button class="tool" data-tool="highlight" data-icon="highlight" aria-pressed="false" title="Mark text or an area (H)"><span id="tool-style-name">Highlight</span></button>
         <label class="markup-picker" data-icon="down" title="Choose text markup style"><select id="tool-style" aria-label="Text markup style"></select></label>
       </div>
-      <button class="tool" data-tool="draw" data-icon="draw" aria-pressed="false" title="Draw freehand (D)">Draw</button>
+      <div class="markup-tool">
+        <button class="tool" data-tool="draw" data-icon="draw" aria-pressed="false" title="Draw freehand (D)"><span id="draw-name">Draw</span></button>
+        <label class="markup-picker" data-icon="down" title="Choose pencil style"><select id="draw-brush" aria-label="Pencil style"></select></label>
+      </div>
+      <button class="tool record-tool" id="record-drawing" aria-pressed="false" title="Record the timing of strokes on this page" hidden>Record drawing</button>
       <button class="tool" data-tool="note" data-icon="note" aria-pressed="false" title="Add a note (N)">Note</button>
-      <button class="tool" data-tool="region" data-icon="region" aria-pressed="false" title="Outline a region and attach a note (R)">Region</button>
+      <div class="markup-tool">
+        <button class="tool" data-tool="region" data-icon="region" aria-pressed="false" title="Outline a region and attach a note (R)"><span id="region-name">Region</span></button>
+        <label class="markup-picker" data-icon="down" title="Choose region shape"><select id="region-shape" aria-label="Region shape"><option value="rectangle">Rectangle</option><option value="ellipse">Ellipse</option><option value="triangle">Triangle</option><option value="diamond">Diamond</option></select></label>
+      </div>
       <button class="tool" data-tool="erase" data-icon="eraser" aria-pressed="false" title="Erase a Margin annotation (E)">Erase</button>
     </div>
     <span class="divider"></span>
@@ -136,6 +143,11 @@
       <button id="shortcuts" class="text-button" data-icon="keys" aria-label="Shortcuts" title="Shortcuts"><span>Shortcuts</span></button>
     </div>
   </footer>
+  <dialog id="drawing-player" aria-labelledby="drawing-player-title">
+    <div class="dialog-head"><h2 id="drawing-player-title">Drawing replay</h2><button class="icon-button" data-icon="close" id="drawing-close" aria-label="Close drawing replay"></button></div>
+    <div class="replay-page"><canvas aria-hidden="true"></canvas><svg role="img" aria-label="Recorded strokes"></svg></div>
+    <div class="replay-controls"><button class="button" id="drawing-play">Pause</button><input id="drawing-seek" type="range" min="0" value="0" step="1" aria-label="Recording position"><output id="drawing-time"></output></div>
+  </dialog>
   <dialog id="palette-dialog" aria-labelledby="palette-title">
     <form id="palette-form" class="color-form">
       <div class="dialog-head"><h2 id="palette-title">Annotation palette</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>

@@ -6,7 +6,7 @@ Margin opens the PDF you choose and lets you annotate it on your device. The dev
 
 ## What stays in your browser
 
-In a regular browser profile, Margin saves a local copy of the PDFs you open, their filenames and a document fingerprint so you can reopen a draft or import annotations onto the same file. It saves the material you add, including selected passages, drawings, handwritten notebooks, comments, replies, dates, tags, links, and any author names you enter. It also remembers reading and editing preferences. A PDF or a note may contain personal or sensitive information of your choosing.
+In a regular browser profile, Margin saves a local copy of the PDFs you open, their filenames and a document fingerprint so you can reopen a draft or import annotations onto the same file. It saves the material you add, including selected passages, drawings, handwritten notebooks, comments, replies, dates, tags, links, and any author names you enter. If you choose **Record drawing**, Margin saves the timing of your strokes on that page. These timings travel with the drawing when you export it. It also remembers reading and editing preferences. A PDF or a note may contain personal or sensitive information of your choosing.
 
 The editor keeps a previous draft for recovery. If you enable history, it also keeps the revisions or timeline snapshots you ask it to record. These copies can contain earlier or deleted text. In a Chrome or Edge private window where you enabled Margin, documents and annotations stay in memory for that editor session. Use a regular window for the Firefox and Safari packages. Export work you want to keep before a temporary installation expires. Files you deliberately export remain wherever you save them.
 

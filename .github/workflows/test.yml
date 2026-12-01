@@ -198,7 +198,7 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Select a passage and click an effect in the new **Text markup** panel. Choose **Attach comment** before selecting the effect to add a note, or **Comment only** to keep just the quotation.
+          Attach a note to a rectangle, ellipse, triangle, or diamond using **Region**. Under **Draw**, choose a pen, fine pencil, brush pen, or translucent highlighter. Choose **Record drawing** before writing, then **Stop recording**. Open **Replay drawing** in the annotation list to play or scrub through the strokes and pauses. [Drawing guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#draw-and-replay-a-derivation)
 
           Install Margin in Google Chrome from the [Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm). For this exact release, download the ZIP for your desktop browser under **Assets**. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 

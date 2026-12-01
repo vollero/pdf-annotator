@@ -203,3 +203,46 @@ test('the sharing PDF carries the readable discussion and editable reply ancestr
     assert.deepEqual((await unpack(second)).marks,[shared])
   } finally { await pdf.destroy() }
 })
+
+test('shaped regions and recorded brushes survive rotated PDF export and reopen',async()=>{
+  const doc=await PDFDocument.create()
+  const page=doc.addPage([350,500])
+  page.setCropBox(17,41,280,420)
+  page.setRotation(degrees(90))
+  page.node.set(PDFName.of('UserUnit'),PDFNumber.of(2))
+  const original=await doc.save()
+  const pdf=await getDocument({...opts,data:original.slice()}).promise
+  try {
+    const view=(await pdf.getPage(1)).getViewport({scale:1})
+    const regions=['ellipse','triangle','diamond'].map(regionShape=>({id:regionShape,type:'region',page:1,
+      point:[.1,.2],size:[.3,.4],color:'#803b21',text:'Derivation',regionShape}))
+    const marks=[...regions,...['pencil','brush','highlight'].map((brush,i)=>({id:brush,type:'draw',page:1,color:'#8b77c2',
+      text:brush,points:[[.2,.3],[.4,.5]],ink:{brush,width:.01,pressure:[.1,.9]},recording:{id:'session',times:[100*i,100*i+70]}}))]
+    const bytes=await exportDocument(original,marks,()=>view)
+    const native=await PDFDocument.load(bytes)
+    const annots=native.getPage(0).node.Annots(), key=PDFName.of
+    for (const [i,mark] of marks.entries()) {
+      const dict=annots.lookup(i)
+      const subtype=dict.lookup(key('Subtype')).decodeText()
+      assert.equal(subtype,i===0?'Circle':i<3?'Polygon':'Ink')
+      const appearance=dict.lookup(key('AP')).lookup(key('N'))
+      const ops=inflateSync(appearance.getContents()).toString()
+      if (i<3) {
+        assert.match(ops,/h S/)
+        assert.equal(dict.lookup(key('Contents')).decodeText(),'Derivation')
+        if (i===0) assert.equal((ops.match(/ c\n/g) ?? []).length,4)
+        else {
+          const points=dict.lookup(key('Vertices')).asArray().map(n=>n.asNumber())
+          assert.equal(points.length,i===1?6:8)
+          const apex=view.convertToViewportPoint(points[0],points[1])
+          assert.ok(Math.abs(apex[0]/view.width-.25)<.001)
+          assert.ok(Math.abs(apex[1]/view.height-.2)<.01)
+        }
+      } else {
+        assert.match(ops,/h f/)
+        assert.equal(ops.includes('/GS gs'),mark.ink.brush==='highlight')
+      }
+    }
+    assert.deepEqual((await unpack(bytes)).marks,marks)
+  } finally {await pdf.destroy()}
+})

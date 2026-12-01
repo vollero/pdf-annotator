@@ -2,10 +2,11 @@
 
 Choose **Export annotations** in the **Annotations** panel. Documents with handwritten notebooks produce a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Open the same PDF and choose **Import annotations**. The import reports how many marks it added and updated. You can reverse the entire import with **Undo**. In Incognito, export any annotations you want to keep before closing or reloading the tab.
 
-Desktop Margin **0.7.1** and Android Margin **0.2.3** read formats 1–15, including files exported by earlier releases. If you use an older installation, the table lists the first compatible release for each format, including candidates.
+Desktop Margin **0.8.0** and Android Margin **0.3.0** read formats 1–16, including files exported by earlier releases. If you use an older installation, the table lists the first compatible release for each format, including candidates.
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
+| Ellipse, triangle or diamond region, fine pencil, brush pen, or recorded drawing | 16 | Desktop 0.8.0 or Android 0.3.0 |
 | Passage comment with **No markup** | 15 | Desktop 0.6.2-rc.3 or Android 0.2.2-rc.3 |
 | Links to annotations or PDF points | 14 | Desktop 0.6.0 or Android 0.2.0 |
 | Handwritten notebooks or pressure-aware PDF ink | 13 | 0.5.0-rc.1 or Android tablet build |
@@ -189,3 +190,11 @@ The registry and reverse links use the visible annotation sets. A link to a dele
 ## Format 15 and passage comments without markup
 
 Choosing **Comment only** (called **No markup → Comment** in desktop 0.7.0 and Android 0.2.2) stores `"style": "none"` on a passage comment. Its quotation and rectangles still anchor the note to each selected page. **Export PDF** writes a native note marker beside the passage on each page. **Export annotations** uses format 15 when a comment has this style. Other annotations continue to use the earliest format that supports their fields.
+
+## Format 16 and drawing replay
+
+A region stores its bounds in normalized page coordinates. An ellipse, triangle, or diamond also has a `regionShape` field. Rectangular regions continue to use their existing format. Fine pencil and brush pen strokes keep their width and per-point pressure in `ink`.
+
+Choosing **Record drawing** adds a shared recording ID and one elapsed time in milliseconds per sampled point. The first stroke starts the clock. Pauses between strokes survive export, import, and reopening an annotated PDF. A session belongs to one PDF page. Removing a stroke removes that stroke from the replay. Ordinary PDF readers show the completed drawings and region outlines. Use Margin to replay the sequence.
+
+The same SHA-256 document check applies to format 16. Use **Export annotations** and send the original PDF separately for an editable handoff. Documents composed entirely of older annotation types still use the earliest format that can represent them.

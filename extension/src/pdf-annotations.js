@@ -1,3 +1,4 @@
+import {regionPolygons} from './drawing-data.js'
 import { linkTitle, resolveLink } from './document-links.js'
 import {inlineStroke,inkOutline} from './notebook-ink.js'
 import { threadRows } from './discussion.js'
@@ -5,7 +6,7 @@ import { commentMarkerPoint, readMark, readDraft, maxMarkCount, noteStatus, fitN
 import { noteTextMask } from './note-text-mask.js'
 import { noteTextRuns, readableNoteText } from './note-format.js'
 import { DocumentLimitError } from './input.js'
-import { markupStrokes } from './markup.js'
+import { markupStrokes, markupThickness } from './markup.js'
 import { PDFDocument, PDFName, PDFDict, PDFHexString, PDFString, PDFRef, PDFArray, PDFStream } from '../vendor/pdf-lib.mjs'
 
 const N = PDFName.of
@@ -59,7 +60,7 @@ function purgeDetachedMarks(doc, detached = new Set()) {
   // A reply from another editor can still reference a retired annotation.
   // Preserve the reply relationship while erasing the old payload and geometry.
   for (const dict of detached) {
-    for (const field of ['Contents','T','CreationDate','M','MarginData','MarginCommentRoot','AP','RC','InkList','QuadPoints']) dict.delete(N(field))
+    for (const field of ['Contents','T','CreationDate','M','MarginData','MarginCommentRoot','AP','RC','InkList','QuadPoints','Vertices']) dict.delete(N(field))
     dict.set(N('Rect'), doc.context.obj([0,0,0,0]))
   }
   removeUnreachable(doc.context)
@@ -148,6 +149,28 @@ function appearance(doc, mark, viewport, noteFont) {
       for(const p of outline)points.push(p)
     }
     pad=strokeWidth/2
+  } else if (mark.type==='region' && mark.regionShape) {
+    const [w,h]=noteDimensions(mark,width,height)
+    const [x,y]=mark.point
+    const weight=markupThickness(w,h,'outline-box')
+    const pt=(u,v)=>pdfPoint(x*width+weight/2+u*(w-weight),y*height+weight/2+v*(h-weight))
+    points.push(normalized([x,y]),normalized([x+mark.size[0],y+mark.size[1]]))
+    ops=rgb+' RG\n'+num(weight/viewport.userUnit)+' w 1 j\n'
+    if (mark.regionShape==='ellipse') {
+      const k=.5522847498307936/2
+      ops+=command(pt(1,.5),'m')+'\n'
+      for (const [a,b,c] of [
+        [[1,.5+k],[.5+k,1],[.5,1]], [[.5-k,1],[0,.5+k],[0,.5]],
+        [[0,.5-k],[.5-k,0],[.5,0]], [[.5+k,0],[1,.5-k],[1,.5]]
+      ]) ops+=[...pt(...a),...pt(...b),...pt(...c)].map(num).join(' ')+' c\n'
+      fields={Subtype:'Circle'}
+    } else {
+      const vertices=regionPolygons[mark.regionShape].map(([u,v])=>pt(u,v))
+      ops+=vertices.map((p,i)=>command(p,i?'l':'m')).join('\n')+'\n'
+      fields={Subtype:'Polygon',Vertices:vertices.flat()}
+    }
+    ops+='h S'
+    fields.BS={W:weight/viewport.userUnit,S:'S'}
   } else if (mark.size) {
     const [w,h] = noteDimensions(mark,width,height)
     const [x,y] = fitNotePoint(mark.point,width,height,mark)
@@ -221,7 +244,7 @@ export async function exportDocument(bytes, marks, getViewport, noteFont = {font
           ? {type:'note',color:mark.color,point:commentMarkerPoint(part.rects,width,height)}
           : {type:'highlight',color:mark.color,style:mark.style,rects:part.rects}
       }
-      if (mark.type === 'region') painted = {type:'highlight',color:mark.color,style:'outline-box',rects:[[...mark.point,...mark.size]]}
+      if (mark.type === 'region' && !mark.regionShape) painted = {type:'highlight',color:mark.color,style:'outline-box',rects:[[...mark.point,...mark.size]]}
       const annotation=doc.context.obj({
         Type:'Annot',P:page.ref,F:4,T:S(mark.author ?? 'Margin'),NM:S(mark.id),Contents:contents,
         ...(mark.createdAt ? {CreationDate:PDFString.fromDate(new Date(mark.createdAt))} : {}),

@@ -1,3 +1,4 @@
+import {drawingBrushes,regionPolygons,validRecording} from './drawing-data.js'
 import { validLinks } from './document-links.js'
 import {validRefs} from './notebook-data.js'
 import { validMarkDates } from './annotation-dates.js'
@@ -60,6 +61,7 @@ export function convertPageNote(mark,width,height) {
   } else {
     converted.type = 'note'
     delete converted.size
+    delete converted.regionShape
   }
   converted.point = fitNotePoint(mark.point,width,height,converted)
   return converted
@@ -88,9 +90,18 @@ export function readMark(raw, page, pages = maxPages) {
     if (!isNote(mark) || !validRefs(raw.notebook)) return
     mark.notebook=raw.notebook
   }
+  if (Object.hasOwn(raw,'regionShape')) {
+    if (type!=='region' || typeof raw.regionShape!=='string' ||
+        !(raw.regionShape==='ellipse' || Object.hasOwn(regionPolygons,raw.regionShape))) return
+    mark.regionShape=raw.regionShape
+  }
+  if (Object.hasOwn(raw,'recording')) {
+    if (type!=='draw' || !validRecording(raw.recording,raw.points?.length)) return
+    mark.recording=raw.recording
+  }
   if (Object.hasOwn(raw,'ink')) {
     const ink=raw.ink
-    if(type!=='draw' || !ink || !['pen','highlight'].includes(ink.brush) ||
+    if(type!=='draw' || !ink || typeof ink.brush!=='string' || !Object.hasOwn(drawingBrushes,ink.brush) ||
       !(ink.width>0 && ink.width<=.05 && Number.isFinite(ink.width)) ||
       !Array.isArray(ink.pressure) || ink.pressure.length!==raw.points?.length || !ink.pressure.every(unit) ||
       Object.keys(ink).some(k=>!['brush','width','pressure'].includes(k))) return
