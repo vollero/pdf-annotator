@@ -2,7 +2,7 @@
 
 Choose **Export annotations** in the **Annotations** panel. Documents with handwritten notebooks produce a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Open the same PDF and choose **Import annotations**. The import reports how many marks it added and updated. You can reverse the entire import with **Undo**. In Incognito, export any annotations you want to keep before closing or reloading the tab.
 
-Desktop Margin **0.6.2** and Android Margin **0.2.2** read formats 1–15, including files exported by earlier releases. If you use an older installation, the table lists the first compatible release for each format, including candidates.
+Desktop Margin **0.7.0** and Android Margin **0.2.2** read formats 1–15, including files exported by earlier releases. If you use an older installation, the table lists the first compatible release for each format, including candidates.
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |

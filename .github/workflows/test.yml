@@ -196,11 +196,13 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Margin now runs in desktop Mozilla Firefox, Microsoft Edge and macOS Safari. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
+          Margin 0.7 adds desktop packages for Mozilla Firefox, Microsoft Edge and Safari on Mac.
+
+          Install Margin in Google Chrome from the [Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm). For this exact release, download the ZIP for your desktop browser under **Assets**. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 
           | Browser | Download | Installation |
           | --- | --- | --- |
-          | Chrome or Chromium 141+ | \`margin-pdf-annotator.zip\` | Extract, open **chrome://extensions**, enable **Developer mode**, choose **Load unpacked** and select the Margin folder. |
+          | Chrome or Chromium 141+ (manual install) | \`margin-pdf-annotator.zip\` | Extract, open **chrome://extensions**, enable **Developer mode**, choose **Load unpacked** and select the Margin folder. |
           | Microsoft Edge 141+ | \`margin-edge.zip\` | Extract into a permanent folder. Choose **Load unpacked** at **edge://extensions** and select that folder. |
           | Mozilla Firefox | \`margin-firefox.zip\` | Open **about:debugging#/runtime/this-firefox** and choose **Load Temporary Add-on**. Reload the ZIP after restarting Firefox. |
           | Safari on Mac | \`margin-safari.zip\` | Choose **Settings → Developer → Add Temporary Extension**. Safari removes it when you quit or after 24 hours. |

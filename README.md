@@ -1,14 +1,21 @@
 # Margin – PDF Annotator
 
-Mark a passage, draw on a scan, or leave a note on a PDF. Use the stable desktop release in Chrome or Chromium. The desktop release candidate also supports Mozilla Firefox, Microsoft Edge and Safari on Mac. Share a marked-up PDF, or move just your annotations to another copy of the same document.
+Mark a passage, draw on a scan, or leave a note on a PDF. Margin runs in desktop Chrome, Chromium, Microsoft Edge, Mozilla Firefox and Safari on Mac. Share a marked-up PDF, or move just your annotations to another copy of the same document.
 
 ## Install Margin
 
+### Google Chrome 141 or later
+
+1. **[Install Margin from the Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm)**. Choose **Add to Chrome**, then confirm with **Add extension**.
+2. Open a new tab. In the **Extensions** menu beside the address bar, choose **Margin – PDF Annotator**. The first launch opens a sample PDF. Choose **Open PDF** to annotate your own document.
+
+Already using the unpacked extension? Before switching, export the annotations for each PDF you want to keep. After installing the store version, open each original PDF there and choose **Import annotations**. Check your notes before removing the old installation. [Annotation migration guide](docs/annotation-migration.md)
+
 ### Mozilla Firefox, Microsoft Edge and Safari on Mac
 
-Download the ZIP for your browser under **Assets** in the [desktop 0.7.0 release candidate](https://github.com/vollero/pdf-annotator/releases/tag/v0.7.0-rc.1). Each package includes the editor and its sample PDF. Once installed, click **Margin – PDF Annotator** in the browser toolbar or Extensions menu, then choose **Open PDF** to open your own file.
+Download the ZIP for your browser under **Assets** in the [latest stable desktop release](https://github.com/vollero/pdf-annotator/releases/latest). Each package includes the editor and its sample PDF. Once installed, click **Margin – PDF Annotator** in the browser toolbar or Extensions menu, then choose **Open PDF** to open your own file.
 
-| Desktop browser | Install the candidate | How long it stays installed |
+| Desktop browser | Install Margin | How long it stays installed |
 | --- | --- | --- |
 | **Microsoft Edge 141+** | Extract **margin-edge.zip** into a folder you can keep. Open `edge://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`. | Stays installed across restarts. To update, replace the files in the same folder and click **Reload** on the Margin card. |
 | **Mozilla Firefox 140+** | Keep **margin-firefox.zip** intact. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP. | Lasts until Firefox restarts. Repeat the installation to use it again. |
@@ -18,7 +25,7 @@ Download the ZIP for your browser under **Assets** in the [desktop 0.7.0 release
 
 These Firefox and Safari packages are for temporary use in a regular browser window. The Firefox download is unsigned. The Safari download is a web extension ZIP for macOS. [Firefox temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) · [Edge sideloading](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading) · [Safari temporary installation](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)
 
-### Chrome and Chromium 141 or later
+### Manual installation for Chrome and Chromium 141 or later
 
 1. **[Download Margin for Chrome and Chromium (.zip)](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip).** The stable ZIP contains the ready-to-use extension.
 2. **Extract the ZIP.** On Windows, right-click it and choose **Extract All**. On macOS, double-click it. On Linux, use your archive manager’s **Extract** command. Move the extracted **Margin** folder somewhere you’ll keep it, such as your Documents folder. Open it once to check that it contains `manifest.json`.
@@ -31,7 +38,7 @@ Already using Margin? Keep the existing installation folder when you upgrade so 
 
 For details on local drafts and what happens when you open a web PDF, see the [desktop extension privacy policy](PRIVACY.md).
 
-**New in desktop 0.6.2 and Android 0.2.2.** Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
+Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
 
 ### Verify a download
 
@@ -352,7 +359,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.6.2** and Android **0.2.2** read formats 1–15, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A passage comment saved with **No markup** requires format 15. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.7.0** and Android **0.2.2** read formats 1–15, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A passage comment saved with **No markup** requires format 15. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)
@@ -375,11 +382,13 @@ Margin remembers your scrolling mode and workspace visibility the next time you 
 
 ## Update Margin
 
-For Firefox, Edge or Safari, follow the browser instructions under [Install Margin](#install-margin). To update a stable Chrome or Chromium installation, follow these steps.
+Chrome updates extensions installed from the Chrome Web Store automatically. To see the version you have, open `chrome://extensions` and choose **Details** on the Margin card.
+
+For Firefox, Edge or Safari, follow the instructions under [Install Margin](#install-margin). For an unpacked Chrome or Chromium installation, follow these steps.
 
 1. Download the stable ZIP and extract it. If you want a backup, choose **Export annotations** for each open PDF and keep the exported file with the exact PDF you used. [Download Margin](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip)
 2. Close the Margin tabs. Copy the extracted files into the **same Margin folder** you originally loaded, replacing the old files. Check that `manifest.json` is directly inside that folder.
-3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.6.2**. Reopen the original PDF to continue your draft.
+3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. Check that the version on the card matches the release you downloaded. Reopen the original PDF to continue your draft.
 
 If you removed or replaced a note in a PDF exported with an earlier version, open that file in the updated extension and export a fresh copy before sharing it. [Security review](docs/security-review.md)
 
