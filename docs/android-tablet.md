@@ -50,7 +50,7 @@ Choose **Erase** in the PDF toolbar, then tap the highlight, drawing, note marke
 
 | What you need | What to choose |
 | --- | --- |
-| Continue writing on another device | **Annotations → Export annotations** creates a `.marginbook` when the document has a notebook. Open the exact same source PDF in Android Margin 0.2.0 or desktop Margin 0.6.0 or later and use **Import annotations**. |
+| Continue writing on another device | **Annotations → Export annotations** creates a `.marginbook` when the document has a notebook. Open the exact same source PDF in Android Margin 0.3.0 or desktop Margin 0.8.0 or later and use **Import annotations**. |
 | Give someone a printable derivation | In **Export notebooks**, select one or more titles and choose **Save selected as PDF**. **Save page PDF** exports just the displayed sheet. The heading identifies the source file and PDF page. |
 | Send the annotated source PDF | Choose **Export PDF** in the main workspace. It includes visible source-page marks and notebook anchor comments. Export the handwritten pages separately for readers who need them. |
 

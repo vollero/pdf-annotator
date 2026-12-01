@@ -12,7 +12,7 @@ function pointCountAt(times, time) {
 
 function clock(ms) {
   const seconds=Math.floor(ms/1000)
-  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'.'+Math.floor(ms%1000/100)
 }
 
 export function bindDrawingPlayer(viewer,notify) {
@@ -24,8 +24,11 @@ export function bindDrawingPlayer(viewer,notify) {
   function paint(value) {
     position=Math.min(duration,Math.max(0,Math.round(value)))
     seek.value=String(position)
-    time.value=clock(position)+' / '+clock(duration)
-    seek.setAttribute('aria-valuetext',time.value)
+    const label=clock(position)+' / '+clock(duration)
+    if (time.value!==label) {
+      time.value=label
+      seek.setAttribute('aria-valuetext',label)
+    }
     for (const track of tracks) {
       const {mark,layer}=track, count=pointCountAt(mark.recording.times,start+position)
       if (count===track.count) continue
@@ -67,6 +70,12 @@ export function bindDrawingPlayer(viewer,notify) {
   }
   play.onclick=()=>frame===undefined ? resume() : pause()
   seek.oninput=()=>{paint(seek.valueAsNumber);pause()}
+  seek.onkeydown=event=>{
+    if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return
+    event.preventDefault()
+    paint(position+(event.key==='ArrowRight' ? 1000 : -1000))
+    pause()
+  }
   document.getElementById('drawing-close').onclick=()=>dialog.close()
   dialog.onclose=()=>{
     ++epoch

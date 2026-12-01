@@ -674,6 +674,7 @@ async function load(file,initial=[],ticket=beginImport()) {
     notePreview.clear()
     $('destination-visit').close()
     $('link-picker').close()
+    $('drawing-player').close()
     $('annotation-links-dialog').close()
     $('note-dialog').close()
     $('sets-dialog').close()
