@@ -3,10 +3,11 @@
 #import <WebKit/WebKit.h>
 
 static WKWebView *editor;
+static NSWindow *window;
 
 static void fail(NSString *reason) {
     NSLog(@"Safari extension check failed: %@", reason);
-    [editor evaluateJavaScript:@"JSON.stringify([location.href, document.readyState, document.querySelector('#save-state')?.textContent, document.querySelector('#toast')?.textContent, document.querySelector('.paper')?.outerHTML.slice(0,200), window.marginTestErrors])"
+    [editor evaluateJavaScript:@"JSON.stringify([location.href, document.readyState, document.querySelector('#save-state')?.textContent, document.querySelector('#toast')?.textContent, document.querySelector('.paper')?.outerHTML.slice(0,200), window.marginTestErrors, document.visibilityState, [innerWidth,innerHeight], ['#scroller','.page-row','.paper'].map(s=>document.querySelector(s)?.getBoundingClientRect().toJSON()), document.querySelectorAll('.thumbnail canvas').length])"
         completionHandler:^(id value, NSError *error) { NSLog(@"Editor state: %@ %@", value, error); }];
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1]];
     exit(1);
@@ -16,7 +17,10 @@ static void waitUntil(BOOL (^ready)(void), NSString *description) {
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:75];
     while (!ready()) {
         if ([deadline timeIntervalSinceNow] <= 0) fail(description);
-        [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+        NSEvent *event = [NSApp nextEventMatchingMask:NSEventMaskAny
+            untilDate:[NSDate dateWithTimeIntervalSinceNow:0.05] inMode:NSDefaultRunLoopMode dequeue:YES];
+        if (event) [NSApp sendEvent:event];
+        [NSApp updateWindows];
     }
 }
 
@@ -37,7 +41,8 @@ int main(int argc, const char *argv[]) {
     @autoreleasepool {
         if (argc != 3) fail(@"Expected the unpacked extension folder and PDF output path");
         [NSApplication sharedApplication];
-        [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+        [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+        [NSApp finishLaunching];
         NSURL *folder = [NSURL fileURLWithPath:@(argv[1]) isDirectory:YES];
         __block WKWebExtension *extension;
         [WKWebExtension extensionWithResourceBaseURL:folder completionHandler:^(WKWebExtension *result, NSError *error) {
@@ -51,7 +56,7 @@ int main(int argc, const char *argv[]) {
         NSError *error = nil;
         if (![controller loadExtensionContext:context error:&error]) fail(error.description);
         NSRect bounds = NSMakeRect(0, 0, 1280, 900);
-        NSWindow *window = [[NSWindow alloc] initWithContentRect:bounds styleMask:NSWindowStyleMaskTitled
+        window = [[NSWindow alloc] initWithContentRect:bounds styleMask:NSWindowStyleMaskTitled
             backing:NSBackingStoreBuffered defer:NO];
         WKWebViewConfiguration *configuration = context.webViewConfiguration;
         NSString *diagnostics = @"window.marginTestErrors = []; const record = (...m) => marginTestErrors.push(m.map(String).join(' '));"
@@ -63,7 +68,9 @@ int main(int argc, const char *argv[]) {
         WKWebView *view = [[WKWebView alloc] initWithFrame:bounds configuration:configuration];
         editor = view;
         window.contentView = view;
-        [window orderFront:nil];
+        [window center];
+        [window makeKeyAndOrderFront:nil];
+        [NSApp activate];
         [view loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"index.html" relativeToURL:context.baseURL]]];
         NSString *ready = @"return !!document.querySelector('.paper.current[data-ready=true]') && !!document.querySelector('[data-id=sample-note].card-body')";
         waitUntil(^BOOL{ return !view.loading && [evaluate(view, ready) boolValue]; }, @"Rendering the sample PDF");

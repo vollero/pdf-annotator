@@ -1,6 +1,7 @@
 """Install the packaged Firefox extension and use its actual editor tab."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -11,18 +12,18 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 
-target = "firefox"
-archive = Path("artifacts", target, f"margin-{target}.zip").resolve()
+archive = Path("artifacts/firefox/margin-firefox.zip").resolve()
 with tempfile.TemporaryDirectory() as temporary:
     directory = Path(temporary)
     downloads = directory / "downloads"
     downloads.mkdir()
     with zipfile.ZipFile(archive) as bundle:
-        bundle.extractall(directory / "extension")
-    manifest = json.loads((directory / "extension/manifest.json").read_text())
+        manifest = json.loads(bundle.read("manifest.json"))
     identifier = manifest["browser_specific_settings"]["gecko"]["id"]
     uuid = "f20d30ab-04c6-4aeb-8e55-6dd03b334339"
     options = webdriver.FirefoxOptions()
+    if os.environ.get("FIREFOX_PATH"):
+        options.binary_location = os.environ["FIREFOX_PATH"]
     options.add_argument("-headless")
     options.set_preference("extensions.webextensions.uuids", json.dumps({identifier: uuid}))
     options.set_preference("browser.download.folderList", 2)
@@ -44,7 +45,7 @@ with tempfile.TemporaryDirectory() as temporary:
             assert driver.execute_script("return (globalThis.browser ?? chrome).runtime.getManifest().name") == manifest["name"]
             driver.find_element(By.CSS_SELECTOR, '[data-tool="note"]').click()
             paper.click()
-            message = f"Review saved in {target}"
+            message = "Review saved in Firefox"
             driver.find_element(By.ID, "note-text").send_keys(message)
             driver.find_element(By.ID, "note-save").click()
             wait.until(lambda d: message in d.find_element(By.ID, "cards").text and "Saved locally" in d.find_element(By.ID, "save-state").text)

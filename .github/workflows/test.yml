@@ -141,6 +141,13 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/webdriver"
           "$RUNNER_TEMP/webdriver/bin/pip" install --disable-pip-version-check selenium==4.38.0
           MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 "$RUNNER_TEMP/webdriver/bin/python" tests/firefox-editor.py
+      - name: Exercise the minimum Firefox ESR
+        if: matrix.browser == 'firefox'
+        run: |
+          minimum=$(jq -r '.browser_specific_settings.gecko.strict_min_version' "$RUNNER_TEMP/extension/manifest.json")
+          curl --fail --location --silent --show-error --retry 3 "https://archive.mozilla.org/pub/firefox/releases/${minimum}esr/linux-x86_64/en-US/firefox-${minimum}esr.tar.xz" -o "$RUNNER_TEMP/firefox.tar.xz"
+          tar -xf "$RUNNER_TEMP/firefox.tar.xz" -C "$RUNNER_TEMP"
+          FIREFOX_PATH="$RUNNER_TEMP/firefox/firefox" MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 "$RUNNER_TEMP/webdriver/bin/python" tests/firefox-editor.py
       - name: Install the package in Microsoft Edge and annotate a PDF
         if: matrix.browser == 'edge'
         run: CHROMIUM_PATH="$(command -v microsoft-edge)" MARGIN_EXTENSION_DIR="$RUNNER_TEMP/extension" MARGIN_TEST_BROWSER=edge node tests/chrome-minimum.mjs
