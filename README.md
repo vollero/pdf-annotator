@@ -15,7 +15,7 @@ Already using Margin? Keep the existing installation folder when you upgrade so 
 
 For details on local drafts and what happens when you open a web PDF, see the [Chrome privacy policy](PRIVACY.md).
 
-**Try the release candidate.** To mark selected text or attach a note from the menu beside the passage, download the candidate for your device and use the same installation steps. [Chrome and Chromium 0.6.2-rc.4 ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.6.2-rc.4/margin-pdf-annotator.zip) · [Android 0.2.2-rc.3 APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2-rc.3/margin-android.apk) · [Using the selection menu](#mark-text-with-different-styles)
+**New in desktop 0.6.2 and Android 0.2.2.** Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
 
 ### Verify a download
 
@@ -39,7 +39,7 @@ $file = 'margin-pdf-annotator.zip'
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.2.1 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.1/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.2.2 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -49,12 +49,12 @@ On your first launch from a new tab, Margin opens *Reading the Alps*. It already
 2. Click **Note**, click a spot on the page, type a comment, and click **Save note**. To edit it later, click **Select**, then the note marker.
 3. Click **Export PDF**. Your browser downloads **Reading the Alps-annotated.pdf**. Open that file in your PDF reader to see the marks, or reopen it in Margin to keep editing.
 
-![Margin showing Reading the Alps with a highlighted passage, a note, and the Annotation sets and Timeline buttons above the annotation list.](docs/margin-editor.png)
+![Margin showing Reading the Alps with a highlighted passage, a note, and the Link tree button above the annotation list.](docs/margin-editor.png)
 
 ## Open your own PDF
 
 - **From your computer.** Click **Open PDF** in the editor or drag a PDF onto the page.
-- **From a website.** While viewing a PDF whose address path ends in `.pdf`, click Margin in the browser toolbar or Extensions menu. It opens that document in a new editor tab. Margin requests the clicked address without cookies. From desktop 0.6.2-rc.4, remote PDFs opened this way require HTTPS. For an HTTP-only site, save a copy and choose **Open PDF**. If the site requires a login, redirects to a download, or uses its own viewer, download the PDF there and use **Open PDF**.
+- **From a website.** While viewing a PDF whose address path ends in `.pdf`, click Margin in the browser toolbar or Extensions menu. It opens that document in a new editor tab. Margin requests the clicked address without cookies. Remote PDFs opened this way require HTTPS. For an HTTP-only site, save a copy and choose **Open PDF**. If the site requires a login, redirects to a download, or uses its own viewer, download the PDF there and use **Open PDF**.
 - **On a scanned page,** use **Region** to attach a note to an area, **Draw** for freehand marks, or choose **Highlight** and drag from a blank spot to mark a rectangular area.
 
 Margin accepts PDFs up to **64 MiB** and **3,000 pages**. If a scanned page exceeds the image limit (32 megapixels), open a lower-resolution copy.
@@ -63,7 +63,7 @@ Click an entry in **Annotations** to jump to its mark. Open the entry’s **…*
 
 ## Delete a note or annotation
 
-In desktop 0.6.1 and Android 0.2.1, you can remove any Margin annotation directly on the page or from the sidebar.
+Since desktop 0.6.1 and Android 0.2.1, you can remove any Margin annotation directly on the page or from the sidebar.
 
 - **On the PDF**, choose **Erase** (shortcut **E**) and click or tap a Margin mark. For a region note, tap its border. Each tap removes one whole annotation. Choose **Select** (**V**) when you finish.
 - **In the Annotations sidebar**, choose **Delete** on the card for the note, highlight, drawing or comment. You can also open a saved note or comment and choose **Delete note** or **Delete comment** at the top. For a new, unsaved note, choose **Cancel**.
@@ -166,7 +166,7 @@ Equations render offline in Margin. **Export annotations** preserves the LaTeX i
 
 ## Pin a note preview
 
-In the release candidate, you can right-click a Margin mark in **Select** mode to open its preview. Choose the **Erase annotation** icon beside **Pin preview** to delete that mark. On a tablet, open the annotation card’s **…** menu for the same actions. **Undo** restores the mark.
+You can right-click a Margin mark in **Select** mode to open its preview. Choose the **Erase annotation** icon beside **Pin preview** to delete that mark. On a tablet, open the annotation card’s **…** menu for the same actions. **Undo** restores the mark.
 
 1. Hover over a compact note marker or a region’s border in **Select** mode, then click **Pin preview**. You can also open a note’s **…** menu in **Annotations** and choose **Pin preview**. The menu works for expanded notes and passage comments, too.
 2. The preview stays in the upper-right corner of the PDF viewer as you scroll, change pages, zoom, or hide the workspace. Its heading identifies the source page. Edits to the note and changes to its action checkbox appear in the preview.
@@ -228,7 +228,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 ## Mark text with different styles
 
 1. Open the arrow beside **Highlight**. Choose **Solid underline**, **Dashed underline**, **Dotted underline**, **Strikethrough**, or **Outline box**. Choose a color and drag over the words. The tool keeps that style for your next mark. Choose **Highlight** in the same menu to return to a filled highlight.
-2. In the release candidate, choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. On Android, long-press a word to select it. Pick a style, then choose **Apply** for markup alone or **Comment** to add a note in that style. Choose **No markup → Comment** to keep the quotation with a small note marker. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
+2. Choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. On Android, long-press a word to select it. Pick a style, then choose **Apply** for markup alone or **Comment** to add a note in that style. Choose **No markup → Comment** to keep the quotation with a small note marker. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
 3. To restyle an existing mark, find its card in **Annotations**, open **…**, and change **Markup style**. **Undo** reverses the change. A passage comment keeps its quotation, note, and checkbox.
 
 **Export PDF** keeps the marks visible in other PDF readers. **Export annotations** carries the editable style to another copy of the exact same PDF.
@@ -321,20 +321,20 @@ In the **Annotations** sidebar, expand **Document links** on a card. Choose an e
 
 ### Navigate the note link tree
 
-In the current source build, choose **Annotations → Link tree**. Pick a **Starting annotation** to jump to it. The picker groups visible notes, passage comments, highlights and drawings by page, including marks without links.
+Choose **Annotations → Link tree**. Pick a **Starting annotation** to jump to it. The picker groups visible notes, passage comments, highlights and drawings by page, including marks without links.
 
 Under **Links to** or **Linked from**, click a name to visit that annotation or PDF point. Use the arrow beside an annotation to expand its connections while keeping your place in the tree. A link marked **Already on this branch** takes you back to that annotation. Hidden or deleted targets appear as **Unavailable annotation**. Choose **Link tree** again to return to the list with your search and filters.
 
 ### Read and follow a linked note
 
-In the release candidate, saved destinations appear beneath the note text in its preview, expanded PDF box and margin copy. Hover over a link or focus it with **Tab** to read the linked annotation and its page. Click, tap or press **Enter** to jump to that location. The destination note stays open in the corner so you can read it or follow its next link. A link to a PDF point marks the spot with a ring.
+Saved destinations appear beneath the note text in its preview, expanded PDF box and margin copy. Hover over a link or focus it with **Tab** to read the linked annotation and its page. Click, tap or press **Enter** to jump to that location. The destination note stays open in the corner so you can read it or follow its next link. A link to a PDF point marks the spot with a ring.
 
 To put a link on particular words, enable **Format as Markdown**, attach the target with **Add link…**, select the words in the note, then choose **Insert in text** beside the destination. **Preview formatting** lets you try it before saving. Following a link from an open editor shows the destination on the PDF. **Back to editing** returns to the source with unfinished edits and replies intact.
 
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.6.0** and Android **0.2.0** read formats 1–14, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A passage comment saved with **No markup** requires format 15 (Chromium 0.6.2-rc.3 or Android 0.2.2-rc.3 or later). Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.6.2** and Android **0.2.2** read formats 1–15, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A passage comment saved with **No markup** requires format 15. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)
@@ -359,7 +359,7 @@ Margin remembers your scrolling mode and workspace visibility the next time you 
 
 1. Download the stable ZIP and extract it. If you want a backup, choose **Export annotations** for each open PDF and keep the exported file with the exact PDF you used. [Download Margin](https://github.com/vollero/pdf-annotator/releases/latest/download/margin-pdf-annotator.zip)
 2. Close the Margin tabs. Copy the extracted files into the **same Margin folder** you originally loaded, replacing the old files. Check that `manifest.json` is directly inside that folder.
-3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.6.1**. Reopen the original PDF to continue your draft.
+3. In the same browser profile, open `chrome://extensions`, click **Reload** on the existing Margin card, and reopen Margin. The card should show **0.6.2**. Reopen the original PDF to continue your draft.
 
 If you removed or replaced a note in a PDF exported with an earlier version, open that file in the updated extension and export a fresh copy before sharing it. [Security review](docs/security-review.md)
 

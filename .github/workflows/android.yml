@@ -93,11 +93,13 @@ jobs:
           flags=(--latest=false)
           if [[ "${GITHUB_REF_NAME#android-v}" == *-* ]]; then flags+=(--prerelease); fi
           cat > "$RUNNER_TEMP/margin-android-release.md" <<EOF
-          Select PDF text to open a menu beside the passage. Choose a style and **Apply** to mark the words, or choose **Comment** to attach a note. **No markup** keeps the quotation and shows a note marker. **Copy** and **Dismiss** leave the PDF untouched.
+          Open **Annotations → Link tree** to follow links and backlinks between notes, passage comments, highlights and drawings. Choose a destination to jump to its PDF location. You can also preview linked notes and erase a mark from its preview beside **Pin**.
+
+          In **Select** mode, long-press a word to open a menu beside the passage. Choose a style and **Apply** to mark the words, or choose **Comment** to attach a note. **No markup** keeps the quotation and shows a note marker. **Copy** and **Dismiss** leave the PDF untouched.
 
           **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace.
 
-          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
+          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Note link tree]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#navigate-the-note-link-tree) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-android.apk margin-android.apk.sha256 --verify-tag "${flags[@]}" \
             --title "Margin Android ${GITHUB_REF_NAME#android-v}" \

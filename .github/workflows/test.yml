@@ -133,11 +133,15 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
+          Open **Annotations → Link tree** to follow links and backlinks between notes, passage comments, highlights and drawings. Choose a destination to jump to its PDF location. You can also preview linked notes and erase a mark from its preview beside **Pin**.
+
           Select PDF text to open a menu beside the passage. Choose a style and **Apply** to mark the words, or choose **Comment** to attach a note. **No markup** keeps the quotation and shows a note marker. **Copy** and **Dismiss** leave the PDF untouched.
+
+          Margin supports Chrome and Chromium 141 or later. Open remote PDFs from HTTPS tabs. For an HTTP-only site, download the PDF and choose **Open PDF**.
 
           **Install or update.** Download **margin-pdf-annotator.zip** under **Assets** and extract it. For a first installation, choose **Load unpacked** at **chrome://extensions** and select the **Margin** folder. To update, replace the files in your existing Margin folder and click **Reload** on its extension card.
 
-          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
+          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Installation guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin) · [Update guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#update-margin) · [Note link tree]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#navigate-the-note-link-tree) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip margin-pdf-annotator.zip.sha256 \
             margin-chrome-web-store.zip margin-chrome-web-store.zip.sha256 "${release_flags[@]}" \

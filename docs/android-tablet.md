@@ -4,9 +4,11 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.1 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.1/margin-android.apk)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.2 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2/margin-android.apk)
 
-**Select a passage.** In the release candidate, choose **Select** and long-press a word. Choose **Apply** in the nearby menu for markup alone, or **Comment** to attach a note. **No markup → Comment** keeps a quotation and adds a small note marker.
+**Select a passage.** Choose **Select** and long-press a word. Choose **Apply** in the nearby menu for markup alone, or **Comment** to attach a note. **No markup → Comment** keeps a quotation and adds a small note marker.
+
+**Follow linked notes.** Open **Annotations → Link tree**, choose a starting annotation and tap a destination. **Linked from** shows the notes and comments that point back to it. [Navigate the note link tree](../README.md#navigate-the-note-link-tree)
 
 **Moving from a development build?** In the development app, open each PDF and choose **Export annotations**. The release app has its own workspace. Open the same original PDF in the release app and choose **Import annotations** before removing the development app.
 
