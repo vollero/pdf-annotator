@@ -4,7 +4,7 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.2 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.2/margin-android.apk)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.2.3 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.2.3/margin-android.apk)
 
 **Select a passage.** Choose **Select** and long-press a word. In the **Text markup** panel, tap an effect to mark the passage. Turn on **Attach comment** before tapping an effect to add a note, or tap **Comment only** for a quotation with a small note marker. In Android 0.2.2, choose a style and tap **Apply** or **Comment**.
 

@@ -93,9 +93,7 @@ jobs:
           flags=(--latest=false)
           if [[ "${GITHUB_REF_NAME#android-v}" == *-* ]]; then flags+=(--prerelease); fi
           cat > "$RUNNER_TEMP/margin-android-release.md" <<EOF
-          Open **Annotations → Link tree** to follow links and backlinks between notes, passage comments, highlights and drawings. Choose a destination to jump to its PDF location. You can also preview linked notes and erase a mark from its preview beside **Pin**.
-
-          In **Select** mode, long-press a word to open a menu beside the passage. Choose a style and **Apply** to mark the words, or choose **Comment** to attach a note. **No markup** keeps the quotation and shows a note marker. **Copy** and **Dismiss** leave the PDF untouched.
+          Select a passage and click an effect in the new **Text markup** panel. Choose **Attach comment** before selecting the effect to add a note, or **Comment only** to keep just the quotation. Long-press a word to select it on a tablet.
 
           **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace.
 

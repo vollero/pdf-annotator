@@ -198,7 +198,7 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Margin 0.7 adds desktop packages for Mozilla Firefox, Microsoft Edge and Safari on Mac.
+          Select a passage and click an effect in the new **Text markup** panel. Choose **Attach comment** before selecting the effect to add a note, or **Comment only** to keep just the quotation.
 
           Install Margin in Google Chrome from the [Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm). For this exact release, download the ZIP for your desktop browser under **Assets**. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 
