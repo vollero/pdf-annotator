@@ -27,10 +27,10 @@ def manifest_bytes(target):
         return (dist / "manifest.json").read_bytes()
     settings = manifest.copy()
     del settings["minimum_chrome_version"]
-    del settings["version_name"]
     settings["background"] = {"scripts": [manifest["background"]["service_worker"]]}
     settings["incognito"] = "not_allowed"
     if target == "firefox":
+        del settings["version_name"]
         settings["version"] = version.replace("-rc.", "rc")
         settings["browser_specific_settings"] = {"gecko": {
             "id": "margin-pdf-annotator@vollero.github.io",

@@ -35,3 +35,13 @@ test(scheme+' toolbar delivers the clicked PDF once, to the editor tab it opened
   await click({url:'https://example.org/'})
   assert.equal(address,editor)
 })
+
+test('shared-background editors inspect the tab before using persistent storage',async()=>{
+  const {isPrivateEditor} = await import('../extension/src/platform.js')
+  const shared = {runtime:{getManifest:()=>({incognito:'not_allowed'})},extension:{inIncognitoContext:false}}
+  for (const [tab,expected] of [[{incognito:false},false],[{incognito:true},true],[undefined,true]]) {
+    assert.equal(await isPrivateEditor({...shared,tabs:{getCurrent:async()=>tab}}),expected)
+  }
+  assert.equal(await isPrivateEditor(shared),true)
+  assert.equal(await isPrivateEditor(undefined),false)
+})

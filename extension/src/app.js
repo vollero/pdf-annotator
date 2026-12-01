@@ -39,6 +39,7 @@ function beginImport() {
   return ++opening
 }
 let opening=0, editNumber=0, writes=Promise.resolve(), noteDraft, toastTimer, exporting=false
+const privatePreferences = new Map()
 let privateAuthor = ''
 const privateStatus = 'Private session · export to keep'
 const {getColor, chooseAnnotationColor} = bindPalette({privateWindow, preference, savePreference, notify:toast})
@@ -796,10 +797,12 @@ panel('annotations',innerWidth>850)
 
 // Reading preferences apply across documents in this browser profile.
 function preference(key, fallback) {
+  if (privateWindow) return privatePreferences.get(key) ?? fallback
   try { return localStorage.getItem('margin.' + key) ?? fallback }
   catch { return fallback }
 }
 function savePreference(key, value) {
+  if (privateWindow) { privatePreferences.set(key, value); return true }
   try { localStorage.setItem('margin.' + key, value); return true }
   catch { return false }
 }

@@ -1,5 +1,14 @@
 export const extensionApi = globalThis.browser ?? globalThis.chrome
-export const privateWindow = extensionApi?.extension?.inIncognitoContext === true
+export async function isPrivateEditor(api) {
+  if (!api?.runtime?.getManifest) return false
+  if (api.extension?.inIncognitoContext) return true
+  if (api.runtime.getManifest().incognito === 'split') return false
+  // Safari uses a shared background, even when its private-window setting is on.
+  // Read the editor tab itself before opening its database or reading preferences.
+  try { return (await api.tabs.getCurrent())?.incognito !== false }
+  catch { return true }
+}
+export const privateWindow = await isPrivateEditor(extensionApi)
 
 // Only the bundled Android WebView installs this bridge. Transfer bounded chunks
 // to an app-private spool before handing the complete file to the document picker.

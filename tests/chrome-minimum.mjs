@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { PDFDocument } from 'pdf-lib'
+import { checkBrowserExport } from './check-browser-export.mjs'
 import { chromium } from 'playwright-core'
 
 // Exercise the declared minimum using ordinary editor controls. Chrome's
@@ -40,9 +40,7 @@ try {
   await page.locator('.card').filter({hasText:'Desktop browser review'}).waitFor()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   assert.equal(download.suggestedFilename(),'Reading the Alps-annotated.pdf')
-  const pdf = await PDFDocument.load(await readFile(await download.path()))
-  assert.equal(pdf.getPageCount(),3)
-  assert.ok(pdf.getPage(0).node.Annots().size() >= 2)
+  await checkBrowserExport(await download.path(), 'Desktop browser review')
   console.log('Sample rendered, note persisted and annotated PDF exported in',edge ? 'Edge' : 'Chrome',context.browser().version())
 } finally {
   await context.close()

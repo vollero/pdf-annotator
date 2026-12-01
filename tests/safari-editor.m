@@ -5,6 +5,23 @@
 static WKWebView *editor;
 static NSWindow *window;
 
+@interface EditorTab : NSObject <WKWebExtensionTab>
+@property (nonatomic, weak) id<WKWebExtensionWindow> parent;
+@end
+@implementation EditorTab
+- (WKWebView *)webViewForWebExtensionContext:(WKWebExtensionContext *)context { return editor; }
+- (id<WKWebExtensionWindow>)windowForWebExtensionContext:(WKWebExtensionContext *)context { return self.parent; }
+@end
+
+@interface EditorWindow : NSObject <WKWebExtensionWindow>
+@property (nonatomic, strong) EditorTab *tab;
+@end
+@implementation EditorWindow
+- (NSArray *)tabsForWebExtensionContext:(WKWebExtensionContext *)context { return @[self.tab]; }
+- (id<WKWebExtensionTab>)activeTabForWebExtensionContext:(WKWebExtensionContext *)context { return self.tab; }
+- (BOOL)isPrivateForWebExtensionContext:(WKWebExtensionContext *)context { return NO; }
+@end
+
 static void fail(NSString *reason) {
     NSLog(@"Safari extension check failed: %@", reason);
     [editor evaluateJavaScript:@"JSON.stringify([location.href, document.readyState, document.querySelector('#save-state')?.textContent, document.querySelector('#toast')?.textContent, document.querySelector('.paper')?.outerHTML.slice(0,200), window.marginTestErrors, document.visibilityState, [innerWidth,innerHeight], ['#scroller','.page-row','.paper'].map(s=>document.querySelector(s)?.getBoundingClientRect().toJSON()), document.querySelectorAll('.thumbnail canvas').length])"
@@ -67,6 +84,12 @@ int main(int argc, const char *argv[]) {
         [configuration.userContentController addUserScript:[[WKUserScript alloc] initWithSource:diagnostics injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
         WKWebView *view = [[WKWebView alloc] initWithFrame:bounds configuration:configuration];
         editor = view;
+        __attribute__((objc_precise_lifetime)) EditorWindow *host = [EditorWindow new];
+        host.tab = [EditorTab new];
+        host.tab.parent = host;
+        [controller didOpenWindow:host];
+        [controller didOpenTab:host.tab];
+        [controller didFocusWindow:host];
         window.contentView = view;
         [window center];
         [window makeKeyAndOrderFront:nil];
