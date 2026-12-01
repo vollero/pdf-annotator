@@ -205,7 +205,7 @@ body.pdf-only { grid-template-rows: minmax(0,1fr) auto }
 .card-body:hover { text-decoration: underline; background: none !important }
 .card-body.quoted { padding-left: 9px; border-left: 3px solid var(--tone) }
 #selection-actions {
-  position: absolute; z-index: 4; width: 376px; max-width: calc(100% - 12px); overflow: auto;
+  position: absolute; z-index: 4; width: 414px; max-width: calc(100% - 12px); overflow: auto;
   container-type: inline-size; user-select: none; -webkit-user-select: none;
   background: #fff; border: 1px solid #d5d4cb; border-radius: 12px;
   box-shadow: 0 5px 18px #37352925, 0 1px 3px #3735291a;
@@ -217,7 +217,7 @@ body.pdf-only { grid-template-rows: minmax(0,1fr) auto }
 }
 .selection-heading .icon, .selection-footer .icon { width: 15px; height: 15px }
 .selection-heading .icon-button { width: 34px; color: var(--muted) }
-#selection-effects { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3px; padding: 0 9px 9px }
+#selection-effects { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; padding: 0 10px 10px }
 #selection-effects button {
   min-width: 0; min-height: 54px; flex-direction: column; gap: 4px; padding: 4px 1px;
   border: 1px solid #e6e5dc; background: var(--sidebar); font-size: 11px; font-weight: 550;
@@ -240,7 +240,7 @@ body.pdf-only { grid-template-rows: minmax(0,1fr) auto }
 .selection-footer label { display: inline-flex; align-items: center; cursor: pointer }
 .selection-footer input { margin: 0 2px 0 0; width: 16px; height: 16px; accent-color: var(--accent) }
 .selection-footer label:has(:focus-visible) { outline: 2px solid var(--accent); border-radius: 4px }
-@container (max-width: 339px) { #selection-effects { grid-template-columns: repeat(3,minmax(0,1fr)) } }
+@container (max-width: 389px) { #selection-effects { grid-template-columns: repeat(3,minmax(0,1fr)) } }
 @media (pointer: coarse) {
   .selection-heading button, .selection-footer button, .selection-footer label { min-height: 44px }
   .selection-heading .icon-button { width: 44px }
