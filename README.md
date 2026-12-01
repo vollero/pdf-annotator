@@ -254,6 +254,9 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 
 1. Open the arrow beside **Highlight**. Choose **Solid underline**, **Dashed underline**, **Dotted underline**, **Strikethrough**, or **Outline box**. Choose a color and drag over the words. The tool keeps that style for your next mark. Choose **Highlight** in the same menu to return to a filled highlight.
 2. Choose **Select** and drag across the words. A menu opens beside the end of the selection, including when you drag backwards. On Android, long-press a word to select it. In the new **Text markup** panel, click the preview for the effect you want. To write a note with that effect, check **Attach comment** first. Choose **Comment only** to keep the quotation with a small note marker. Desktop 0.7.0 and Android 0.2.2 show a style list with **Apply** and **Comment** buttons. **Copy** copies the passage. **Esc** or **×** dismisses the menu without making an annotation.
+
+   ![Text markup panel beside a selected sentence, with six effect previews, Attach comment, Comment only and Copy.](docs/selection-menu.png)
+
 3. To restyle an existing mark, find its card in **Annotations**, open **…**, and change **Markup style**. **Undo** reverses the change. A passage comment keeps its quotation, note, and checkbox.
 
 **Export PDF** keeps the marks visible in other PDF readers. **Export annotations** carries the editable style to another copy of the exact same PDF.
