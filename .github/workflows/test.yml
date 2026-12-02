@@ -198,9 +198,9 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Attach a note to a rectangle, ellipse, triangle, or diamond using **Region**. Under **Draw**, choose a pen, fine pencil, brush pen, or translucent highlighter. Choose **Record drawing** before writing, then **Stop recording**. Open **Replay drawing** in the annotation list to play or scrub through the strokes and pauses. [Drawing guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#draw-and-replay-a-derivation)
+          Choose **Region**, drag around a figure, and open **Region snapshot…**. Choose **Copy image** to paste the PNG into a note or another app, **Add to this note** to keep it with the region, or **Save PNG** to download it. The image follows the selected shape and includes visible annotations. Notes with pasted images use format 17 and can move between desktop 0.9.0-rc.1 and Android 0.4.0-rc.1 using the same original PDF. [Snapshot guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#copy-a-picture-from-a-pdf-region)
 
-          Install Margin in Google Chrome from the [Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm). For this exact release, download the ZIP for your desktop browser under **Assets**. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
+          To install this release candidate, download the ZIP for your desktop browser under **Assets** and follow the instructions below. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 
           | Browser | Download | Installation |
           | --- | --- | --- |

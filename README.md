@@ -4,6 +4,8 @@ Mark a passage, draw on a scan, or leave a note on a PDF. Margin runs in desktop
 
 ## Install Margin
 
+To try copying a PDF region as an image, download the release candidate for your device and follow the installation steps below. [Desktop 0.9.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.9.0-rc.1) · [Android 0.4.0-rc.1 (signed APK)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0-rc.1/margin-android.apk)
+
 ### Google Chrome 141 or later
 
 1. **[Install Margin from the Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm)**. Choose **Add to Chrome**, then confirm with **Add extension**.
@@ -215,7 +217,7 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 The snapshot includes the PDF and visible annotations within the outline. The selection border and workspace controls stay outside the capture. Ellipses, triangles and diamonds have transparent corners. A snapshot keeps the pixels you copied even if the source changes later. Use **Remove image** in the note editor to detach it.
 
-Snapshot support is available in builds from the current source. Desktop 0.8.0 and Android 0.3.0 predate this feature. Notes containing images use annotation format 17. [Image migration details](docs/annotation-migration.md#format-17-and-note-images)
+Snapshot support starts with desktop 0.9.0-rc.1 and Android 0.4.0-rc.1. Use either candidate or a later compatible version to import notes containing images (annotation format 17). [Image migration details](docs/annotation-migration.md#format-17-and-note-images)
 
 ## Draw and replay a derivation
 
@@ -380,7 +382,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.8.0** and Android **0.3.0** read formats 1–16, including existing notebooks and older annotation files. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.8.0** and Android **0.3.0** read formats 1–16, including existing notebooks and older annotation files. For notes with pasted images (format 17), use desktop **0.9.0-rc.1** or Android **0.4.0-rc.1** or later. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)
