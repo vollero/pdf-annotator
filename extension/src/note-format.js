@@ -1,3 +1,4 @@
+import {imageUrl} from './note-images.js'
 import { Marked } from '../vendor/marked.mjs'
 import { appendEquation, maskEquationEmphasis, mathExtensions } from './note-math.js'
 
@@ -141,10 +142,17 @@ export function renderNoteText(target, mark, status = '', links = true, create) 
   const prefix = status ? status+' · ' : ''
   if (mark.textFormat !== 'markdown') {
     target.textContent = prefix + mark.text
-    return
+  } else {
+    const fragment = document.createDocumentFragment()
+    if (prefix) fragment.append(prefix)
+    writeTokens(noteTokens(mark),fragment,{links,mark,create:links ? create : undefined})
+    target.replaceChildren(fragment)
   }
-  const fragment = document.createDocumentFragment()
-  if (prefix) fragment.append(prefix)
-  writeTokens(noteTokens(mark),fragment,{links,mark,create:links ? create : undefined})
-  target.replaceChildren(fragment)
+  for (const [i,png] of (mark.images ?? []).entries()) {
+    const image=document.createElement('img')
+    image.alt='Attached image '+(i+1)
+    image.className='note-image'
+    image.src=imageUrl(png)
+    target.append(image)
+  }
 }

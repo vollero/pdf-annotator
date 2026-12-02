@@ -7,7 +7,7 @@ import { noteTextMask } from './note-text-mask.js'
 import { noteTextRuns, readableNoteText } from './note-format.js'
 import { DocumentLimitError } from './input.js'
 import { markupStrokes, markupThickness } from './markup.js'
-import { PDFDocument, PDFName, PDFDict, PDFHexString, PDFString, PDFRef, PDFArray, PDFStream } from '../vendor/pdf-lib.mjs'
+import { drawObject, PDFDocument, PDFName, PDFDict, PDFHexString, PDFString, PDFRef, PDFArray, PDFStream } from '../vendor/pdf-lib.mjs'
 
 const N = PDFName.of
 const S = PDFHexString.fromText
@@ -110,7 +110,7 @@ export async function unpack(bytes) {
   return {bytes:await doc.save({updateFieldAppearances:false}), marks:draft}
 }
 
-function appearance(doc, mark, viewport, noteFont) {
+async function appearance(doc, mark, viewport, noteFont) {
   const width=viewport.width, height=viewport.height
   const pdfPoint=(x,y)=>viewport.convertToPdfPoint(x,y)
   const normalized=([x,y])=>pdfPoint(x*width,y*height)
@@ -186,6 +186,21 @@ function appearance(doc, mark, viewport, noteFont) {
     resources = {XObject:{TextMask:doc.context.register(image)},Font:{Helv:{Type:'Font',Subtype:'Type1',BaseFont:'Helvetica'}}}
     ops += polygon(corners)+'\n1 .992 .961 rg\n'+polygon([pt(2,2),pt(w-2,2),pt(w-2,h-2),pt(2,h-2)])+
       '\n.16 .17 .16 rg\n'+matrix.map(num).join(' ')+' cm /TextMask Do'
+    // The form now uses the note box as its unit square. Clip pictures at its inner edge.
+    if (mark.images) {
+      let top=mask.textBottom
+      ops+='\nq '+[5/w,4/h,Math.max(0,1-10/w),Math.max(0,1-8/h)].map(num).join(' ')+' re W n'
+      for (const [i,png] of mark.images.entries()) {
+        if (top>=h-4 || w<=10) break
+        const picture=await doc.embedPng(png)
+        const iw=Math.min(w-10,picture.width), ih=iw*picture.height/picture.width
+        const name='Snapshot'+i
+        resources.XObject[name]=picture.ref
+        ops+='\nq '+[iw/w,0,0,ih/h,5/w,1-(top+ih)/h].map(num).join(' ')+' cm /'+name+' Do Q'
+        top+=ih+4
+      }
+      ops+='\nQ'
+    }
     fields = {Subtype:'FreeText',DA:PDFString.of('/Helv '+num(noteFont.fontSize/viewport.userUnit)+' Tf 0 g')}
   } else {
     const [x,y]=fitNotePoint(mark.point,width,height,mark)
@@ -206,6 +221,33 @@ function appearance(doc, mark, viewport, noteFont) {
     Type:'XObject',Subtype:'Form',FormType:1,BBox:rect,Resources:resources
   })
   return {...fields,Rect:rect,C:color,AP:{N:doc.context.register(stream)}}
+}
+
+function pageMark(mark,part,view) {
+  if (mark.type==='comment') return mark.style==='none'
+    ? {type:'note',color:mark.color,point:commentMarkerPoint(part.rects,view.width,view.height)}
+    : {type:'highlight',color:mark.color,style:mark.style,rects:part.rects}
+  if (mark.type==='region' && !mark.regionShape) return {type:'highlight',color:mark.color,style:'outline-box',rects:[[...mark.point,...mark.size]]}
+  return mark
+}
+
+// Only the visible annotation layer is needed. The original PDF stays in the viewer.
+export async function snapshotOverlay(marks,width,height,noteFont) {
+  const doc=await PDFDocument.create()
+  const page=doc.addPage([width,height])
+  const view={width,height,userUnit:1,convertToPdfPoint:(x,y)=>[x,height-y]}
+  const paint=async mark=>{
+    const form=await appearance(doc,mark,view,noteFont)
+    page.pushOperators(drawObject(page.node.newXObject('Mark',form.AP.N)))
+  }
+  for (const mark of marks) {
+    const part=mark.passages?.[0] ?? mark
+    await paint(pageMark(mark,part,view))
+    if (mark.type==='comment' && mark.style!=='none') {
+      await paint({type:'note',color:mark.color,point:commentMarkerPoint(part.rects,width,height)})
+    }
+  }
+  return doc.save()
 }
 
 export async function exportDocument(bytes, marks, getViewport, noteFont = {fontSize:18,fontFamily:'sans-serif'}) {
@@ -230,6 +272,7 @@ export async function exportDocument(bytes, marks, getViewport, noteFont = {font
     if (references.length) sharedMark.links=references
     const destinations=references.map(link=>linkTitle(resolveLink(link,visible)))
     const sections=[(status ? status + ': ' : '') + readable + tagLine, ...transcript]
+    if (mark.images) sections.push(mark.images.length+(mark.images.length===1 ? ' image attached' : ' images attached')+' · Open the note in Margin to view.')
     if (destinations.length) sections.push('Linked destinations\n'+destinations.join('\n'))
     const text = S(sections.join('\n\n'))
     const contents = mark.passages?.length > 1 ? doc.context.register(text) : text
@@ -237,19 +280,12 @@ export async function exportDocument(bytes, marks, getViewport, noteFont = {font
     for (const part of mark.passages ?? [mark]) {
       if (!views.has(part.page)) views.set(part.page,await getViewport(part.page))
       const page=pages[part.page-1]
-      let painted = mark
-      if (mark.type === 'comment') {
-        const {width,height}=views.get(part.page)
-        painted = mark.style === 'none'
-          ? {type:'note',color:mark.color,point:commentMarkerPoint(part.rects,width,height)}
-          : {type:'highlight',color:mark.color,style:mark.style,rects:part.rects}
-      }
-      if (mark.type === 'region' && !mark.regionShape) painted = {type:'highlight',color:mark.color,style:'outline-box',rects:[[...mark.point,...mark.size]]}
+      const painted=pageMark(mark,part,views.get(part.page))
       const annotation=doc.context.obj({
         Type:'Annot',P:page.ref,F:4,T:S(mark.author ?? 'Margin'),NM:S(mark.id),Contents:contents,
         ...(mark.createdAt ? {CreationDate:PDFString.fromDate(new Date(mark.createdAt))} : {}),
         ...(mark.updatedAt ? {M:PDFString.fromDate(new Date(mark.updatedAt))} : {}),
-        ...(root ? {MarginCommentRoot:root} : {MarginData:S(JSON.stringify(sharedMark))}),...appearance(doc,painted,views.get(part.page),noteFont)
+        ...(root ? {MarginCommentRoot:root} : {MarginData:S(JSON.stringify(sharedMark))}),...await appearance(doc,painted,views.get(part.page),noteFont)
       })
       const ref = doc.context.register(annotation)
       page.node.addAnnot(ref)

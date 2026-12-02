@@ -3,6 +3,8 @@ package io.github.vollero.margin
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -12,6 +14,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.webkit.*
 import android.widget.TextView
+import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -22,6 +25,8 @@ private const val ORIGIN = "https://appassets.androidplatform.net"
 private const val OPEN = 30
 private const val SAVE = 31
 private const val MAX_EXPORT = 268435456L
+
+class SnapshotProvider : FileProvider()
 
 class ReaderActivity : Activity() {
     private lateinit var web: WebView
@@ -128,13 +133,51 @@ class ReaderActivity : Activity() {
                     "\nObserved button mask: "+buttons+"\nHover events: "+hovering+" · Historical samples: "+historical+
                     "\nLargest tilt (radians): "+tilt+"\n\n"+editor.take(450)).setPositiveButton("Close",null).show()
         } }
+        @JavascriptInterface fun copyRegionPng(data:String):Boolean {
+            if (data.length !in 1..1398104) return false
+            var image:File?=null
+            return try {
+                val bytes=Base64.decode(data,Base64.NO_WRAP)
+                if (bytes.size>1048576 || bytes.size<33 || !bytes.copyOfRange(0,8).contentEquals(byteArrayOf(-119,80,78,71,13,10,26,10))) return false
+                val directory=File(cacheDir,"clipboard-images").apply { mkdirs() }
+                val file=File.createTempFile("region-",".png",directory)
+                image=file
+                file.writeBytes(bytes)
+                val uri=FileProvider.getUriForFile(this@ReaderActivity,packageName+".snapshots",file)
+                val clip=ClipData.newUri(contentResolver,"PDF region",uri)
+                clip.description.extras=android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE",true) }
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+                directory.listFiles()?.filter { it!=file }?.forEach { it.delete() }
+                true
+            } catch (_:Exception) { image?.delete();false }
+        }
+        @JavascriptInterface fun readClipboardPng():String {
+            return try {
+                val clip=getSystemService(ClipboardManager::class.java).primaryClip ?: return ""
+                if (clip.itemCount==0 || !clip.description.hasMimeType("image/png")) return ""
+                val uri=clip.getItemAt(0).uri ?: return ""
+                if (uri.scheme!="content") return ""
+                val bytes=contentResolver.openInputStream(uri)?.use { input ->
+                    val output=java.io.ByteArrayOutputStream()
+                    val buffer=ByteArray(32768)
+                    while (true) {
+                        val count=input.read(buffer)
+                        if (count<0) break
+                        if (output.size()+count>4*1024*1024) return ""
+                        output.write(buffer,0,count)
+                    }
+                    output.toByteArray()
+                } ?: return ""
+                Base64.encodeToString(bytes,Base64.NO_WRAP)
+            } catch (_:Exception) { "" }
+        }
         @JavascriptInterface fun beginSave(name:String,type:String,bytes:Long):Boolean = synchronized(this@ReaderActivity) {
             if(spool!=null || bytes !in 1..MAX_EXPORT) return@synchronized false
             try {
                 spool=File.createTempFile("margin-export-",null,cacheDir)
                 stream=FileOutputStream(spool)
                 size=bytes;written=0;exportName=name.substringAfterLast('/').take(160)
-                mime=when(type) {"application/pdf","application/json"->type;else->"application/octet-stream"}
+                mime=when(type) {"application/pdf","application/json","image/png"->type;else->"application/octet-stream"}
                 true
             } catch (_:Exception) { clean();false }
         }

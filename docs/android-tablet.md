@@ -26,6 +26,8 @@ Use the arrow beside **Region** to select a rectangle, ellipse, triangle, or dia
 
 Use the arrow beside **Draw** to choose a pen, fine pencil, pressure-sensitive brush pen, or translucent highlighter. To show the order of steps in a derivation, tap **Record drawing**, write on the page, then tap **Stop recording**. In **Annotations**, tap **Replay drawing** on one of those strokes. Pause or drag the slider to revisit a step. Annotations exported to desktop Margin 0.8.0 or later retain the recording. [Drawing and replay guide](../README.md#draw-and-replay-a-derivation)
 
+In builds with region snapshots, tap **Region snapshot…** after selecting an area. Tap **Copy image** to paste the PNG into another app, or **Add to this note** to keep it with the region. Use **Paste image** inside another note and save it to keep a second copy. [Snapshot guide](../README.md#copy-a-picture-from-a-pdf-region)
+
 ## Delete a PDF annotation
 
 Choose **Erase** in the PDF toolbar, then tap the highlight, drawing, note marker or region border with your pen or finger. To remove a mark from the list, tap **Delete** on its annotation card. **Undo** on the toolbar restores it, including any attached notebook. Inside a notebook, the **Stroke eraser** removes individual handwritten strokes.

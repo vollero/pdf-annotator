@@ -16,6 +16,10 @@ When you click the toolbar button, Margin checks the current tab’s address to 
 
 Firefox describes this use of a selected URL as “browsing activity” in its data permission. Opening a web PDF this way sends a request to the address you selected. Its host receives the request URL, including any query string, your IP address and ordinary network request information. Margin omits cookies, HTTP credentials and the referring page, and refuses redirects. Remote PDF requests use HTTPS. Margin also supports PDFs served on your own computer at `localhost` or `127.0.0.1`. Opening a PDF with the file picker works offline. Clicking an external link in a note opens that site in a separate browser tab, where that site’s privacy practices apply.
 
+## Region snapshots and the clipboard
+
+Choosing **Copy image** puts the selected PDF region and its visible annotations on your device’s clipboard. **Paste image** or a paste command in a note lets Margin read the image you chose to paste. Saved note images are included in annotation exports and in exported PDFs containing that note. On Android, the clipboard shares the copied PNG through an app-cache file.
+
 ## Exporting and deleting your work
 
 **Export PDF** saves a PDF with the visible annotation sets. **Export annotations** saves a file containing all sets, including hidden or archived annotations and any included authors, replies, note history and notebooks. You choose whether to send those files to anyone. The developer does not sell or share your data, use it for advertising, or use it to determine creditworthiness or eligibility for lending.

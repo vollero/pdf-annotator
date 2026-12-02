@@ -6,6 +6,7 @@ Desktop Margin **0.8.0** and Android Margin **0.3.0** read formats 1–16, inclu
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
+| Pasted images in a note or passage comment | 17 | Current source build |
 | Ellipse, triangle or diamond region, fine pencil, brush pen, or recorded drawing | 16 | Desktop 0.8.0 or Android 0.3.0 |
 | Passage comment with **No markup** | 15 | Desktop 0.6.2-rc.3 or Android 0.2.2-rc.3 |
 | Links to annotations or PDF points | 14 | Desktop 0.6.0 or Android 0.2.0 |
@@ -198,3 +199,11 @@ A region stores its bounds in normalized page coordinates. An ellipse, triangle,
 Choosing **Record drawing** adds a shared recording ID and one elapsed time in milliseconds per sampled point. The first stroke starts the clock. Pauses between strokes survive export, import, and reopening an annotated PDF. A session belongs to one PDF page. Removing a stroke removes that stroke from the replay. Ordinary PDF readers show the completed drawings and region outlines. Use Margin to replay the sequence.
 
 The same SHA-256 document check applies to format 16. Use **Export annotations** and send the original PDF separately for an editable handoff. Documents composed entirely of older annotation types still use the earliest format that can represent them.
+
+## Format 17 and note images
+
+A point note, region note or passage comment can carry up to four PNG images in an ordered `images` array. Each entry contains base64-encoded PNG bytes. A note can contain images and an empty text string. **Export annotations** includes the pixels and checks the same original PDF’s SHA-256 on import. An export that contains a notebook carries these images inside its existing notebook package.
+
+Use a Margin build that supports format 17 on the receiving device. Documents without note images continue to use their existing formats. **Export PDF** stores the images with their visible notes so reopening the PDF in Margin restores them. A resized point note displays as much of each image as fits inside its box. For a picture you can open on its own, use **Region snapshot… → Save PNG**.
+
+Margin fits images within 2,048 pixels per side and reduces large pictures to fit the 1 MiB per-image limit. All images in one note share a 1,750,000-character base64 budget. Note text history tracks wording and formatting. Saved document drafts and annotation exports retain the images present at the time.

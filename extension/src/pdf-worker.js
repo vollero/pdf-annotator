@@ -7,8 +7,11 @@ self.onmessage = async ({data}) => {
       self.postMessage({result})
       return
     }
-    const {exportDocument, unpack} = await import('./pdf-annotations.js')
-    if (data.operation === 'unpack') {
+    const {exportDocument, unpack, snapshotOverlay} = await import('./pdf-annotations.js')
+    if (data.operation === 'snapshot-overlay') {
+      const result=await snapshotOverlay(data.marks,data.width,data.height,data.noteFont)
+      self.postMessage({result},[result.buffer])
+    } else if (data.operation === 'unpack') {
       const result = await unpack(data.bytes)
       self.postMessage({result}, [result.bytes.buffer])
     } else if (data.operation === 'export') {

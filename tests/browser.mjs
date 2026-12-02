@@ -16,6 +16,7 @@ import { checkPalette } from './palette.mjs'
 import { checkRecolor } from './recolor.mjs'
 import { checkNoteMove } from './move-note.mjs'
 import { checkNoteResize } from './resize-note.mjs'
+import {checkRegionSnapshot} from './region-snapshot.mjs'
 import {checkDrawingTools} from './drawing-tools.mjs'
 import { checkRegionNotes } from './region-notes.mjs'
 import { checkNoteConversion } from './convert-note.mjs'
@@ -218,6 +219,7 @@ try {
   await checkLinkedNotePreview(page,importAnnotations)
   await checkDeletion(page,downloadAnnotations,importAnnotations)
   await checkDrawingTools(page,downloadAnnotations,importAnnotations)
+  await checkRegionSnapshot(page,downloadAnnotations,importAnnotations)
   // A cleartext PDF address on a remote host must be blocked by the extension policy.
   const blocked = await page.evaluate(() => new Promise((resolve,reject) => {
     const timeout = setTimeout(() => reject(Error('Missing CSP violation for remote HTTP')),5000)

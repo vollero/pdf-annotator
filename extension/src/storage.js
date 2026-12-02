@@ -1,3 +1,4 @@
+import {applyImageChanges} from './note-images.js'
 import { applyLinkChanges } from './document-links.js'
 import {mergePages,pageHash} from './notebook-data.js'
 import { mergeDates } from './annotation-dates.js'
@@ -104,6 +105,10 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           // An edit started before conversion may still update the shared fields below.
           if (updated.type === mark.type && mark.point) {
             if (mark.point[0] !== prior.point[0] || mark.point[1] !== prior.point[1]) updated.point = mark.point
+            if (converted || prior.regionShape!==mark.regionShape) {
+              if (mark.regionShape) updated.regionShape=mark.regionShape
+              else delete updated.regionShape
+            }
             if (converted || mark.size?.[0] !== prior.size?.[0] || mark.size?.[1] !== prior.size?.[1]) {
               if (mark.size) updated.size = mark.size
               else delete updated.size
@@ -113,7 +118,7 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           if (updated.type === 'region') {
             updated.point = updated.point.map((v,i)=>Math.min(v,1-updated.size[i]))
           }
-          if (prior.text !== mark.text && (updated.type !== 'region' || mark.text.trim())) updated.text = mark.text
+          if (prior.text !== mark.text && (updated.type !== 'region' || mark.text.trim() || mark.images)) updated.text = mark.text
           if (converted && updated.type === 'region' && !updated.text.trim()) updated.text = mark.text
           if (prior.color !== mark.color) updated.color = mark.color
           if (prior.author !== mark.author) {
@@ -165,6 +170,13 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           const updated = {...mark}
           mergeDates(updated,latest,prior,mark)
           merged.set(mark.id,updated)
+        }
+        if (prior && isNote(mark) && compatibleMarkTypes(latest,mark) && (prior.images || latest.images || mark.images)) {
+          const updated=merged.get(mark.id)
+          if (latest.images) updated.images=latest.images
+          else delete updated.images
+          applyImageChanges(updated,prior.images,mark.images)
+          if (!updated.text.trim() && !updated.images) throw Error('The note needs text or an image.')
         }
         if (prior && compatibleMarkTypes(latest,mark) && (prior.links || latest.links || mark.links)) {
           const updated=merged.get(mark.id)

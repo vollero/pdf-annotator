@@ -1,3 +1,5 @@
+import {applyImageChanges} from './note-images.js'
+import {bindNoteImages} from './note-image-editor.js'
 import { bindDestinations } from './note-destinations.js'
 import { bindLinkEditor } from './link-editor.js'
 import { bindLinkTree } from './link-tree.js'
@@ -71,7 +73,7 @@ function cards() {
   }
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
-    replayDrawing:mark=>{stopRecording();replayDrawing(mark)},
+    snapshot:noteImages.show,replayDrawing:mark=>{stopRecording();replayDrawing(mark)},
     jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
@@ -98,7 +100,7 @@ async function convertNote(mark) {
   if (session!==doc) return
   const current = marks.find(m=>m.id===mark.id)
   if (current?.type!==mark.type || current.page!==mark.page) return
-  if (!current.text.trim()) { toast('Edit the note and add text before converting it to a region.'); return }
+  if (!current.text.trim() && !current.images) { toast('Edit the note and add text before converting it to a region.'); return }
   const converted = convertPageNote(current,view.width,view.height)
   selected = current.id
   if (change(marks.map(m=>m===current ? converted : m))) {
@@ -115,6 +117,7 @@ async function recolor(mark) {
 }
 const destinations=bindDestinations(()=>viewer.marks,followLink)
 const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote,destinations})
+const noteImages=bindNoteImages({viewer,getDraft:()=>noteDraft,openNote,saveFile:downloadFile,previewDraft})
 const replayDrawing=bindDrawingPlayer(viewer,toast)
 const linkTree=bindLinkTree(destinations,followLink,cards)
 const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations)
@@ -467,6 +470,7 @@ function openNote(mark, marginSheet, details=false) {
   if (!existing) mark=assignSet(mark,sets.active)
   $('note-markdown').checked = mark.textFormat === 'markdown'
   noteDraft={mark,session,existing,marginSheet,getLinks:editLinks(mark)}
+  noteImages.edit(noteDraft)
   const comment = mark.type === 'comment'
   const noteTitle = mark.type === 'region' ? 'region note' : 'note'
   $('note-title').textContent = comment ? 'Comment on passage' : existing ? 'Edit '+noteTitle : 'Add a '+noteTitle
@@ -523,7 +527,7 @@ function draftContent() {
 }
 function previewDraft() {
   if ($('markdown-preview').open && !$('markdown-preview').hidden && noteDraft) {
-    const draft={...noteDraft.mark,...draftContent(),links:noteDraft.getLinks() ?? noteDraft.mark.links}
+    const draft={...noteDraft.mark,...draftContent(),images:noteDraft.images,links:noteDraft.getLinks() ?? noteDraft.mark.links}
     renderNoteText($('draft-preview'),draft,'',true,destinations.create)
   }
 }
@@ -539,7 +543,8 @@ $('track-note').onchange = () => { $('note-done-label').hidden = !$('track-note'
 $('note-form').addEventListener('submit',e=>{
   e.preventDefault()
   const draft = draftContent()
-  if(!draft.text.trim()) { $('note-text').focus();return }
+  if (noteDraft?.pasting) { $('note-image-status').textContent='Wait for the image to finish loading.';return }
+  if(!draft.text.trim() && !noteDraft?.images?.length) { $('note-text').focus();return }
   if(noteDraft?.session===session) {
     const original = noteDraft.mark
     const current = marks.find(m => m.id === original.id)
@@ -595,12 +600,14 @@ $('note-form').addEventListener('submit',e=>{
         else mark.done = done
       }
       try {
+        applyImageChanges(mark,original.images,noteDraft.images)
+        if (!mark.text.trim() && !mark.images) { $('note-image-status').textContent='Add text or an image to save this note.';return }
         const links=noteDraft.getLinks()
         if (links) applyLinkChanges(mark,original.links,links)
         if (!noteDraft.applyDiscussion(mark,current)) return
       } catch (error) { toast(error.message); return }
       selected = mark.id
-      if (!current || ['text','textFormat','done','marginSide','tags','author','replies','history','links'].some(field=>current[field]!==mark[field])) {
+      if (!current || ['text','textFormat','done','marginSide','tags','author','replies','history','links','images'].some(field=>current[field]!==mark[field])) {
         const next = current ? marks.map(m=>m.id===mark.id ? mark : m) : [...marks,mark]
         if (!change(next,message => {
           const input = $('note-text')
@@ -674,6 +681,7 @@ async function load(file,initial=[],ticket=beginImport()) {
     notePreview.clear()
     $('destination-visit').close()
     $('link-picker').close()
+    noteImages.close()
     $('drawing-player').close()
     $('annotation-links-dialog').close()
     $('note-dialog').close()

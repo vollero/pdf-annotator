@@ -207,6 +207,16 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 **Export PDF** includes the outline and its comment so someone can review them in a PDF reader. To send only the annotations, choose **Export annotations**. The recipient can import them with the same PDF in Margin.
 
+## Copy a picture from a PDF region
+
+1. Choose **Region**, pick a shape, and drag around a figure, equation, or passage. In the note editor, choose **Region snapshot…**. You can also open a saved region’s **… → Region snapshot…** from the Annotations sidebar.
+2. Check the preview and choose **Copy image**. Paste into an email, slide, image editor, or any app that accepts PNGs. **Save PNG** downloads the same picture. You can cancel the new region note after copying.
+3. To keep the picture in the current note, choose **Add to this note**. To put it in a different note or passage comment, open that editor, click the text field and press **Ctrl+V** (**⌘V** on Mac), or choose **Paste image**. Choose **Save note** or **Save comment**. You can save an image on its own or add a caption.
+
+The snapshot includes the PDF and visible annotations within the outline. The selection border and workspace controls stay outside the capture. Ellipses, triangles and diamonds have transparent corners. A snapshot keeps the pixels you copied even if the source changes later. Use **Remove image** in the note editor to detach it.
+
+Snapshot support is available in builds from the current source. Desktop 0.8.0 and Android 0.3.0 predate this feature. Notes containing images use annotation format 17. [Image migration details](docs/annotation-migration.md#format-17-and-note-images)
+
 ## Draw and replay a derivation
 
 1. Open a PDF page and choose **Draw** (or press **D**). The arrow beside Draw offers **Pen** for ordinary writing, **Fine pencil** for small details, **Brush pen** for strokes that widen with pen pressure, and **Highlighter** for a broad translucent stroke. Pick a color from the toolbar.

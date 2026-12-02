@@ -1,3 +1,4 @@
+import {validImages} from './note-images.js'
 import {drawingBrushes,regionPolygons,validRecording} from './drawing-data.js'
 import { validLinks } from './document-links.js'
 import {validRefs} from './notebook-data.js'
@@ -86,6 +87,10 @@ export function readMark(raw, page, pages = maxPages) {
     if (!validLinks(raw.links,id,pages)) return
     mark.links=raw.links
   }
+  if (Object.hasOwn(raw,'images')) {
+    if (!isNote(mark) || !validImages(raw.images)) return
+    mark.images=raw.images
+  }
   if (Object.hasOwn(raw,'notebook')) {
     if (!isNote(mark) || !validRefs(raw.notebook)) return
     mark.notebook=raw.notebook
@@ -148,11 +153,11 @@ export function readMark(raw, page, pages = maxPages) {
     if (Object.hasOwn(raw,'done') && typeof raw.done !== 'boolean') return
     if (type !== 'comment') {
       if (!point(raw.point)) return
-      if (type === 'region' && (!mark.size || !text.trim() ||
+      if (type === 'region' && (!mark.size || (!text.trim() && !mark.images) ||
           raw.point.some((value,i)=>value+mark.size[i]>1+Number.EPSILON))) return
       mark.point = raw.point
     } else {
-      if (!text.trim() || !Array.isArray(raw.passages) || raw.passages.length > pages || raw.passages[0]?.page !== page) return
+      if ((!text.trim() && !mark.images) || !Array.isArray(raw.passages) || raw.passages.length > pages || raw.passages[0]?.page !== page) return
       let previous = 0
       for (const part of raw.passages) {
         if (!Number.isInteger(part?.page) || part.page <= previous || part.page > pages ||

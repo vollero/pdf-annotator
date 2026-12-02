@@ -46,7 +46,7 @@ function fillFilter(select,values) {
   select.parentElement.hidden = !labels.size
 }
 
-export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,replayDrawing,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
+export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,replayDrawing,snapshot,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
   const container=document.getElementById('cards'), frag=document.createDocumentFragment()
   document.getElementById('annotation-count').textContent=marks.length
   const actionFilter = document.getElementById('action-filter')
@@ -192,6 +192,12 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
         const links=el('button','','Edit document links')
         links.onclick=()=>{closeCardMenus();editDocumentLinks(mark)}
         menu.append(links)
+      }
+      if (mark.type==='region') {
+        const image=el('button','','Region snapshot…')
+        image.setAttribute('aria-haspopup','dialog')
+        image.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});snapshot(mark)}
+        menu.append(image)
       }
       const pin=el('button','',notePreview.pinnedId===mark.id ? 'Unpin preview' : 'Pin preview')
       pin.prepend(icon('pin'))

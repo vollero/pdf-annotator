@@ -403,3 +403,14 @@ dialog.visiting-destination::backdrop,#destination-visit::backdrop { background:
 .replay-controls { display:flex; align-items:center; gap:12px; margin-top:14px }
 .replay-controls input { flex:1; min-width:0; accent-color:var(--accent) }
 .replay-controls output { font-variant-numeric:tabular-nums }
+
+.note-image { display:block; max-width:100%; height:auto; margin:4px 0 }
+#note-images { display:grid; gap:8px; padding:0; margin:8px 0; list-style:none }
+#note-images:empty { display:none }
+#note-images li { display:flex; align-items:center; gap:12px }
+#note-images img { max-width:min(65%,240px); max-height:140px; object-fit:contain; border:1px solid var(--line) }
+#note-snapshot { margin:2px 0 6px }
+.image-status { font-size:13px }
+#region-snapshot { width:min(660px,94vw); max-height:92dvh; overflow:auto }
+#snapshot-image { display:block; margin:8px auto; max-width:100%; max-height:60dvh; object-fit:contain; border:1px solid var(--line) }
+#region-snapshot .dialog-actions { flex-wrap:wrap }

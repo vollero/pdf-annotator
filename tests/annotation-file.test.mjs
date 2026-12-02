@@ -170,7 +170,7 @@ test('conversion uses the displayed footprint and migrates the same annotation i
 
 test('invalid or oversized packages are rejected as a whole', async () => {
   for (const patch of [
-    {format:'workspace'}, {version:17}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
+    {format:'workspace'}, {version:18}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
     {annotations:[drawing,drawing]}, {annotations:[drawing,{...sample[0],page:4}]},
     {annotations:[{...drawing,points:[[1.1,1],[0,0]]}]}, {annotations:[{...drawing,attachment:'x'}]},
     {annotations:Array(2001).fill(drawing)}
@@ -340,4 +340,19 @@ test('format 16 validates recorded time samples, brush choices and region shapes
   for (const invalid of [{...drawing,regionShape:'diamond'},{...region,regionShape:'star'},{...region,recording},
     {...drawing,ink:{...ink,brush:'unknown'}},...[[0],[5,4],[-1,4],[0,.25],[0,86400001]].map(times=>({...drawing,recording:{...recording,times}})),
     {...drawing,recording:{...recording,id:''}}]) await assert.rejects(read([invalid]),/Invalid/)
+})
+
+test('pasted PNG images round-trip alone or with text and require format 17',async()=>{
+  const png=(await readFile('extension/assets/icon-16.png')).toString('base64')
+  const note={id:'img',type:'region',page:1,point:[.1,.1],size:[.2,.2],text:'',color:'#ffaa00',images:[png]}
+  const data=JSON.parse(await file(note).text())
+  assert.equal(data.version,17)
+  const read=patch=>readAnnotations(new Blob([JSON.stringify({...data,...patch})]),hash,3)
+  assert.deepEqual(await read({}),[note])
+  await assert.rejects(read({version:16}),/Invalid/)
+  for (const images of [[],[png,png],['data:image/png;base64,'+png],['https://example.org/image.png'],
+    [png.slice(0,80)],[png.repeat(Math.ceil(1500000/png.length))]]) {
+    await assert.rejects(read({annotations:[{...note,images}]}),/Invalid/)
+  }
+  await assert.rejects(read({annotations:[{...drawing,images:[png]}]}),/Invalid/)
 })

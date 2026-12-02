@@ -70,5 +70,5 @@ export function noteTextMask(runs, width, height, {fontSize, fontFamily}) {
       if (data[(y*canvas.width+x)*4+3]>=96) bytes[y*stride+(x>>3)] &= ~(128>>(x%8))
     }
   }
-  return {bytes,width:canvas.width,height:canvas.height}
+  return {bytes,width:canvas.width,height:canvas.height,textBottom:runs.some(run=>run.text) ? baseline+fontSize*.3+4 : 4}
 }

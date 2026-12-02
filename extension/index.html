@@ -285,13 +285,23 @@
     </section>
     <div class="dialog-actions"><button type="button" class="button" data-close>Cancel</button><button id="save-annotation-links" type="button" class="button primary">Save links</button></div>
   </dialog>
+  <dialog id="region-snapshot" aria-labelledby="snapshot-title">
+    <div class="dialog-head"><h2 id="snapshot-title">Region snapshot</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close snapshot"></button></div>
+    <img id="snapshot-image" alt="Selected PDF region" hidden>
+    <p id="snapshot-status" role="status"></p>
+    <div class="dialog-actions"><button type="button" class="button" id="snapshot-save">Save PNG</button><button type="button" class="button" id="snapshot-attach">Add to this note</button><button type="button" class="button primary" id="snapshot-copy">Copy image</button></div>
+  </dialog>
   <dialog id="note-dialog" aria-labelledby="note-title">
     <form id="note-form">
       <div class="dialog-head"><h2 id="note-title">Add a note</h2><button id="note-delete" class="delete-mark" type="button" data-icon="trash" hidden><span>Delete note</span></button><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>
       <div id="note-dates"></div>
       <blockquote id="passage-quote" aria-label="Selected passage" hidden></blockquote>
       <div class="note-label"><label for="note-text" id="note-label">Note</label><button class="appearance-link" type="button" data-note-appearance aria-haspopup="dialog">Note appearance</button></div>
+      <button type="button" class="appearance-link" id="note-snapshot" aria-haspopup="dialog" hidden>Region snapshot…</button>
       <textarea id="note-text" rows="10" required maxlength="12000" placeholder="Write your note…" autofocus></textarea>
+      <ul id="note-images" aria-label="Attached images"></ul>
+      <button type="button" class="appearance-link" id="paste-note-image">Paste image</button>
+      <span id="note-image-status" class="image-status" role="status"></span>
       <section class="note-links" aria-labelledby="note-links-title">
         <div><strong id="note-links-title">Linked destinations</strong><button type="button" class="appearance-link" id="note-add-link" aria-haspopup="dialog">Add link…</button></div>
         <ul id="note-links-list"></ul>
