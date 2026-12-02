@@ -4,7 +4,14 @@ Mark a passage, draw on a scan, or leave a note on a PDF. Margin runs in desktop
 
 ## Install Margin
 
-To try copying a PDF region as an image, download the release candidate for your device and follow the installation steps below. [Desktop 0.9.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.9.0-rc.1) · [Android 0.4.0-rc.1 (signed APK)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0-rc.1/margin-android.apk)
+### Release candidates for region snapshots
+
+Use these builds to copy a PDF region as a PNG and paste it into a note or another app. Each release page includes installation instructions and SHA-256 checksums.
+
+| Release page | Download |
+| --- | --- |
+| [Desktop 0.9.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.9.0-rc.1) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-safari.zip) |
+| [Android 0.4.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.4.0-rc.1) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0-rc.1/margin-android.apk) |
 
 ### Google Chrome 141 or later
 
