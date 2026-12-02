@@ -4,10 +4,11 @@ import { renderNoteText } from './note-format.js'
 import { commentByline } from './comment-details.js'
 
 // Listen on the page stack because scrolling and zooming replace its SVG markers.
-export function bindNotePreview(stack, preview, findNote, edit, remove, destinations) {
+export function bindNotePreview(stack, preview, findNote, edit, remove, destinations, snapshot) {
   const scroller = stack.parentElement
   const body = preview.querySelector('#preview-text'), source = preview.querySelector('#preview-source')
   const button = preview.querySelector('#preview-pin')
+  const capture=preview.querySelector('#preview-snapshot')
   let marker, pinnedId = null, closeTimer
   let displayed
   const redraws = new MutationObserver(() => {
@@ -33,6 +34,7 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
     if (marker) clear()
   }
   function render(note,refreshLinks=false) {
+    capture.hidden=note.type!=='region'
     const pinned = pinnedId !== null
     const last = note.passages?.at(-1)?.page ?? note.page
     source.textContent = titles[note.type] + ' · ' + (note.page === last ? 'Page '+note.page : 'Pages '+note.page+'–'+last)
@@ -129,6 +131,10 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
   preview.addEventListener('pointerenter',() => clearTimeout(closeTimer))
   preview.addEventListener('pointerleave',leave)
   preview.addEventListener('focusout',leave)
+  capture.onclick=()=>{
+    const note=findNote(pinnedId ?? marker?.dataset.id)
+    if (note?.type==='region') snapshot(note)
+  }
   preview.querySelector('#preview-erase').onclick=()=>{
     const note=findNote(pinnedId ?? marker?.dataset.id)
     if (note && remove(note)) clear()

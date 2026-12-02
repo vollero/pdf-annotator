@@ -120,7 +120,7 @@ const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote,destinat
 const noteImages=bindNoteImages({viewer,getDraft:()=>noteDraft,openNote,saveFile:downloadFile,previewDraft})
 const replayDrawing=bindDrawingPlayer(viewer,toast)
 const linkTree=bindLinkTree(destinations,followLink,cards)
-const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations)
+const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations,noteImages.show)
 const cancelGesture=bindGestures({
   viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
   startRecordingStroke(page,stamp) {

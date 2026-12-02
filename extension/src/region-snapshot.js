@@ -16,12 +16,14 @@ export async function captureRegion(viewer,region,noteFont,signal) {
   signal.throwIfAborted()
   const base=page.getViewport({scale:1})
   const [x,y]=region.point, [w,h]=region.size
-  const scale=Math.min(2,maxImageSide/Math.max(w*base.width,h*base.height))
+  const scale=Math.min(Math.max(2,(viewer.scale ?? 1)*devicePixelRatio),maxImageSide/Math.max(w*base.width,h*base.height))
   const width=Math.max(1,Math.round(w*base.width*scale)), height=Math.max(1,Math.round(h*base.height*scale))
   async function render(page,background) {
     signal.throwIfAborted()
     const canvas=document.createElement('canvas')
     canvas.width=width;canvas.height=height
+    // PDF.js otherwise requests an opaque context, which loses the shape mask and overlay transparency.
+    canvas.getContext('2d',{alpha:true})
     const viewport=page.getViewport({scale:1})
     const sx=width/(w*viewport.width), sy=height/(h*viewport.height)
     const task=page.render({canvas,viewport,background,transform:[sx,0,0,sy,-x*viewport.width*sx,-y*viewport.height*sy]})

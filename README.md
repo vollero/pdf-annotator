@@ -209,7 +209,7 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 ## Copy a picture from a PDF region
 
-1. Choose **Region**, pick a shape, and drag around a figure, equation, or passage. In the note editor, choose **Region snapshot…**. You can also open a saved region’s **… → Region snapshot…** from the Annotations sidebar.
+1. Choose **Region**, pick a shape, and drag around a figure, equation, or passage. In the note editor, choose **Region snapshot…**. For a saved region, right-click its border in **Select** mode and choose the camera icon, or open **… → Region snapshot…** on its annotation card.
 2. Check the preview and choose **Copy image**. Paste into an email, slide, image editor, or any app that accepts PNGs. **Save PNG** downloads the same picture. You can cancel the new region note after copying.
 3. To keep the picture in the current note, choose **Add to this note**. To put it in a different note or passage comment, open that editor, click the text field and press **Ctrl+V** (**⌘V** on Mac), or choose **Paste image**. Choose **Save note** or **Save comment**. You can save an image on its own or add a caption.
 
