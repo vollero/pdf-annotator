@@ -6,6 +6,8 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.4.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0/margin-android.apk)
 
+To try area fills, styled borders and optional notebooks, install the signed release candidate. **Export annotations** saves an editable backup before you update. [Download Android 0.5.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.5.0-rc.1)
+
 **Select a passage.** Choose **Select** and long-press a word. In the **Text markup** panel, tap an effect to mark the passage. Turn on **Attach comment** before tapping an effect to add a note, or tap **Comment only** for a quotation with a small note marker. In Android 0.2.2, choose a style and tap **Apply** or **Comment**.
 
 **Follow linked notes.** Open **Annotations → Link tree**, choose a starting annotation and tap a destination. **Linked from** shows the notes and comments that point back to it. [Navigate the note link tree](../README.md#navigate-the-note-link-tree)
@@ -22,7 +24,7 @@ The development package uses the ID `io.github.vollero.margin.dev`. CI can sign 
 
 ## Draw and replay directly on the PDF
 
-In the development build, **Area fill** and **Region border** each offer a rectangle, ellipse, triangle, or diamond. Use the arrow beside the tool to choose the shape, then drag with the pen. **Area fill → Fill style…** offers diagonal lines for proposed deletions, crosshatching, and solid fill. **Region border** saves an outline when you lift the pen. Open its **…** menu in **Annotations** to add a typed note or a handwritten notebook at any time.
+In Android 0.5.0-rc.1, **Area fill** and **Region border** each offer a rectangle, ellipse, triangle, or diamond. Use the arrow beside the tool to choose the shape, then drag with the pen. **Area fill → Fill style…** offers diagonal lines for proposed deletions, crosshatching, and solid fill. **Region border** saves an outline when you lift the pen. Open its **…** menu in **Annotations** to add a typed note or a handwritten notebook at any time.
 
 In the 0.4.0 release, choose **Region**, drag the outline, enter a note and tap **Save note**.
 
@@ -38,7 +40,7 @@ Choose **Erase** in the PDF toolbar, then tap the highlight, drawing, note marke
 
 ## Start a handwritten notebook
 
-1. Tap **Note** and then the relevant spot on the PDF. For an equation or figure in the development build, drag a **Region border** and choose **… → Add notebook** on its annotation card to start writing immediately. For a passage, use **Select**, select the text, and choose **Comment**.
+1. Tap **Note** and then the relevant spot on the PDF. For an equation or figure in Android 0.5.0-rc.1, drag a **Region border** and choose **… → Add notebook** on its annotation card to start writing immediately. For a passage, use **Select**, select the text, and choose **Comment**.
 2. From the note editor, enter a title, for example *Derivation of the boundary condition*. Add an author or tags if useful, then tap **Save and open notebook**. You can also open a previously saved note and give it a notebook.
 3. In landscape, the source page and its marked location appear beside the writing surface. Adjust **Source width** or the writing **Zoom**. Portrait gives the notebook the available width. **Go to source** returns to the marked passage or location.
 4. Write with the pen. Select a color or line width. **Highlighter** uses translucent ink. **Stroke eraser** removes a whole stroke. With **Finger ink** off, use fingers to pan and pinch the writing area. Turn it on to write with a finger. On a desktop, use the mouse or a stylus.

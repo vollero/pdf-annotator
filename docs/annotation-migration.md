@@ -2,12 +2,12 @@
 
 Choose **Export annotations** in the **Annotations** panel. Documents with handwritten notebooks produce a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Open the same PDF and choose **Import annotations**. The import reports how many marks it added and updated. You can reverse the entire import with **Undo**. In Incognito, export any annotations you want to keep before closing or reloading the tab.
 
-Desktop Margin **0.9.0** and Android Margin **0.4.0** read formats 1–17, including files exported by earlier releases and notes with images. If you use an older installation, the table lists the first compatible release for each format, including candidates.
+Desktop Margin **0.9.0** and Android Margin **0.4.0** read formats 1–17, including files exported by earlier releases and notes with images. Desktop **0.10.0-rc.1** and Android **0.5.0-rc.1** read formats 1–19. If you use an older installation, the table lists the first compatible release for each format, including candidates.
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
-| Area fill or region without text or images | 19 | Development build with area fills |
-| Custom drawing or region border style | 18 | Development build with line styles |
+| Area fill or region without text or images | 19 | Desktop 0.10.0-rc.1 or Android 0.5.0-rc.1 |
+| Custom drawing or region border style | 18 | Desktop 0.10.0-rc.1 or Android 0.5.0-rc.1 |
 | Pasted images in a note or passage comment | 17 | Desktop 0.9.0-rc.1 or Android 0.4.0-rc.1 |
 | Ellipse, triangle or diamond region, fine pencil, brush pen, or recorded drawing | 16 | Desktop 0.8.0 or Android 0.3.0 |
 | Passage comment with **No markup** | 15 | Desktop 0.6.2-rc.3 or Android 0.2.2-rc.3 |

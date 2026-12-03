@@ -13,6 +13,15 @@ Choose the package for your browser or tablet. Each release includes installatio
 | [Desktop 0.9.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.9.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-safari.zip) |
 | [Android 0.4.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.4.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0/margin-android.apk) |
 
+### Release candidates for area fills and region borders
+
+Use these candidates to mark a proposed deletion with diagonal lines, style a drawing or an outline, or attach a typed note and a handwritten notebook to the same border. For editable transfers using the new styles, install the candidate on both devices.
+
+| Release page | Download |
+| --- | --- |
+| [Desktop 0.10.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.10.0-rc.1) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-safari.zip) |
+| [Android 0.5.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.5.0-rc.1) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.5.0-rc.1/margin-android.apk) |
+
 ### Google Chrome 141 or later
 
 1. **[Install Margin from the Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm)**. Choose **Add to Chrome**, then confirm with **Add extension**.
@@ -210,7 +219,7 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 ## Mark an area with a fill
 
-**Area fill** and **Region border** are available in the development build. Desktop 0.9.0 and Android 0.4.0 use **Region** to outline an area and open its note editor.
+**Area fill** and **Region border** are available in desktop 0.10.0-rc.1 and Android 0.5.0-rc.1. Desktop 0.9.0 and Android 0.4.0 use **Region** to outline an area and open its note editor.
 
 1. Choose **Area fill** and drag over the PDF. The default diagonal lines can mark a proposed deletion. The original text stays readable, selectable, and present in the exported PDF.
 2. Open the arrow beside **Area fill** to choose a rectangle, ellipse, triangle, or diamond. Choose **Fill style…** for **Diagonal lines**, **Crosshatch**, or **Solid**, then adjust **Opacity**. The toolbar palette supplies the color for new fills.
@@ -408,7 +417,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.9.0** and Android **0.4.0** read formats 1–17, including existing notebooks, recorded drawings, and notes with pasted images. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. Area fills and regions without text or images require a build with format 19 support. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.9.0** and Android **0.4.0** read formats 1–17, including existing notebooks, recorded drawings, and notes with pasted images. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. Desktop **0.10.0-rc.1** and Android **0.5.0-rc.1** read formats 1–19, including custom line styles, area fills and regions without text or images. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)
