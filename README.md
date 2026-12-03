@@ -219,7 +219,7 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 ## Style a drawing or region border
 
 1. Choose a pencil from the **Draw** dropdown, then reopen the dropdown and choose **Stroke style…**. For a region, open the **Region** dropdown and choose **Border style…**.
-2. Select **Solid**, **Dashed**, **Dotted**, or **Dash-dot**. Set **Line width** in PDF points (0.5–24), or leave it empty for the instrument’s automatic width. Drag **Opacity** from transparent (0%) to opaque (100%). The preview shows the result before you choose **Apply**.
+2. Select **Solid**, **Dashed**, **Dotted**, or **Dash-dot**. Set **Line width** in PDF points (0.5–24), or leave it empty for the instrument’s automatic width. On very small regions, the border narrows to fit inside the selection. Drag **Opacity** from transparent (0%) to opaque (100%). The preview shows the result before you choose **Apply**.
 3. Draw on the PDF or place a region. Each pencil remembers its own settings on this device. The region shapes share one border style. **Tool defaults** followed by **Apply** restores the original appearance.
 
 To restyle a drawing or region already on the page, open its **…** menu in **Annotations** and choose **Stroke style…** or **Border style…**. **Undo** reverses the edit. The style appears in drawing replay, snapshots that include the annotation, and exported PDFs. To move editable custom styles to another device, use a build with annotation format 18 support. [Annotation migration guide](docs/annotation-migration.md#format-18-and-line-styles)

@@ -13,11 +13,11 @@ export async function checkDrawingTools(page,downloadAnnotations,importAnnotatio
   }
   await open('Drawing exercise.pdf',Buffer.from(await pdf.save()))
   const paper=page.locator('.paper.current[data-ready="true"]')
-  async function stroke(y) {
+  async function stroke(y,dy=25) {
     const box=await paper.boundingBox()
     await page.mouse.move(box.x+50,box.y+y)
     await page.mouse.down()
-    await page.mouse.move(box.x+120,box.y+y+25,{steps:5})
+    await page.mouse.move(box.x+120,box.y+y+dy,{steps:5})
     await page.mouse.up()
   }
   const browse=page.getByRole('button',{name:'Recordings',exact:true})
@@ -139,7 +139,7 @@ export async function checkDrawingTools(page,downloadAnnotations,importAnnotatio
   await editor.getByText('Dashed',{exact:true}).click()
   await editor.getByLabel('Line width (pt)').fill('8')
   await editor.getByRole('button',{name:'Apply'}).click()
-  await stroke(120)
+  await stroke(120,70)
   await page.locator('#note-text').fill('Styled border')
   await page.locator('#note-save').click()
   const border=paper.locator('.region-note [stroke-dasharray]')
