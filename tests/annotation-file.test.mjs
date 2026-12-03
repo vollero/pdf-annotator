@@ -126,7 +126,7 @@ test('the migration file contains only versioned annotation data and the exact P
   await assert.rejects(readAnnotations(file(...entries),different,3),/fingerprint does not match/)
 })
 
-test('region notes require v6, a comment, and a positive rectangle inside the page', async () => {
+test('legacy region notes require v6, a comment, and a positive rectangle inside the page', async () => {
   const region = {id:'map',page:2,type:'region',point:[.65,.40],size:[.2,.12],text:'Verify the scale.',color:'#35768c',done:false}
   const transfer = JSON.parse(await file(...entries,region).text())
   assert.equal(transfer.version,6)
@@ -170,7 +170,7 @@ test('conversion uses the displayed footprint and migrates the same annotation i
 
 test('invalid or oversized packages are rejected as a whole', async () => {
   for (const patch of [
-    {format:'workspace'}, {version:19}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
+    {format:'workspace'}, {version:20}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
     {annotations:[drawing,drawing]}, {annotations:[drawing,{...sample[0],page:4}]},
     {annotations:[{...drawing,points:[[1.1,1],[0,0]]}]}, {annotations:[{...drawing,attachment:'x'}]},
     {annotations:Array(2001).fill(drawing)}
@@ -372,4 +372,22 @@ test('custom line styles require format 18 and are limited to drawings and regio
   }
   await assert.rejects(read({annotations:[{...sample.find(m=>m.type==='note'),lineStyle}]}),/Invalid/)
   assert.equal(JSON.parse(await file(region).text()).version,6)
+})
+
+test('format 19 transfers independent region fills and borders with optional contents',async()=>{
+  const region={type:'region',id:'area',page:1,point:[.1,.2],size:[.3,.4],text:'',color:'#654321'}
+  const fill={pattern:'diagonal',color:'#123456',opacity:.45}
+  const marks=[region,...['solid','diagonal','crosshatch'].map(pattern=>({...region,id:pattern,
+    text:'Review',regionShape:'diamond',regionFill:{...fill,pattern},lineStyle:{opacity:0}}))]
+  const data=JSON.parse(await file(...marks).text())
+  const read=patch=>readAnnotations(new Blob([JSON.stringify({...data,...patch})]),hash,3)
+  assert.equal(data.version,19)
+  assert.deepEqual(await read({}),marks)
+  for (const mark of marks) await assert.rejects(read({version:18,annotations:[mark]}),/Invalid/)
+  for (const regionFill of [null,{},'solid',{...fill,pattern:'unknown'},{...fill,color:'red'},
+    {...fill,opacity:0},{...fill,opacity:1.5},{...fill,unused:true}]) {
+    await assert.rejects(read({annotations:[{...region,regionFill}]}),/Invalid/)
+  }
+  await assert.rejects(read({annotations:[{...drawing,regionFill:fill}]}),/Invalid/)
+  assert.equal(convertPageNote(marks[1],500,500).regionFill,undefined)
 })

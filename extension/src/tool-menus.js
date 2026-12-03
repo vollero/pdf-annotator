@@ -6,7 +6,7 @@ import {markupSample} from './selection-menu.js'
 const shapes={rectangle:'Rectangle',ellipse:'Ellipse',triangle:'Triangle',diamond:'Diamond'}
 const brushes=Object.fromEntries(Object.entries(drawingBrushes).map(([key,brush])=>[key,brush.label]))
 
-export function bindToolMenus(selectTool,editLineDefaults) {
+export function bindToolMenus(selectTool,editStyle,noteOnPlacement,setNoteOnPlacement) {
   function bind(id,tool,choices) {
     const trigger=document.getElementById(id)
     const primary=trigger.previousElementSibling
@@ -28,8 +28,11 @@ export function bindToolMenus(selectTool,editLineDefaults) {
       for (const item of buttons) item.setAttribute('aria-checked',String(item.value===value))
       if (tool==='snapshot') {
         primary.title='Capture a '+choices[value].toLowerCase()+' on the PDF'
+      } else if (tool==='fill' || tool==='region') {
+        primary.title=(tool==='fill' ? 'Fill a ' : 'Outline a ')+choices[value].toLowerCase()+' on the PDF'
+        if (tool==='region') primary.firstElementChild.replaceWith(icon(value))
       } else {
-        const label=tool==='draw' && value==='pen' ? 'Draw' : tool==='region' && value==='rectangle' ? 'Region' : choices[value]
+        const label=tool==='draw' && value==='pen' ? 'Draw' : choices[value]
         primary.querySelector('span:last-child').textContent=label
         primary.firstElementChild.replaceWith(tool==='highlight' && value!=='highlight' ? markupSample() : icon(value))
         primary.dataset.effect=value
@@ -57,21 +60,41 @@ export function bindToolMenus(selectTool,editLineDefaults) {
       return item
     })
     const items=[...buttons]
-    if (tool==='draw' || tool==='region') {
+    if (tool==='draw' || tool==='region' || tool==='fill') {
       const settings=document.createElement('button')
       settings.type='button'
       settings.className='line-settings'
       settings.tabIndex=-1
       settings.setAttribute('role','menuitem')
       settings.setAttribute('aria-haspopup','dialog')
-      settings.append(icon(tool==='draw' ? 'draw' : 'region'),tool==='draw' ? 'Stroke style…' : 'Border style…')
+      settings.append(icon(tool),{draw:'Stroke style…',region:'Border style…',fill:'Fill style…'}[tool])
       settings.onclick=()=>{
         menu.hidePopover()
         trigger.focus({preventScroll:true})
-        editLineDefaults(tool,trigger.value)
+        editStyle(tool,trigger.value)
       }
       menu.append(settings)
       items.push(settings)
+    }
+    if (tool==='region') {
+      const attach=document.createElement('button')
+      attach.type='button'
+      attach.tabIndex=-1
+      attach.setAttribute('role','menuitemcheckbox')
+      attach.setAttribute('aria-checked',String(noteOnPlacement()))
+      const sample=document.createElement('span')
+      sample.className='tool-menu-sample'
+      sample.append(icon('note'))
+      attach.append(sample,'Attach note on placement',icon('check'))
+      attach.onclick=()=>{
+        setNoteOnPlacement(!noteOnPlacement())
+        attach.setAttribute('aria-checked',String(noteOnPlacement()))
+        selectTool(tool)
+        menu.hidePopover()
+        trigger.focus({preventScroll:true})
+      }
+      menu.append(attach)
+      items.push(attach)
     }
     set(buttons[0].value)
 
@@ -82,6 +105,7 @@ export function bindToolMenus(selectTool,editLineDefaults) {
       menu.style.top=Math.max(6,Math.min(anchor.bottom+5,innerHeight-menu.offsetHeight-6))+'px'
     }
     function open() {
+      if (tool==='region') menu.querySelector('[role="menuitemcheckbox"]').setAttribute('aria-checked',String(noteOnPlacement()))
       menu.showPopover({source:trigger})
       place()
       buttons.find(item=>item.value===trigger.value).focus({preventScroll:true})
@@ -123,6 +147,7 @@ export function bindToolMenus(selectTool,editLineDefaults) {
   }
   const setMarkupStyle=bind('tool-style','highlight',markupLabels)
   bind('draw-brush','draw',brushes)
+  bind('fill-shape','fill',shapes)
   bind('region-shape','region',shapes)
   bind('snapshot-shape','snapshot',shapes)
   return setMarkupStyle

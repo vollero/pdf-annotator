@@ -1,3 +1,4 @@
+import {enableNoteOnPlacement} from './region-notes.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {PDFDocument} from 'pdf-lib'
@@ -26,6 +27,7 @@ export async function checkDrawingTools(page,downloadAnnotations,importAnnotatio
   await browse.click()
   await dialog.getByText('No drawings recorded',{exact:false}).waitFor()
   await dialog.getByRole('button',{name:'Close drawing replay'}).click()
+  await enableNoteOnPlacement(page)
   for (const [i,shape] of ['ellipse','triangle','diamond'].entries()) {
     await page.getByRole('button',{name:'Region shape',exact:true}).click()
     await page.getByRole('menuitemradio',{name:shape[0].toUpperCase()+shape.slice(1),exact:true}).click()

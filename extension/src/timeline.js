@@ -2,7 +2,7 @@ import { annotationEvents, localDateTime } from './annotation-dates.js'
 import { visibleMarks, setNames, setView } from './annotation-sets.js'
 import { threadRows } from './discussion.js'
 import { noteStatus,readDraft } from './mark-data.js'
-import { titles } from './annotations.js'
+import { annotationTitle } from './annotations.js'
 import { timelineIndex, timelineSnapshot, setTimelineRecording, clearTimeline } from './storage.js'
 
 const $ = id=>document.getElementById(id)
@@ -10,7 +10,7 @@ function dayOf(at) {
   const date = new Date(at)
   return [date.getFullYear().toString().padStart(4,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
 }
-function markTitle(mark) { return titles[mark.type]+' · Page '+mark.page }
+function markTitle(mark) { return annotationTitle(mark)+' · Page '+mark.page }
 
 export function bindTimeline({current,flush,preview,inspectBook,returnToDraft,privateWindow,notify}) {
   const dialog=$('timeline-dialog'), mode=$('timeline-mode'), slider=$('timeline-slider'), picker=$('timeline-mark')

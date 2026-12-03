@@ -66,7 +66,7 @@ function selectedPassages(viewer, range) {
   return passages
 }
 
-export function bindGestures({viewer, getTool, getColor, lineDefault, getStyle, setStyle, startRecordingStroke, add, note, snapshot, remove, setNoteBox, hideNotePreview, notify}) {
+export function bindGestures({viewer, getTool, getColor, lineDefault, fillDefault, noteOnPlacement, getStyle, setStyle, startRecordingStroke, add, note, snapshot, remove, setNoteBox, hideNotePreview, notify}) {
   const stack = document.getElementById('sheets')
   const clearMenu = bindSelectionMenu({scroller:viewer.scroller,getTool,getStyle,getColor,getRange:selectedRange,apply:applySelection})
   function applySelection(action, selected, style) {
@@ -228,9 +228,14 @@ export function bindGestures({viewer, getTool, getColor, lineDefault, getStyle, 
         if (brush!=='pen') mark.text=drawingBrushes[brush].label+' drawing'
       }
     }
-    if (type==='region' || type==='snapshot') {
+    if (type==='region' || type==='fill' || type==='snapshot') {
       mark.type='region'
       active.snapshot=type==='snapshot'
+      active.attachNote=type==='region' && noteOnPlacement()
+      if (type==='fill') {
+        mark.regionFill=fillDefault()
+        mark.lineStyle={opacity:0}
+      }
       const border=type==='region' && lineDefault('region')
       if (border) mark.lineStyle=border
       const style=document.getElementById(type+'-shape').value
@@ -266,7 +271,7 @@ export function bindGestures({viewer, getTool, getColor, lineDefault, getStyle, 
       else if (destination[0]!==origin[0] || destination[1]!==origin[1]) setNoteBox(mark.id,destination,mark.size)
       return
     }
-    const {regionDragged,snapshot:capture} = active
+    const {regionDragged,snapshot:capture,attachNote} = active
     reset()
     const {width, height} = sheet.base
     if (textSelection) {
@@ -280,7 +285,8 @@ export function bindGestures({viewer, getTool, getColor, lineDefault, getStyle, 
         mark.point = fitNotePoint(start,width,height,mark)
       } else if (mark.size[0]*width<2 || mark.size[1]*height<2) return
       if (capture) snapshot(mark)
-      else note(mark)
+      else if (attachNote) note(mark)
+      else add([mark])
     } else if (mark.type === 'note') {
       mark.point = fitNotePoint(start,width,height,mark)
       note(mark)

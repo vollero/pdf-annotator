@@ -1,3 +1,4 @@
+import {isFillOnly} from './region-fill.js'
 import { dateLine } from './annotation-dates.js'
 import { incomingLinks } from './document-links.js'
 import { icon } from './icons.js'
@@ -5,7 +6,7 @@ import { readableNoteText, renderNoteText } from './note-format.js'
 import { wrapNoteAction } from './note-action.js'
 import { defaultSet, setLabel } from './annotation-sets.js'
 import { commentByline } from './comment-details.js'
-import { titles, populateMarkupPicker } from './annotations.js'
+import { annotationTitle, populateMarkupPicker } from './annotations.js'
 import { markupLabels } from './markup.js'
 import { isNote, isPageNote, noteStatus, partOnPage, quotedText } from './mark-data.js'
 
@@ -46,7 +47,7 @@ function fillFilter(select,values) {
   select.parentElement.hidden = !labels.size
 }
 
-export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,replayDrawing,snapshot,edit,convert,notePreview,recolor,editMarkLine,remove,setDone,setStyle,sets,moveToSet}) {
+export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,replayDrawing,snapshot,edit,convert,notePreview,recolor,editMarkLine,editMarkFill,remove,setDone,setStyle,sets,moveToSet}) {
   const container=document.getElementById('cards'), frag=document.createDocumentFragment()
   document.getElementById('annotation-count').textContent=marks.length
   const actionFilter = document.getElementById('action-filter')
@@ -95,11 +96,11 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
       frag.append(header); previous=part.page
     }
     const card=el('article','card'+(selected===mark.id?' selected':'')),head=el('div','card-head')
-    card.style.setProperty('--tone',mark.color)
+    card.style.setProperty('--tone',isFillOnly(mark) ? mark.regionFill.color : mark.color)
     const symbol=el('span','card-icon')
-    symbol.append(icon(mark.type === 'comment' ? 'note' : mark.type))
+    symbol.append(icon(isFillOnly(mark) ? 'fill' : mark.type === 'comment' ? 'note' : mark.type))
     const more=el('button','icon-button more')
-    const title = mark.type === 'highlight' && mark.style ? markupLabels[mark.style] : titles[mark.type]
+    const title = mark.type === 'highlight' && mark.style ? markupLabels[mark.style] : annotationTitle(mark)
     more.setAttribute('aria-label',title+' actions')
     more.setAttribute('aria-expanded','false')
     more.append(icon('more'))
@@ -111,6 +112,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
     if (sets.names.length) head.insertBefore(el('span','card-set',setLabel(sets,mark.set ?? defaultSet)),del)
     const content = document.createDocumentFragment()
     renderNoteText(content,mark,'',true,destinations.create)
+    if (mark.type==='region' && !mark.text.trim() && !mark.images) content.append('Show on page '+part.page)
     if (mark.type === 'comment') content.prepend(el('span','card-quote',quotedText(mark)))
     const label = 'Show on page '+part.page
     const {element:body,button} = wrapNoteAction(content,label,()=>jump(mark,part))
@@ -184,7 +186,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
         body?.closest('.card')?.querySelector('.more')?.focus({preventScroll:true})
       }
       if(isNote(mark)) {
-        const change=el('button','',mark.type==='comment' ? 'Edit comment' : 'Edit note')
+        const change=el('button','',mark.type==='comment' ? 'Edit comment' : mark.type==='region' && !mark.text.trim() && !mark.images ? 'Add note' : 'Edit note')
         change.prepend(icon('draw'))
         change.onclick=()=>{closeCardMenus();edit(mark)}
         menu.append(change)
@@ -201,6 +203,18 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
         menu.append(style)
       }
       if (mark.type==='region') {
+        const fill=el('button','','Fill style…')
+        fill.prepend(icon('fill'))
+        fill.setAttribute('aria-haspopup','dialog')
+        fill.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});editMarkFill(mark)}
+        menu.append(fill)
+        if (!mark.notebook) {
+          const book=el('button','','Add notebook')
+          book.setAttribute('aria-haspopup','dialog')
+          book.prepend(icon('note'))
+          book.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});openNotebook(mark)}
+          menu.append(book)
+        }
         const image=el('button','','Region snapshot…')
         image.setAttribute('aria-haspopup','dialog')
         image.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});snapshot(mark)}

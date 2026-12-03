@@ -1,4 +1,6 @@
 import {bindLineEditor} from './line-editor.js'
+import {bindFillEditor} from './fill-editor.js'
+import {isFillOnly,mergeRegionFill,validRegionFill} from './region-fill.js'
 import {mergeLineStyle,validLineStyle} from './line-style.js'
 import {drawingBrushes} from './drawing-data.js'
 import {applyImageChanges} from './note-images.js'
@@ -19,7 +21,7 @@ import { checkMarkBudget, compatibleMarkTypes, convertPageNote, isNote, readDraf
 import { exportAnnotations, mergeAnnotations } from './annotation-file.js'
 import { runPdfJob } from './pdf-job.js'
 import { decorate } from './icons.js'
-import { anchor,titles } from './annotations.js'
+import { anchor,annotationTitle } from './annotations.js'
 import { bindPalette } from './palette.js'
 import { withMarkupStyle } from './markup.js'
 import { Viewer,readPDF } from './viewer.js'
@@ -77,7 +79,7 @@ function cards() {
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
     snapshot:noteImages.show,replayDrawing:mark=>{stopRecording();replayDrawing(mark)},
-    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,editMarkLine,remove:removeMark,
+    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,editMarkLine,editMarkFill,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
 }
@@ -89,7 +91,7 @@ function removeMark(mark) {
     return false
   }
   if (!change(marks.filter(item=>item.id!==current.id))) return false
-  toast(titles[current.type]+' deleted. Use Undo to restore it.')
+  toast(annotationTitle(current)+' deleted. Use Undo to restore it.')
   return true
 }
 async function convertNote(mark) {
@@ -103,7 +105,6 @@ async function convertNote(mark) {
   if (session!==doc) return
   const current = marks.find(m=>m.id===mark.id)
   if (current?.type!==mark.type || current.page!==mark.page) return
-  if (!current.text.trim() && !current.images) { toast('Edit the note and add text before converting it to a region.'); return }
   const converted = convertPageNote(current,view.width,view.height)
   selected = current.id
   if (change(marks.map(m=>m===current ? converted : m))) {
@@ -112,11 +113,15 @@ async function convertNote(mark) {
 }
 async function recolor(mark) {
   const doc = session
-  const color = await chooseAnnotationColor(mark.color)
-  if (!color || session!==doc || color===mark.color.toLowerCase()) return
+  const fillOnly=isFillOnly(mark)
+  const original=fillOnly ? mark.regionFill.color : mark.color
+  const color = await chooseAnnotationColor(original)
+  if (!color || session!==doc || color===original.toLowerCase()) return
   const current = marks.find(m=>m.id===mark.id)
   if (!compatibleMarkTypes(current,mark)) { toast('This annotation is no longer in the document.'); return }
-  if (color!==current.color.toLowerCase()) change(marks.map(m=>m===current ? {...m,color} : m))
+  if (fillOnly && current.regionFill) {
+    change(marks.map(m=>m===current ? {...m,regionFill:{...m.regionFill,color}} : m))
+  } else if (!fillOnly && color!==current.color.toLowerCase()) change(marks.map(m=>m===current ? {...m,color} : m))
 }
 const destinations=bindDestinations(()=>viewer.marks,followLink)
 const viewer=new Viewer({onPage:cards,onError:toast,onEditNote:openNote,destinations})
@@ -154,9 +159,42 @@ function editMarkLine(mark) {
     }
   })
 }
-const setMarkupStyle=bindToolMenus(selectTool,editToolLine)
+const editFill=bindFillEditor()
+function fillDefault() {
+  const color=getColor()
+  try {
+    const fill={...JSON.parse(preference('region-fill','null')),color}
+    if (validRegionFill(fill)) return fill
+  } catch { /* Use the original hatch if the saved preference is unreadable. */ }
+  return {pattern:'diagonal',color,opacity:.55}
+}
+function editToolStyle(type,value) {
+  if (type!=='fill') return editToolLine(type,value)
+  const mark={color:getColor(),regionShape:value==='rectangle' ? undefined : value,lineStyle:{opacity:0}}
+  editFill(mark,fillDefault(),true,({pattern,opacity})=>{
+    savePreference('region-fill',JSON.stringify({pattern,opacity}))
+    selectTool('fill')
+  })
+}
+function editMarkFill(mark) {
+  const doc=session
+  editFill(mark,mark.regionFill ?? {...fillDefault(),color:mark.color},false,fill=>{
+    const current=marks.find(item=>item.id===mark.id)
+    if (session!==doc || current?.type!=='region') return
+    const next={...current}
+    mergeRegionFill(next,mark.regionFill,fill)
+    // Keep an outline as a visible anchor for any attached content.
+    if (!next.regionFill && next.lineStyle?.opacity===0) {
+      mergeLineStyle(next,next.lineStyle,{...next.lineStyle,opacity:undefined})
+    }
+    if (JSON.stringify(current)!==JSON.stringify(next)) change(marks.map(item=>item===current ? next : item))
+  })
+}
+const noteOnPlacement=()=>preference('region-attach-note','false')==='true'
+const setMarkupStyle=bindToolMenus(selectTool,editToolStyle,noteOnPlacement,
+  enabled=>savePreference('region-attach-note',String(enabled)))
 const cancelGesture=bindGestures({
-  viewer,getTool:()=>tool,getColor,lineDefault,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
+  viewer,getTool:()=>tool,getColor,lineDefault,fillDefault,noteOnPlacement,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
   startRecordingStroke(page,stamp) {
     if (!recording) return
     if (recording.page!==page || recording.start!==undefined && stamp-recording.start>86400000) {
@@ -421,7 +459,7 @@ let visit
 function renderVisit() {
   const target=visit.dest.target && viewer.marks.find(mark=>mark.id===visit.dest.target.id)
   const dest=target ? destinations.resolve({annotation:target.id}) : visit.dest.target ? null : visit.dest
-  $('visit-title').textContent=dest?.target ? titles[target.type]+' · Page '+dest.page : linkTitle(dest)
+  $('visit-title').textContent=dest?.target ? annotationTitle(target)+' · Page '+dest.page : linkTitle(dest)
   if (target) renderNoteText($('visit-text'),target,'',false)
   else $('visit-text').replaceChildren()
 }
@@ -491,10 +529,11 @@ function openNote(mark, marginSheet, details=false) {
   noteImages.edit(noteDraft)
   const comment = mark.type === 'comment'
   const noteTitle = mark.type === 'region' ? 'region note' : 'note'
-  $('note-title').textContent = comment ? 'Comment on passage' : existing ? 'Edit '+noteTitle : 'Add a '+noteTitle
+  $('note-title').textContent = comment ? 'Comment on passage' : existing && mark.type==='region' && !mark.text.trim() && !mark.images
+    ? 'Add a region note' : existing ? 'Edit '+noteTitle : 'Add a '+noteTitle
   $('passage-quote').textContent = comment ? quotedText(mark) : ''
   $('passage-quote').hidden = !comment
-  $('note-label').textContent = comment ? 'Comment' : 'Note'
+  $('note-label').textContent = comment ? 'Comment' : mark.type==='region' ? 'Note (optional)' : 'Note'
   $('note-save').textContent = comment ? 'Save comment' : 'Save note'
   $('note-delete').hidden = !existing
   $('note-delete').querySelector('span').textContent = comment ? 'Delete comment' : 'Delete '+noteTitle
@@ -525,7 +564,7 @@ $('note-delete').onclick=()=>{
 function insertReference(link) {
   const field=$('note-text'), dest=destinations.resolve(link)
   if (!dest?.target || !noteDraft) return
-  const label=field.value.slice(field.selectionStart,field.selectionEnd).trim().replace(/\s+/gu,' ') || titles[dest.target.type]+' on page '+dest.page
+  const label=field.value.slice(field.selectionStart,field.selectionEnd).trim().replace(/\s+/gu,' ') || annotationTitle(dest.target)+' on page '+dest.page
   const href=encodeURIComponent(link.annotation).replace(/[()]/g,c=>c==='('?'%28':'%29')
   const escaped=label.replace(/[\\[\]*_<!\x60&~]/g,c=>'\\'+c)
   const text='['+escaped+'](#annotation-'+href+')'
@@ -562,7 +601,7 @@ $('note-form').addEventListener('submit',e=>{
   e.preventDefault()
   const draft = draftContent()
   if (noteDraft?.pasting) { $('note-image-status').textContent='Wait for the image to finish loading.';return }
-  if(!draft.text.trim() && !noteDraft?.images?.length) { $('note-text').focus();return }
+  if(noteDraft?.mark.type!=='region' && !draft.text.trim() && !noteDraft?.images?.length) { $('note-text').focus();return }
   if(noteDraft?.session===session) {
     const original = noteDraft.mark
     const current = marks.find(m => m.id === original.id)
@@ -619,7 +658,7 @@ $('note-form').addEventListener('submit',e=>{
       }
       try {
         applyImageChanges(mark,original.images,noteDraft.images)
-        if (!mark.text.trim() && !mark.images) { $('note-image-status').textContent='Add text or an image to save this note.';return }
+        if (mark.type!=='region' && !mark.text.trim() && !mark.images) { $('note-image-status').textContent='Add text or an image to save this note.';return }
         const links=noteDraft.getLinks()
         if (links) applyLinkChanges(mark,original.links,links)
         if (!noteDraft.applyDiscussion(mark,current)) return
@@ -701,6 +740,7 @@ async function load(file,initial=[],ticket=beginImport()) {
     $('link-picker').close()
     noteImages.close()
     $('line-dialog').close()
+    $('fill-dialog').close()
     $('drawing-player').close()
     $('annotation-links-dialog').close()
     $('note-dialog').close()
@@ -942,7 +982,7 @@ $('page-layout').onchange = () => {
 }
 
 const mod=navigator.platform.includes('Mac')?'⌘':'Ctrl'
-for(const [action,key] of [['Select','V'],['Comment on selected text','C'],['Highlight','H'],['Draw','D'],['Note','N'],['Region','R'],['Erase annotation','E'],['Pin / unpin focused note','P'],['Show / hide workspace','W'],['Zoom in / out','+ / −'],['Fit to width','0'],['Previous / next page','← / →'],['Undo',mod+' + Z'],['Redo',mod+' + Shift + Z'],['Open PDF',mod+' + O'],['Export PDF',mod+' + S']]) {
+for(const [action,key] of [['Select','V'],['Comment on selected text','C'],['Highlight','H'],['Draw','D'],['Note','N'],['Region border','R'],['Erase annotation','E'],['Pin / unpin focused note','P'],['Show / hide workspace','W'],['Zoom in / out','+ / −'],['Fit to width','0'],['Previous / next page','← / →'],['Undo',mod+' + Z'],['Redo',mod+' + Shift + Z'],['Open PDF',mod+' + O'],['Export PDF',mod+' + S']]) {
   const dt=document.createElement('dt'), dd=document.createElement('dd')
   dt.textContent=action;dd.textContent=key;$('key-list').append(dt,dd)
 }

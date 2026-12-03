@@ -1,3 +1,4 @@
+import {enableNoteOnPlacement} from './region-notes.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
@@ -44,6 +45,7 @@ export async function checkRegionSnapshot(page,downloadAnnotations,importAnnotat
   await note.locator('#note-save').click()
   await paper.locator('polygon.region-edge').nth(1).waitFor()
   await page.locator('#undo').click()
+  await enableNoteOnPlacement(page)
   // An unsaved region can be copied without first writing a comment.
   await page.getByRole('button',{name:'Region shape',exact:true}).click()
   await page.getByRole('menuitemradio',{name:'Ellipse',exact:true}).click()

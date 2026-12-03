@@ -35,7 +35,11 @@
       <button class="tool" id="browse-recordings" data-icon="play" aria-haspopup="dialog" title="Choose a drawing recording to play" hidden>Recordings</button>
       <button class="tool" data-tool="note" data-icon="note" aria-pressed="false" title="Add a note (N)">Note</button>
       <div class="markup-tool">
-        <button class="tool" data-tool="region" data-icon="region" aria-pressed="false" title="Outline a region and attach a note (R)"><span id="region-name">Region</span></button>
+        <button class="tool" data-tool="fill" data-icon="fill" aria-pressed="false" title="Fill an area on the PDF"><span>Area fill</span></button>
+        <button class="markup-picker" data-icon="down" id="fill-shape" aria-label="Area fill shape" title="Choose fill shape or pattern" aria-haspopup="menu" popovertarget="fill-shape-menu"></button>
+      </div>
+      <div class="markup-tool">
+        <button class="tool" data-tool="region" data-icon="region" aria-pressed="false" title="Draw a region border (R)"><span>Region border</span></button>
         <button class="markup-picker" data-icon="down" id="region-shape" aria-label="Region shape" title="Choose region shape" aria-haspopup="menu" popovertarget="region-shape-menu"></button>
       </div>
       <div class="markup-tool">
@@ -149,6 +153,16 @@
       <button id="shortcuts" class="text-button" data-icon="keys" aria-label="Shortcuts" title="Shortcuts"><span>Shortcuts</span></button>
     </div>
   </footer>
+  <dialog id="fill-dialog" aria-labelledby="fill-title">
+    <form method="dialog" id="fill-form">
+      <div class="dialog-head"><h2 id="fill-title">Area fill style</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close fill style"></button></div>
+      <svg id="fill-preview" viewBox="0 0 240 64" role="img" aria-label="Fill style preview"></svg>
+      <label class="line-field">Fill pattern<select id="fill-pattern"></select></label>
+      <label class="line-field" id="fill-color-field">Fill color<input id="fill-color" type="color"></label>
+      <label class="line-field" for="fill-opacity">Opacity <output id="fill-percent" for="fill-opacity"></output><input id="fill-opacity" type="range" min="1" max="100" step="1"></label>
+      <div class="dialog-actions"><button type="button" class="text-button" id="fill-remove">Remove fill</button><button type="button" class="button" data-close>Cancel</button><button class="button primary" type="submit">Apply</button></div>
+    </form>
+  </dialog>
   <dialog id="line-dialog" aria-labelledby="line-title">
     <form method="dialog" id="line-form">
       <div class="dialog-head"><h2 id="line-title">Line style</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close line style"></button></div>

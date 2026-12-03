@@ -1,4 +1,4 @@
-import { titles } from './annotations.js'
+import { annotationTitle } from './annotations.js'
 import { noteStatus } from './mark-data.js'
 import { renderNoteText } from './note-format.js'
 import { commentByline } from './comment-details.js'
@@ -37,7 +37,7 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
     capture.hidden=note.type!=='region'
     const pinned = pinnedId !== null
     const last = note.passages?.at(-1)?.page ?? note.page
-    source.textContent = titles[note.type] + ' · ' + (note.page === last ? 'Page '+note.page : 'Pages '+note.page+'–'+last)
+    source.textContent = annotationTitle(note) + ' · ' + (note.page === last ? 'Page '+note.page : 'Pages '+note.page+'–'+last)
     const byline = commentByline(note)
     if (byline) source.append(' · '+byline)
     if (displayed !== note || (refreshLinks && note.links?.length)) {

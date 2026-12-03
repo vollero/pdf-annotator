@@ -51,7 +51,7 @@ export function bindLineEditor() {
     defaultOpacity=brush==='highlight' ? .32 : 1
     sample={id:'line-preview-mark',type:mark.type,color:mark.color,text:''}
     if (mark.type==='region') {
-      Object.assign(sample,{point:[.12,.15],size:[.76,.7],regionShape:mark.regionShape})
+      Object.assign(sample,{point:[.12,.15],size:[.76,.7],regionShape:mark.regionShape,regionFill:mark.regionFill})
       $('line-title').textContent='Region border style'
     } else {
       sample.points=[[.07,.72],[.24,.39],[.37,.32],[.55,.61],[.66,.68],[.77,.57],[.93,.25]]

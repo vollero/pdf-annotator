@@ -2,6 +2,14 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
 
+export async function enableNoteOnPlacement(page) {
+  const shape=page.getByRole('button',{name:'Region shape',exact:true})
+  await shape.click()
+  const attach=page.getByRole('menuitemcheckbox',{name:'Attach note on placement'})
+  if (await attach.isChecked()) await page.keyboard.press('Escape')
+  else await attach.click()
+}
+
 export async function checkRegionNotes(page, downloadAnnotations, importAnnotations) {
   const pdf = await PDFDocument.create()
   pdf.addPage([500,360]).drawText('Sample',{x:170,y:200,size:16})
@@ -22,7 +30,76 @@ export async function checkRegionNotes(page, downloadAnnotations, importAnnotati
   const paper = page.locator('.paper.current[data-ready="true"]')
   const textBox = await paper.getByText('Sample',{exact:true}).boundingBox()
   const cx = textBox.x+textBox.width/2, cy = textBox.y+textBox.height/2
-  await page.getByRole('button',{name:'Region',exact:true}).click()
+  const savedCard=page.locator('.card')
+  const more=()=>savedCard.locator('.more').click()
+  const editFill=async()=>{
+    await more()
+    await savedCard.getByRole('button',{name:'Fill style…'}).click()
+  }
+  await page.getByRole('button',{name:'Area fill',exact:true}).click()
+  await drag(cx-55,cy-30,110,60)
+  await savedCard.getByText('Area fill',{exact:true}).waitFor()
+  assert.ok(await page.locator('#note-dialog').isHidden())
+  assert.equal(await paper.locator('pattern').count(),1)
+  const [fill]=(await snapshot()).annotations
+  assert.equal(fill.regionFill.pattern,'diagonal')
+  assert.equal(fill.lineStyle.opacity,0)
+  await editFill()
+  await page.locator('#fill-pattern').selectOption('crosshatch')
+  await page.getByLabel('Fill color',{exact:true}).fill('#913334')
+  await page.locator('#fill-dialog').getByRole('button',{name:'Apply'}).click()
+  const [hatched]=(await snapshot()).annotations
+  assert.deepEqual(hatched.regionFill,{...fill.regionFill,pattern:'crosshatch',color:'#913334'})
+  assert.deepEqual(hatched.lineStyle,fill.lineStyle)
+  await savedCard.locator('.delete-mark').click()
+
+  const fillShapes=page.getByRole('button',{name:'Area fill shape',exact:true})
+  await fillShapes.click()
+  await page.getByRole('menuitemradio',{name:'Diamond',exact:true}).click()
+  await fillShapes.click()
+  await page.getByRole('menuitem',{name:'Fill style…'}).click()
+  await page.locator('#fill-pattern').selectOption('solid')
+  await page.locator('#fill-dialog').getByRole('button',{name:'Apply'}).click()
+  await drag(cx-55,cy-30,110,60)
+  const [solid]=(await snapshot()).annotations
+  assert.equal(solid.regionFill.pattern,'solid')
+  assert.equal(solid.regionShape,'diamond')
+  await savedCard.locator('.delete-mark').click()
+
+  await page.getByRole('button',{name:'Region border',exact:true}).click()
+  await drag(cx-55,cy-30,110,60)
+  await savedCard.getByText('Region border',{exact:true}).waitFor()
+  const [border]=(await snapshot()).annotations
+  assert.equal(border.regionShape,undefined)
+  assert.equal(border.regionFill,undefined)
+  assert.equal(border.text,'')
+  assert.ok(await page.locator('#note-dialog').isHidden())
+  await more()
+  await savedCard.getByRole('button',{name:'Add notebook'}).click()
+  await page.locator('#book-dialog').waitFor()
+  assert.equal(await page.locator('#book-title').textContent(),'Notebook on PDF page 1')
+  await page.locator('#book-close').click()
+  await savedCard.getByRole('button',{name:'Open notebook · 1 page'}).waitFor()
+  await more()
+  await savedCard.getByRole('button',{name:'Add note',exact:true}).click()
+  await page.locator('#note-text').fill('Review with notebook')
+  await page.locator('#note-save').click()
+  await savedCard.getByText('Review with notebook',{exact:true}).waitFor()
+  await more()
+  await savedCard.getByRole('button',{name:'Edit note',exact:true}).click()
+  await page.locator('#note-text').fill('')
+  await page.locator('#note-save').click()
+  await savedCard.getByText('Region border',{exact:true}).waitFor()
+  const portable=await downloadAnnotations(page)
+  assert.ok(portable.name.endsWith('.marginbook'))
+  await savedCard.locator('.delete-mark').click()
+  await importAnnotations(page,portable,'1 added, 0 updated')
+  await savedCard.getByRole('button',{name:'Open notebook · 1 page'}).waitFor()
+  assert.equal(await savedCard.locator('.card-body').getAttribute('data-id'),border.id)
+  await savedCard.locator('.delete-mark').click()
+
+  await enableNoteOnPlacement(page)
+  await page.getByRole('button',{name:'Region border',exact:true}).click()
   const editor = page.locator('#note-dialog')
   const region = paper.locator('.region-note')
   await page.mouse.click(cx,cy)

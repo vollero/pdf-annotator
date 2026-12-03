@@ -4,7 +4,7 @@ import { readFile,writeFile } from 'node:fs/promises'
 import { inflateSync } from 'node:zlib'
 import { PDFDocument, PDFName, PDFNumber, degrees } from 'pdf-lib'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
-import { exportDocument,unpack } from '../dist/src/pdf-annotations.js'
+import { exportDocument,snapshotOverlay,unpack } from '../dist/src/pdf-annotations.js'
 import { markupStrokes } from '../dist/src/markup.js'
 
 const opts={disableFontFace:true,isEvalSupported:false}
@@ -276,4 +276,57 @@ test('PDF appearances retain width, pattern, pressure and opacity on rotated pag
     }
     assert.deepEqual((await unpack(bytes)).marks,marks)
   } finally {await pdf.destroy()}
+})
+
+test('area fills render inside their shape in PDF exports and snapshots, independently of border opacity',async()=>{
+  const doc=await PDFDocument.create()
+  const marks=[]
+  for (const [i,angle] of [0,90,180,270].entries()) {
+    const page=doc.addPage([180,160])
+    page.setCropBox(11,17,144,120)
+    page.setRotation(degrees(angle))
+    page.node.set(PDFName.of('UserUnit'),PDFNumber.of(2))
+    marks.push({id:'fill'+i,page:i+1,type:'region',text:'',color:'#ff0000',point:[.125,.125],size:[.75,.75],
+      regionShape:'diamond',regionFill:{pattern:'diagonal',color:'#000000',opacity:.6},lineStyle:{opacity:0}})
+  }
+  const bytes=await doc.save(),source=await getDocument({...opts,data:bytes.slice()}).promise
+  const views=await Promise.all(marks.map(async m=>(await source.getPage(m.page)).getViewport({scale:1})))
+  const out=await exportDocument(bytes,marks,n=>views[n-1])
+  await source.destroy()
+  assert.deepEqual((await unpack(out)).marks,marks)
+  async function checkPixels(bytes,patterns) {
+    const pdf=await getDocument({...opts,data:bytes.slice()}).promise
+    try {
+      for (const [i,pattern] of patterns.entries()) {
+        const page=await pdf.getPage(i+1),viewport=page.getViewport({scale:1})
+        const {canvas,context}=pdf.canvasFactory.create(viewport.width,viewport.height)
+        await page.render({canvas,canvasContext:context,viewport}).promise
+        const {width:w,height:h}=canvas
+        const data=context.getImageData(0,0,w,h).data
+        const red=(x,y)=>data[(y*w+x)*4]
+        assert.equal(red(Math.ceil(.17*w),Math.ceil(.17*h)),255,'diamond corner stays clear')
+        const sx=Math.floor(w/2)-12,sy=Math.floor(h/2)-12
+        let hit=0,light=0,rising=0,falling=0
+        for (let y=sy;y<sy+24;y++) for (let x=sx;x<sx+24;x++) {
+          const value=red(x,y)
+          if (value<200) hit++
+          if (value>245) light++
+          rising+=Math.abs(value-red(x+1,y-1))
+          falling+=Math.abs(value-red(x+1,y+1))
+        }
+        assert.ok(hit>35,'interior fill is visible')
+        if (pattern==='solid') assert.equal(light,0)
+        else {
+          assert.ok(light>65,'paper is visible between hatch lines')
+          if (pattern==='diagonal') assert.ok(rising<falling*.5,'hatch rises from left to right on the displayed page')
+        }
+        assert.ok(Math.min(...Array.from({length:24},(_,j)=>red(sx+j,sy)))>=85,'fill respects its own opacity')
+      }
+    } finally {await pdf.destroy()}
+  }
+  await checkPixels(out,marks.map(m=>m.regionFill.pattern))
+  for (const pattern of ['solid','diagonal','crosshatch']) {
+    const mark={...marks[0],lineStyle:{width:4,opacity:.8},regionFill:{...marks[0].regionFill,pattern}}
+    await checkPixels(await snapshotOverlay([mark],240,200),[pattern])
+  }
 })

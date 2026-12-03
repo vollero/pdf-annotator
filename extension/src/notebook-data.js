@@ -1,4 +1,7 @@
 export const blankPage = (paper='grid') => ({paper,strokes:[]})
+export function notebookTitle(mark) {
+  return mark.text.trim() ? mark.text : 'Notebook on PDF page '+mark.page
+}
 export const pageLimit = 256
 const hash = s=>typeof s==='string' && /^[0-9a-f]{64}$/.test(s)
 const id = s=>typeof s==='string' && /^[a-zA-Z0-9._-]{1,128}$/.test(s)

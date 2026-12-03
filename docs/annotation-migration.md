@@ -6,6 +6,7 @@ Desktop Margin **0.9.0** and Android Margin **0.4.0** read formats 1–17, inclu
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
+| Area fill or region without text or images | 19 | Development build with area fills |
 | Custom drawing or region border style | 18 | Development build with line styles |
 | Pasted images in a note or passage comment | 17 | Desktop 0.9.0-rc.1 or Android 0.4.0-rc.1 |
 | Ellipse, triangle or diamond region, fine pencil, brush pen, or recorded drawing | 16 | Desktop 0.8.0 or Android 0.3.0 |
@@ -214,3 +215,11 @@ Margin fits images within 2,048 pixels per side and reduces large pictures to fi
 Drawings and region notes with a custom appearance carry a `lineStyle` object. For example, `{"pattern":"dashed","width":4,"opacity":0.5}` describes a four-point dashed line at 50% opacity. Omitted properties use the original instrument defaults. Pressure samples and drawing timings stay with the stroke, so its appearance follows it during replay.
 
 Install a build with format 18 support on both devices to transfer styled annotations. Desktop 0.9.0 and Android 0.4.0 accept formats through 17. Documents using only older features still export in the earliest format their annotations require. To share the visible result with any PDF reader, choose **Export PDF**.
+
+## Format 19 and region fills
+
+A region can stand alone, carry a typed note, or anchor a handwritten notebook. An outline with empty `text` and no images requires format 19. Existing outlines with text or images keep their earlier format unless they use a newer feature.
+
+An interior fill uses a separate `regionFill` field. For example, `{"pattern":"diagonal","color":"#b64432","opacity":0.55}` marks an area with red diagonal lines at 55% opacity. The other patterns are `crosshatch` and `solid`. The shape and page coordinates apply to both the border and the interior. The border retains its own `color` and `lineStyle`. A fill placed with **Area fill** starts with the border at zero opacity.
+
+Use **Export annotations** with a format 19 build on both devices. A notebook-only border travels in a `.marginbook` package with its pages and still checks the original PDF’s SHA-256. **Export PDF** shows the region appearance and typed comment. Use **Export notebooks** in the notebook editor for a printable copy of the handwritten pages.

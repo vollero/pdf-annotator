@@ -1,11 +1,13 @@
+import {isFillOnly,hatchLines,hatchSize,hatchWidth} from './region-fill.js'
 import {lineAppearance} from './line-style.js'
+import {annotationTitle} from './document-links.js'
 import {regionPolygons} from './drawing-data.js'
 import {inlineStroke,inkPath} from './notebook-ink.js'
 import { commentMarkerPoint, fitNotePoint, isNote, noteDimensions, noteStatus } from './mark-data.js'
 import { markupLabels, markupStrokes } from './markup.js'
 import { renderNoteText } from './note-format.js'
 
-export { titles, anchor } from './document-links.js'
+export { titles, annotationTitle, anchor } from './document-links.js'
 export const NS = 'http://www.w3.org/2000/svg'
 export function populateMarkupPicker(select, style = 'highlight', allowNoMarkup = false) {
   for (const [value,label] of Object.entries(markupLabels)) select.add(new Option(label,value))
@@ -16,6 +18,15 @@ export function shape(name, attrs) {
   const el = document.createElementNS(NS,name)
   for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value)
   return el
+}
+function regionShape(kind,w,h,stroke) {
+  const inset=stroke/2
+  if (kind==='ellipse') return shape('ellipse',{cx:w/2,cy:h/2,rx:(w-stroke)/2,ry:(h-stroke)/2})
+  if (kind) {
+    const points=regionPolygons[kind].map(([u,v])=>[inset+u*(w-stroke),inset+v*(h-stroke)].join(','))
+    return shape('polygon',{points:points.join(' '),'stroke-linejoin':'round'})
+  }
+  return shape('rect',{x:inset,y:inset,width:w-stroke,height:h-stroke})
 }
 let clipNumber=0
 export function paintMark(mark, width, height, interactive = false, part = mark, destinations) {
@@ -74,15 +85,9 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
     const [w,h] = noteDimensions(mark,width,height)
     if (mark.type === 'region') {
       marker.classList.add('region-note')
-      const {width:stroke,opacity,dash}=lineAppearance(mark,width,height)
-      const inset=stroke/2
-      let border
-      if (mark.regionShape==='ellipse') {
-        border=shape('ellipse',{cx:w/2,cy:h/2,rx:(w-stroke)/2,ry:(h-stroke)/2})
-      } else if (mark.regionShape) {
-        const points=regionPolygons[mark.regionShape].map(([u,v])=>[inset+u*(w-stroke),inset+v*(h-stroke)].join(','))
-        border=shape('polygon',{points:points.join(' '),'stroke-linejoin':'round'})
-      } else border=shape('rect',{x:inset,y:inset,width:w-stroke,height:h-stroke})
+      const {width:lineWidth,opacity,dash}=lineAppearance(mark,width,height)
+      const stroke=isFillOnly(mark) ? 0 : lineWidth
+      const border=regionShape(mark.regionShape,w,h,stroke)
       border.setAttribute('fill','none')
       border.setAttribute('stroke',mark.color)
       border.setAttribute('stroke-width',stroke)
@@ -93,6 +98,21 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
         edge.setAttribute('stroke','transparent')
         edge.setAttribute('stroke-width',Math.max(stroke,Math.min(8,w/3,h/3)))
         marker.append(edge)
+      }
+      if (mark.regionFill) {
+        const {pattern,color,opacity:alpha}=mark.regionFill
+        let paint=color
+        if (pattern!=='solid') {
+          const tile=shape('pattern',{id:'region-hatch-'+(++clipNumber),patternUnits:'userSpaceOnUse',width:hatchSize,height:hatchSize})
+          const d=hatchLines(pattern).map(([x,y,u,v])=>'M'+x+' '+y+'L'+u+' '+v).join(' ')
+          tile.append(shape('path',{d,stroke:color,'stroke-width':hatchWidth,fill:'none'}))
+          marker.prepend(tile)
+          paint='url(#'+tile.id+')'
+        }
+        const interior=regionShape(mark.regionShape,w,h,0)
+        interior.setAttribute('fill',paint)
+        interior.setAttribute('fill-opacity',alpha)
+        border.before(interior)
       }
       border.setAttribute('stroke-opacity',opacity)
       if (dash) {
@@ -139,7 +159,7 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
       }
       editTarget.setAttribute('tabindex','0')
       editTarget.setAttribute('role','button')
-      const label = mark.type === 'region' ? 'Edit region note' : mark.type === 'comment' ? 'Edit comment' : 'Edit note'
+      const label = mark.type === 'region' ? 'Edit '+annotationTitle(mark).toLowerCase() : mark.type === 'comment' ? 'Edit comment' : 'Edit note'
       editTarget.setAttribute('aria-label',label + ' on page ' + part.page + (status ? ' (' + status + ')' : ''))
       editTarget.setAttribute('aria-haspopup','dialog')
       editTarget.setAttribute('aria-keyshortcuts','P')

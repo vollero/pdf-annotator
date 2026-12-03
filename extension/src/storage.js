@@ -1,3 +1,4 @@
+import {mergeRegionFill} from './region-fill.js'
 import {mergeLineStyle} from './line-style.js'
 import {applyImageChanges} from './note-images.js'
 import { applyLinkChanges } from './document-links.js'
@@ -119,8 +120,11 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           if (updated.type === 'region') {
             updated.point = updated.point.map((v,i)=>Math.min(v,1-updated.size[i]))
           }
-          if (prior.text !== mark.text && (updated.type !== 'region' || mark.text.trim() || mark.images)) updated.text = mark.text
-          if (converted && updated.type === 'region' && !updated.text.trim()) updated.text = mark.text
+          if (prior.text !== mark.text) updated.text = mark.text
+          if (converted && updated.type==='note') delete updated.regionFill
+          else if (updated.type==='region' && mark.type==='region' && prior.regionFill!==mark.regionFill) {
+            mergeRegionFill(updated,prior.regionFill,mark.regionFill)
+          }
           if (converted && updated.type==='note') delete updated.lineStyle
           else if (updated.type===mark.type && prior.lineStyle!==mark.lineStyle) mergeLineStyle(updated,prior.lineStyle,mark.lineStyle)
           if (prior.color !== mark.color) updated.color = mark.color
@@ -179,7 +183,7 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           if (latest.images) updated.images=latest.images
           else delete updated.images
           applyImageChanges(updated,prior.images,mark.images)
-          if (!updated.text.trim() && !updated.images) throw Error('The note needs text or an image.')
+          if (updated.type!=='region' && !updated.text.trim() && !updated.images) throw Error('The note needs text or an image.')
         }
         if (prior && compatibleMarkTypes(latest,mark) && (prior.links || latest.links || mark.links)) {
           const updated=merged.get(mark.id)

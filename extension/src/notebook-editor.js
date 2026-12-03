@@ -1,7 +1,7 @@
 import {privateWindow} from './platform.js'
 import {notebookPen} from './notebook-pen.js'
 import {bindPenNavigation} from './pen-navigation.js'
-import {blankPage,checkPage,inside,nextRef,pageHash,pageLimit} from './notebook-data.js'
+import {notebookTitle,blankPage,checkPage,inside,nextRef,pageHash,pageLimit} from './notebook-data.js'
 import {inkPath,paperLines,W,H} from './notebook-ink.js'
 const $=id=>document.getElementById('book-'+id)
 const clamp=n=>Math.min(1,Math.max(0,n))
@@ -36,7 +36,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
   const live=()=>current().doc===doc && current().marks.find(m=>m.id===book?.id)
   const position=()=>book.notebook.findIndex(r=>r.id===pageId)
   function nav() {
-    $('title').textContent=book.text
+    $('title').textContent=notebookTitle(book)
     $('position').textContent=(position()+1)+' / '+book.notebook.length
     $('index').value=position()+1; $('index').max=book.notebook.length
     $('paper').value=data.paper
@@ -213,7 +213,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
   $('retry').onclick=()=>{if(failure)save(data)}
   async function print(books,getBlob=doc.books.get) {
     const {printNotebooks}=await import('./notebook-pdf.js')
-    await saveFile(await printNotebooks(books,doc.file.name,getBlob),books[0].text.slice(0,60).replace(/[^\p{L}\p{N} -]/gu,'_')+'-notes.pdf')
+    await saveFile(await printNotebooks(books,doc.file.name,getBlob),notebookTitle(books[0]).slice(0,60).replace(/[^\p{L}\p{N} -]/gu,'_')+'-notes.pdf')
   }
   $('print-page').onclick=()=>print([{...book,startPage:position()+1,pageCount:book.notebook.length,notebook:[{rev:'current'}]}],()=>new Blob([JSON.stringify(data)])).catch(e=>notify(e.message))
   $('print').onclick=()=>action(async()=>{
@@ -233,13 +233,20 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
     const token=++epoch
     readOnly=historical;dialog.classList.toggle('historical',historical)
     doc=current().doc;book=mark;histories=new Map();failure=null;clipboard=[]
-    if(!book.notebook) {const rev=await store(blankPage());await publish([nextRef(null,rev)])}
+    if (!book.notebook) {
+      const rev=await store(blankPage())
+      if (token!==epoch || doc!==current().doc) return
+      const latest=live()
+      if (!latest) return
+      if (latest.notebook) book=latest
+      else await publish([nextRef(null,rev)])
+    }
     if(token!==epoch || doc!==current().doc || (!readOnly && !live()))return
     let last
     if(!readOnly && !doc.privateWindow)try{last=localStorage.getItem('margin.book.'+doc.file.id+'.'+book.id)}catch{}
     await loadPage(book.notebook.find(r=>r.id===last)?.id ?? book.notebook[0].id)
     if(token!==epoch || doc!==current().doc || (!readOnly && !live()))return
-    $('exports').replaceChildren(...(readOnly?[book]:current().marks).filter(m=>m.notebook).map(m=>new Option(m.text,m.id,false,m.id===book.id)))
+    $('exports').replaceChildren(...(readOnly?[book]:current().marks).filter(m=>m.notebook).map(m=>new Option(notebookTitle(m),m.id,false,m.id===book.id)))
     $('status').classList.remove('error');$('status').textContent=readOnly?'Recorded draft · read only':'';dialog.showModal()
     if(globalThis.MarginAndroid && !readOnly)try {localStorage.setItem('margin.open-notebook.'+doc.file.id,book.id)}catch{}
     const pdfPage=await current().pdf.getPage(book.page)

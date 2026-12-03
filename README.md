@@ -89,7 +89,7 @@ On your first launch from a new tab, Margin opens *Reading the Alps*. It already
 
 - **From your computer.** Click **Open PDF** in the editor or drag a PDF onto the page.
 - **From a website.** While viewing a PDF whose address path ends in `.pdf`, click Margin in the browser toolbar or Extensions menu. It opens that document in a new editor tab. Margin requests the clicked address without cookies. Remote PDFs opened this way require HTTPS. For an HTTP-only site, save a copy and choose **Open PDF**. If the browser opens the sample instead, or the site requires a login, redirects, or blocks the request, save the PDF from its viewer and choose **Open PDF**.
-- **On a scanned page,** use **Region** to attach a note to an area, **Draw** for freehand marks, or choose **Highlight** and drag from a blank spot to mark a rectangular area.
+- **On a scanned page,** use **Region border** to attach a note to an area, **Draw** for freehand marks, or choose **Highlight** and drag from a blank spot to mark a rectangular area.
 
 Margin accepts PDFs up to **64 MiB** and **3,000 pages**. If a scanned page exceeds the image limit (32 megapixels), open a lower-resolution copy.
 
@@ -208,17 +208,25 @@ You can right-click a Margin mark in **Select** mode to open its preview. Choose
 
 The pin lasts for the current PDF in this tab. Reloading, opening another PDF, or deleting the pinned note clears it.
 
-## Attach a note to a region
+## Mark an area with a fill
 
-1. Choose **Region** (or press **R**). Use the arrow beside it to choose **Rectangle**, **Ellipse**, **Triangle**, or **Diamond**. Drag across a figure or passage to fit the outline to it, or click once to place a small outline of the selected shape.
-2. Write your note and choose **Save note**. Select **Track as action** if you want a checkbox for the task. The note appears under **Annotations** as a **Region note**.
-3. Switch to **Select**. Click the outline to edit the note, drag an edge to move it, or drag its lower-right grip to resize it. The middle stays clear for reading and selecting text. With the outline focused, **Shift + an arrow key** resizes it. **Esc** cancels a drag and **Undo** reverses a saved change.
+**Area fill** and **Region border** are available in the development build. Desktop 0.9.0 and Android 0.4.0 use **Region** to outline an area and open its note editor.
 
-**Export PDF** includes the outline and its comment so someone can review them in a PDF reader. To send only the annotations, choose **Export annotations**. The recipient can import them with the same PDF in Margin.
+1. Choose **Area fill** and drag over the PDF. The default diagonal lines can mark a proposed deletion. The original text stays readable, selectable, and present in the exported PDF.
+2. Open the arrow beside **Area fill** to choose a rectangle, ellipse, triangle, or diamond. Choose **Fill style…** for **Diagonal lines**, **Crosshatch**, or **Solid**, then adjust **Opacity**. The toolbar palette supplies the color for new fills.
+3. To change one saved fill, open its **… → Fill style…** in **Annotations**. You can change its color, pattern, or opacity. **Border style…** controls the outline independently.
+
+## Outline a region and optionally attach notes
+
+1. Choose **Region border** (or press **R**). Use the arrow beside it to choose **Rectangle**, **Ellipse**, **Triangle**, or **Diamond**. Drag across a figure or passage to fit the outline to it, or click once to place a small outline of the selected shape.
+2. The outline is saved as soon as you release it. In **Annotations**, open its **…** menu. Choose **Add note** for a typed comment or **Add notebook** for handwritten pages. You can use either or both, and add or clear the typed comment later. For a series of annotated borders, turn on **Attach note on placement** in the **Region border** dropdown.
+3. Switch to **Select**. Click the outline to open its notebook or note editor, drag an edge to move it, or drag its lower-right grip to resize it. The middle stays clear for reading and selecting text. With the outline focused, **Shift + an arrow key** resizes it. **Esc** cancels a drag and **Undo** reverses a saved change.
+
+**Export PDF** shows the fill, outline and typed comment in PDF readers. To transfer editable regions and all their handwritten pages, choose **Export annotations** and import the resulting file alongside the same original PDF. Documents with notebooks produce a single `.marginbook` package. [Annotation migration guide](docs/annotation-migration.md#format-19-and-region-fills)
 
 ## Style a drawing or region border
 
-1. Choose a pencil from the **Draw** dropdown, then reopen the dropdown and choose **Stroke style…**. For a region, open the **Region** dropdown and choose **Border style…**.
+1. Choose a pencil from the **Draw** dropdown, then reopen the dropdown and choose **Stroke style…**. For a region, open the **Region border** dropdown and choose **Border style…**.
 2. Select **Solid**, **Dashed**, **Dotted**, or **Dash-dot**. Set **Line width** in PDF points (0.5–24), or leave it empty for the instrument’s automatic width. On very small regions, the border narrows to fit inside the selection. Drag **Opacity** from transparent (0%) to opaque (100%). The preview shows the result before you choose **Apply**.
 3. Draw on the PDF or place a region. Each pencil remembers its own settings on this device. The region shapes share one border style. **Tool defaults** followed by **Apply** restores the original appearance.
 
@@ -226,7 +234,7 @@ To restyle a drawing or region already on the page, open its **…** menu in **A
 
 ## Copy a picture from a PDF region
 
-1. Choose **Snapshot** (the camera) and drag across the part of the page you want to copy. To change the outline, open the arrow beside **Snapshot** and choose a rectangle, ellipse, triangle, or diamond. Snapshot remembers its shape separately from **Region**.
+1. Choose **Snapshot** (the camera) and drag across the part of the page you want to copy. To change the outline, open the arrow beside **Snapshot** and choose a rectangle, ellipse, triangle, or diamond. Snapshot remembers its shape separately from **Region border**.
 2. In the preview, choose **Copy image** and paste into a note, slide, email, or image editor. **Save PNG** downloads the same picture. Closing the preview leaves the document as it was.
 3. To keep the picture on the page, choose **Create region note**, optionally add a caption, and choose **Save note**. To paste into an existing note or comment, click its text field and press **Ctrl+V** (**⌘V** on Mac), or choose **Paste image**, then save.
 
@@ -248,7 +256,7 @@ Each stroke stays individually editable. **Export annotations** carries the reco
 ## Convert a point note or region note
 
 1. In **Annotations**, find the note you want to change and open its **…** menu. Choose **Convert to region note** to outline the part of the page your comment describes.
-2. An expanded point note becomes an outline the size of its text box. A compact marker starts with the same small rectangle you get by clicking **Region** once. The outline starts at the marker’s upper-left corner and shifts inward when it needs room at a page edge. In **Select** mode, drag the border to move it or the lower-right grip to resize it.
+2. An expanded point note becomes an outline the size of its text box. A compact marker starts with the same small rectangle you get by clicking **Region border** once. The outline starts at the marker’s upper-left corner and shifts inward when it needs room at a page edge. In **Select** mode, drag the border to move it or the lower-right grip to resize it.
 3. To collapse a region into a compact marker, open the same menu and choose **Convert to point note**. To recover the exact previous shape, size and position, click **Undo**.
 
 The note keeps its text, color, page and action status. **Export PDF** shows the new shape. **Export annotations** keeps the same annotation ID, so importing the JSON onto the same PDF updates the existing note.
@@ -307,7 +315,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 2. Read the quotation above the editor, write your comment, and click **Save comment**. Select **Track as action** if you want a checkbox. For a passage that crosses a page break, use **Continuous scrolling** and select across both pages.
 3. The **Annotations** panel shows a quotation preview and your comment on one card. Click the card to return to the passage. To read the full quote or edit your comment, click the note marker beside the passage or choose **… → Edit comment**. Search matches both the full quote and your words.
 
-**Export PDF** places your comment and its text markup on each selected page. Reopening it in Margin restores one editable comment. **Export annotations** also keeps the quotation, page positions, comment, and action status together. For a scanned page without selectable text, use **Region** to outline an area or **Note** to comment at a point.
+**Export PDF** places your comment and its text markup on each selected page. Reopening it in Margin restores one editable comment. **Export annotations** also keeps the quotation, page positions, comment, and action status together. For a scanned page without selectable text, use **Region border** to outline an area or **Note** to comment at a point.
 
 ## Tag comments and add an author
 
@@ -400,7 +408,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.9.0** and Android **0.4.0** read formats 1–17, including existing notebooks, recorded drawings, and notes with pasted images. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.9.0** and Android **0.4.0** read formats 1–17, including existing notebooks, recorded drawings, and notes with pasted images. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. Area fills and regions without text or images require a build with format 19 support. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)

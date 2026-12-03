@@ -9,7 +9,7 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
   function redraw(draft) {
     $('note-images').replaceChildren()
     const images=draft.images ?? []
-    field.required=!images.length
+    field.required=draft.mark.type!=='region' && !images.length
     for (const [i,png] of images.entries()) {
       const row=document.createElement('li'), img=document.createElement('img'), remove=document.createElement('button')
       img.src=imageUrl(png); img.alt='Attached image '+(i+1)

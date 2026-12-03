@@ -1,3 +1,4 @@
+import {hatchLines,hatchSize,hatchWidth} from './region-fill.js'
 import {lineAppearance} from './line-style.js'
 import {regionPolygons} from './drawing-data.js'
 import { linkTitle, resolveLink } from './document-links.js'
@@ -157,25 +158,48 @@ async function appearance(doc, mark, viewport, noteFont) {
     pad=strokeWidth/2
   } else if (mark.type==='region') {
     const [w,h]=noteDimensions(mark,width,height)
-    const [x,y]=mark.point, weight=line.width
-    const pt=(u,v)=>pdfPoint(x*width+weight/2+u*(w-weight),y*height+weight/2+v*(h-weight))
+    const [x,y]=mark.point
+    const toPage=(u,v,inset)=>pdfPoint(x*width+inset+u*(w-2*inset),y*height+inset+v*(h-2*inset))
     points.push(normalized([x,y]),normalized([x+mark.size[0],y+mark.size[1]]))
-    ops=rgb+' RG\n'+strokeSettings
-    if (mark.regionShape==='ellipse') {
+    const corners=regionPolygons[mark.regionShape] ?? [[0,0],[1,0],[1,1],[0,1]]
+    const vertices=inset=>corners.map(([u,v])=>toPage(u,v,inset))
+    const inset=line.opacity===0 ? 0 : line.width/2
+    function outline(inset) {
+      if (mark.regionShape!=='ellipse') return path(vertices(inset))+'\nh'
+      const pt=(u,v)=>toPage(u,v,inset)
       const k=.5522847498307936/2
-      ops+=command(pt(1,.5),'m')+'\n'
+      let curve=command(pt(1,.5),'m')+'\n'
       for (const [a,b,c] of [
         [[1,.5+k],[.5+k,1],[.5,1]], [[.5-k,1],[0,.5+k],[0,.5]],
         [[0,.5-k],[.5-k,0],[.5,0]], [[.5+k,0],[1,.5-k],[1,.5]]
-      ]) ops+=[...pt(...a),...pt(...b),...pt(...c)].map(num).join(' ')+' c\n'
-      fields={Subtype:'Circle'}
-    } else {
-      const vertices=(regionPolygons[mark.regionShape] ?? [[0,0],[1,0],[1,1],[0,1]]).map(([u,v])=>pt(u,v))
-      ops+=vertices.map((p,i)=>command(p,i?'l':'m')).join('\n')+'\n'
-      fields=mark.regionShape ? {Subtype:'Polygon',Vertices:vertices.flat()} : {Subtype:'Square'}
+      ]) curve+=[...pt(...a),...pt(...b),...pt(...c)].map(num).join(' ')+' c\n'
+      return curve+'h'
     }
-    ops+='h S'
-    fields.BS=borderStyle
+    fields=mark.regionShape==='ellipse' ? {Subtype:'Circle'} :
+      mark.regionShape ? {Subtype:'Polygon',Vertices:vertices(inset).flat()} : {Subtype:'Square'}
+    ops=''
+    if (mark.regionFill) {
+      const {pattern,color,opacity}=mark.regionFill
+      const fillRGB=color.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)/255)
+      const tint=fillRGB.map(num).join(' ')
+      resources.ExtGState={FillGS:{Type:'ExtGState',ca:opacity,CA:opacity}}
+      let paint=tint+' rg'
+      if (pattern==='solid') fields.IC=fillRGB
+      else {
+        const [ox,oy]=normalized([x,y])
+        const [ax,ay]=pdfPoint(x*width+1,y*height),[bx,by]=pdfPoint(x*width,y*height+1)
+        const tile=hatchLines(pattern).map(([sx,sy,ex,ey])=>sx+' '+sy+' m '+ex+' '+ey+' l').join('\n')
+        const stream=doc.context.flateStream(tint+' RG '+hatchWidth+' w\n'+tile+'\nS',{
+          Type:'Pattern',PatternType:1,PaintType:1,TilingType:1,BBox:[0,0,hatchSize,hatchSize],
+          XStep:hatchSize,YStep:hatchSize,Matrix:[ax-ox,ay-oy,bx-ox,by-oy,ox,oy],Resources:{}
+        })
+        resources.Pattern={Hatch:doc.context.register(stream)}
+        paint='/Pattern cs /Hatch scn'
+      }
+      ops='q /FillGS gs '+paint+'\n'+outline(0)+' f Q\n'
+    }
+    if (line.opacity>0) ops+=rgb+' RG\n'+strokeSettings+outline(inset)+' S'
+    fields.BS=line.opacity===0 ? {W:0} : borderStyle
   } else if (mark.size) {
     const [w,h] = noteDimensions(mark,width,height)
     const [x,y] = fitNotePoint(mark.point,width,height,mark)
@@ -223,10 +247,10 @@ async function appearance(doc, mark, viewport, noteFont) {
   const multiply=fields.Subtype==='Highlight' || mark.ink?.brush==='highlight'
   const opacity=line?.opacity ?? (multiply ? .48 : 1)
   if (opacity!==1 || multiply) {
-    resources.ExtGState={GS:{Type:'ExtGState',ca:opacity,CA:opacity,...(multiply ? {BM:'Multiply'} : {})}}
-    fields.CA=opacity
+    resources.ExtGState={...resources.ExtGState,GS:{Type:'ExtGState',ca:opacity,CA:opacity,...(multiply ? {BM:'Multiply'} : {})}}
+    if (!mark.regionFill) fields.CA=opacity
   }
-  const stream=doc.context.flateStream('q\n'+(resources.ExtGState ? '/GS gs\n' : '')+ops+'\nQ',{
+  const stream=doc.context.flateStream('q\n'+(resources.ExtGState?.GS ? '/GS gs\n' : '')+ops+'\nQ',{
     Type:'XObject',Subtype:'Form',FormType:1,BBox:rect,Resources:resources
   })
   return {...fields,Rect:rect,C:color,AP:{N:doc.context.register(stream)}}

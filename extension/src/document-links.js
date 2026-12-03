@@ -1,6 +1,14 @@
+import {isFillOnly} from './region-fill.js'
 import { validLabel } from './comment-details.js'
 
 export const titles = { highlight: 'Highlight', draw: 'Drawing', note: 'Note', region: 'Region note', comment: 'Passage comment' }
+export function annotationTitle(mark) {
+  if (mark.type==='region') {
+    if (isFillOnly(mark)) return 'Area fill'
+    if (!mark.text.trim() && !mark.images) return 'Region border'
+  }
+  return titles[mark.type]
+}
 export const maxLinks = 64
 
 export function anchor(part) {
@@ -66,7 +74,7 @@ export function linkTitle(destination) {
   const {target,page,point,label}=destination
   if (target) {
     const snippet=(target.text || target.passages?.[0].quote || '').replace(/\s+/g,' ').trim().slice(0,90)
-    return [titles[target.type],'page '+page,snippet].filter(Boolean).join(' · ')
+    return [annotationTitle(target),'page '+page,snippet].filter(Boolean).join(' · ')
   }
   const position=point.map(n=>Number((n*100).toFixed(1))+'%').join(', ')
   return (label || 'PDF point')+' · page '+page+' ('+position+')'

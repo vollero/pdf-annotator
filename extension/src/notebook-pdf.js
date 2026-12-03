@@ -1,3 +1,4 @@
+import {notebookTitle} from './notebook-data.js'
 import {W,H,inkPath,paperLines} from './notebook-ink.js'
 import {PDFDocument,rgb} from '../vendor/pdf-lib.mjs'
 export async function printNotebooks(books,source,getBlob) {
@@ -12,7 +13,7 @@ export async function printNotebooks(books,source,getBlob) {
       const canvas=document.createElement('canvas')
       canvas.width=1190;canvas.height=70
       const ctx=canvas.getContext('2d');ctx.scale(2,2)
-      ctx.font='bold 14px sans-serif';ctx.fillText(book.text,0,14,W)
+      ctx.font='bold 14px sans-serif';ctx.fillText(notebookTitle(book),0,14,W)
       ctx.font='10px sans-serif';ctx.fillText(source+' · PDF page '+book.page+' · Notebook '+(i+(book.startPage??1))+' / '+(book.pageCount??book.notebook.length),0,30,W)
       const heading=await pdf.embedPng(canvas.toDataURL())
       page.drawImage(heading,{x:16,y:H+22,width:W,height:35})

@@ -49,3 +49,18 @@ test('pressure affects vector geometry, including a handwritten dot',()=>{
   assert.notEqual(inkPath(s),inkPath({...s,points:[[.4,.4,.9]]}))
   assert.throws(()=>checkPage({...blankPage(),strokes:[{...s,id:'a',color:'#dd0055',points:[[1,1,3]]}]}))
 })
+
+test('a region can migrate handwritten pages before a typed note is attached',async()=>{
+  const page=blankPage('ruled')
+  page.strokes.push({id:'s',tool:'pen',color:'#114477',width:.003,points:[[.2,.3,.5]]})
+  const rev=await pageHash(page)
+  const region={...note,type:'region',text:'',size:[.3,.12],notebook:[nextRef(null,rev)]}
+  const header=exportAnnotations(sha,1,[region])
+  assert.equal(JSON.parse(await header.text()).version,19)
+  const file=await exportBooks(header,[region],()=>new Blob([JSON.stringify(page)]))
+  let received
+  const {marks}=await readBooks(file,sha,1,entries=>{received=entries})
+  assert.deepEqual(marks,[region])
+  assert.equal(received.length,1)
+  assert.deepEqual(JSON.parse(await received[0][1].text()),page)
+})

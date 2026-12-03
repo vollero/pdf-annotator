@@ -22,11 +22,13 @@ The development package uses the ID `io.github.vollero.margin.dev`. CI can sign 
 
 ## Draw and replay directly on the PDF
 
-Use the arrow beside **Region** to select a rectangle, ellipse, triangle, or diamond. Drag its bounds with the pen, enter a note, then tap **Save note**.
+In the development build, **Area fill** and **Region border** each offer a rectangle, ellipse, triangle, or diamond. Use the arrow beside the tool to choose the shape, then drag with the pen. **Area fill → Fill style…** offers diagonal lines for proposed deletions, crosshatching, and solid fill. **Region border** saves an outline when you lift the pen. Open its **…** menu in **Annotations** to add a typed note or a handwritten notebook at any time.
+
+In the 0.4.0 release, choose **Region**, drag the outline, enter a note and tap **Save note**.
 
 Use the arrow beside **Draw** to choose a pen, fine pencil, pressure-sensitive brush pen, or translucent highlighter. To show the order of steps in a derivation, tap **Record drawing**, write on the page, then tap **Stop recording**. Tap **Recordings** beside the record button, choose the page and recording, then tap **Play**. Pause or drag the slider to revisit a step. Annotations exported to desktop Margin 0.8.0 or later retain the recording. [Drawing and replay guide](../README.md#draw-and-replay-a-derivation)
 
-For pressure-sensitive strokes, choose a pencil under **Draw**, then open **Draw → Stroke style…** to adjust the pattern, width, and opacity. Use **Region → Border style…** for outlines. [Line style guide](../README.md#style-a-drawing-or-region-border)
+For pressure-sensitive strokes, choose a pencil under **Draw**, then open **Draw → Stroke style…** to adjust the pattern, width, and opacity. Use **Region border → Border style…** for outlines. [Line style guide](../README.md#style-a-drawing-or-region-border)
 
 Tap the **Snapshot** camera in the toolbar and drag over the PDF. Use its arrow to pick the capture shape. Tap **Copy image** to paste the PNG into another app, or **Create region note** to attach it to the page. Use **Paste image** inside another note and save it to keep a second copy. [Snapshot guide](../README.md#copy-a-picture-from-a-pdf-region)
 
@@ -36,8 +38,8 @@ Choose **Erase** in the PDF toolbar, then tap the highlight, drawing, note marke
 
 ## Start a handwritten notebook
 
-1. Tap **Note** and then the relevant spot on the PDF. For an equation or figure, choose **Region** and drag an outline. For a passage, use **Select**, select the text, and choose **Comment**.
-2. Enter a title, for example *Derivation of the boundary condition*. Add an author or tags if useful, then tap **Save and open notebook**. You can also open a previously saved note and give it a notebook.
+1. Tap **Note** and then the relevant spot on the PDF. For an equation or figure in the development build, drag a **Region border** and choose **… → Add notebook** on its annotation card to start writing immediately. For a passage, use **Select**, select the text, and choose **Comment**.
+2. From the note editor, enter a title, for example *Derivation of the boundary condition*. Add an author or tags if useful, then tap **Save and open notebook**. You can also open a previously saved note and give it a notebook.
 3. In landscape, the source page and its marked location appear beside the writing surface. Adjust **Source width** or the writing **Zoom**. Portrait gives the notebook the available width. **Go to source** returns to the marked passage or location.
 4. Write with the pen. Select a color or line width. **Highlighter** uses translucent ink. **Stroke eraser** removes a whole stroke. With **Finger ink** off, use fingers to pan and pinch the writing area. Turn it on to write with a finger. On a desktop, use the mouse or a stylus.
 5. Wait for **Page saved** before closing the app. Return through the annotation’s **Open notebook** button. The app remembers the last notebook page. **Title and tags** opens the linked comment, where you can edit its details.

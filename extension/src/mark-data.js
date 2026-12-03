@@ -1,3 +1,4 @@
+import {validRegionFill} from './region-fill.js'
 import {validLineStyle} from './line-style.js'
 import {validImages} from './note-images.js'
 import {drawingBrushes,regionPolygons,validRecording} from './drawing-data.js'
@@ -64,6 +65,7 @@ export function convertPageNote(mark,width,height) {
     converted.type = 'note'
     delete converted.size
     delete converted.regionShape
+    delete converted.regionFill
     delete converted.lineStyle
   }
   converted.point = fitNotePoint(mark.point,width,height,converted)
@@ -96,6 +98,10 @@ export function readMark(raw, page, pages = maxPages) {
   if (Object.hasOwn(raw,'notebook')) {
     if (!isNote(mark) || !validRefs(raw.notebook)) return
     mark.notebook=raw.notebook
+  }
+  if (Object.hasOwn(raw,'regionFill')) {
+    if (type!=='region' || !validRegionFill(raw.regionFill)) return
+    mark.regionFill=raw.regionFill
   }
   if (Object.hasOwn(raw,'lineStyle')) {
     if ((type!=='draw' && type!=='region') || !validLineStyle(raw.lineStyle)) return
@@ -159,7 +165,7 @@ export function readMark(raw, page, pages = maxPages) {
     if (Object.hasOwn(raw,'done') && typeof raw.done !== 'boolean') return
     if (type !== 'comment') {
       if (!point(raw.point)) return
-      if (type === 'region' && (!mark.size || (!text.trim() && !mark.images) ||
+      if (type === 'region' && (!mark.size ||
           raw.point.some((value,i)=>value+mark.size[i]>1+Number.EPSILON))) return
       mark.point = raw.point
     } else {
