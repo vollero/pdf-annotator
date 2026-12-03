@@ -32,6 +32,8 @@ export async function checkTextMarkup(page, downloadAnnotations, importAnnotatio
   assert.equal(await highlight.getAttribute('aria-checked'),'true')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
+  assert.equal(await page.locator('#tool-style-name').textContent(),'Solid underline')
+  assert.equal(await page.locator('#sheets').getAttribute('data-tool'),'highlight')
   const box = await run(first).boundingBox()
   await page.mouse.move(box.x+1,box.y+box.height/2)
   await page.mouse.down()

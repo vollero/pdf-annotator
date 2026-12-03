@@ -64,15 +64,20 @@ export function bindToolMenus(selectTool) {
       menu.style.left=Math.max(6,Math.min(anchor.left,innerWidth-menu.offsetWidth-6))+'px'
       menu.style.top=Math.max(6,Math.min(anchor.bottom+5,innerHeight-menu.offsetHeight-6))+'px'
     }
-    menu.addEventListener('toggle',()=>{
-      if (!menu.matches(':popover-open')) return
+    function open() {
+      menu.showPopover({source:trigger})
       place()
       buttons.find(item=>item.value===trigger.value).focus({preventScroll:true})
-    })
+    }
+    trigger.onclick=event=>{
+      event.preventDefault()
+      if (menu.matches(':popover-open')) menu.hidePopover()
+      else open()
+    }
     trigger.onkeydown=event=>{
       if (event.key==='ArrowDown' || event.key==='ArrowUp') {
         event.preventDefault()
-        menu.showPopover()
+        open()
       }
     }
     menu.onkeydown=event=>{
