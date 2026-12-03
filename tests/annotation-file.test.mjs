@@ -170,7 +170,7 @@ test('conversion uses the displayed footprint and migrates the same annotation i
 
 test('invalid or oversized packages are rejected as a whole', async () => {
   for (const patch of [
-    {format:'workspace'}, {version:18}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
+    {format:'workspace'}, {version:19}, {documentSha256:'unknown'}, {pdfBytes:[]}, {annotations:{}},
     {annotations:[drawing,drawing]}, {annotations:[drawing,{...sample[0],page:4}]},
     {annotations:[{...drawing,points:[[1.1,1],[0,0]]}]}, {annotations:[{...drawing,attachment:'x'}]},
     {annotations:Array(2001).fill(drawing)}
@@ -355,4 +355,21 @@ test('pasted PNG images round-trip alone or with text and require format 17',asy
     await assert.rejects(read({annotations:[{...note,images}]}),/Invalid/)
   }
   await assert.rejects(read({annotations:[{...drawing,images:[png]}]}),/Invalid/)
+})
+
+test('custom line styles require format 18 and are limited to drawings and region borders',async()=>{
+  const region={type:'region',id:'styled-region',page:1,point:[.1,.2],size:[.3,.4],text:'Area',color:'#112233'}
+  const lineStyle={pattern:'dash-dot',width:4.5,opacity:0}
+  const marks=[{...drawing,lineStyle},{...region,lineStyle:{opacity:1}}]
+  const data=JSON.parse(await file(...marks).text())
+  const read=patch=>readAnnotations(new Blob([JSON.stringify({...data,...patch})]),hash,3)
+  assert.equal(data.version,18)
+  assert.deepEqual(await read({}),marks)
+  assert.equal(convertPageNote(marks[1],500,600).lineStyle,undefined)
+  await assert.rejects(read({version:17}),/Invalid/)
+  for (const style of [null,[],{},{pattern:'zigzag'},{width:0},{width:25},{width:'4'},{opacity:-1},{opacity:2},{dash:[3,2]}]) {
+    await assert.rejects(read({annotations:[{...drawing,lineStyle:style}]}),/Invalid/)
+  }
+  await assert.rejects(read({annotations:[{...sample.find(m=>m.type==='note'),lineStyle}]}),/Invalid/)
+  assert.equal(JSON.parse(await file(region).text()).version,6)
 })

@@ -1,3 +1,4 @@
+import {mergeLineStyle} from './line-style.js'
 import {applyImageChanges} from './note-images.js'
 import { applyLinkChanges } from './document-links.js'
 import {mergePages,pageHash} from './notebook-data.js'
@@ -120,6 +121,8 @@ export async function writeChanges(id, before, after, beforeSets = initialSets, 
           }
           if (prior.text !== mark.text && (updated.type !== 'region' || mark.text.trim() || mark.images)) updated.text = mark.text
           if (converted && updated.type === 'region' && !updated.text.trim()) updated.text = mark.text
+          if (converted && updated.type==='note') delete updated.lineStyle
+          else if (updated.type===mark.type && prior.lineStyle!==mark.lineStyle) mergeLineStyle(updated,prior.lineStyle,mark.lineStyle)
           if (prior.color !== mark.color) updated.color = mark.color
           if (prior.author !== mark.author) {
             if (mark.author) updated.author = mark.author

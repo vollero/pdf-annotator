@@ -149,6 +149,16 @@
       <button id="shortcuts" class="text-button" data-icon="keys" aria-label="Shortcuts" title="Shortcuts"><span>Shortcuts</span></button>
     </div>
   </footer>
+  <dialog id="line-dialog" aria-labelledby="line-title">
+    <form method="dialog" id="line-form">
+      <div class="dialog-head"><h2 id="line-title">Line style</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close line style"></button></div>
+      <svg id="line-preview" viewBox="0 0 240 64" role="img" aria-label="Line style preview"></svg>
+      <fieldset id="line-patterns"><legend>Line pattern</legend></fieldset>
+      <label class="line-field" for="line-width">Line width (pt)<input id="line-width" type="number" min="0.5" max="24" step="any" placeholder="Auto"></label>
+      <label class="line-field" for="line-opacity">Opacity <output id="line-percent" for="line-opacity"></output><input id="line-opacity" type="range" min="0" max="100" step="1"></label>
+      <div class="dialog-actions"><button type="button" class="text-button" id="line-defaults">Tool defaults</button><button type="button" class="button" data-close>Cancel</button><button class="button primary" type="submit">Apply</button></div>
+    </form>
+  </dialog>
   <dialog id="drawing-player" aria-labelledby="drawing-player-title">
     <div class="dialog-head"><h2 id="drawing-player-title">Drawing replay</h2><button class="icon-button" data-icon="close" id="drawing-close" aria-label="Close drawing replay"></button></div>
     <label class="recording-choice" for="drawing-recording">Recording<select id="drawing-recording"></select></label>

@@ -216,6 +216,14 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 **Export PDF** includes the outline and its comment so someone can review them in a PDF reader. To send only the annotations, choose **Export annotations**. The recipient can import them with the same PDF in Margin.
 
+## Style a drawing or region border
+
+1. Choose a pencil from the **Draw** dropdown, then reopen the dropdown and choose **Stroke style…**. For a region, open the **Region** dropdown and choose **Border style…**.
+2. Select **Solid**, **Dashed**, **Dotted**, or **Dash-dot**. Set **Line width** in PDF points (0.5–24), or leave it empty for the instrument’s automatic width. Drag **Opacity** from transparent (0%) to opaque (100%). The preview shows the result before you choose **Apply**.
+3. Draw on the PDF or place a region. Each pencil remembers its own settings on this device. The region shapes share one border style. **Tool defaults** followed by **Apply** restores the original appearance.
+
+To restyle a drawing or region already on the page, open its **…** menu in **Annotations** and choose **Stroke style…** or **Border style…**. **Undo** reverses the edit. The style appears in drawing replay, snapshots that include the annotation, and exported PDFs. To move editable custom styles to another device, use a build with annotation format 18 support. [Annotation migration guide](docs/annotation-migration.md#format-18-and-line-styles)
+
 ## Copy a picture from a PDF region
 
 1. Choose **Snapshot** (the camera) and drag across the part of the page you want to copy. To change the outline, open the arrow beside **Snapshot** and choose a rectangle, ellipse, triangle, or diamond. Snapshot remembers its shape separately from **Region**.

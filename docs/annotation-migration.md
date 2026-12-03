@@ -6,6 +6,7 @@ Desktop Margin **0.9.0** and Android Margin **0.4.0** read formats 1–17, inclu
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
+| Custom drawing or region border style | 18 | Development build with line styles |
 | Pasted images in a note or passage comment | 17 | Desktop 0.9.0-rc.1 or Android 0.4.0-rc.1 |
 | Ellipse, triangle or diamond region, fine pencil, brush pen, or recorded drawing | 16 | Desktop 0.8.0 or Android 0.3.0 |
 | Passage comment with **No markup** | 15 | Desktop 0.6.2-rc.3 or Android 0.2.2-rc.3 |
@@ -207,3 +208,9 @@ A point note, region note or passage comment can carry up to four PNG images in 
 Use a Margin build that supports format 17 on the receiving device. Documents without note images continue to use their existing formats. **Export PDF** stores the images with their visible notes so reopening the PDF in Margin restores them. A resized point note displays as much of each image as fits inside its box. For a picture you can open on its own, use **Region snapshot… → Save PNG**.
 
 Margin fits images within 2,048 pixels per side and reduces large pictures to fit the 1 MiB per-image limit. All images in one note share a 1,750,000-character base64 budget. Note text history tracks wording and formatting. Saved document drafts and annotation exports retain the images present at the time.
+
+## Format 18 and line styles
+
+Drawings and region notes with a custom appearance carry a `lineStyle` object. For example, `{"pattern":"dashed","width":4,"opacity":0.5}` describes a four-point dashed line at 50% opacity. Omitted properties use the original instrument defaults. Pressure samples and drawing timings stay with the stroke, so its appearance follows it during replay.
+
+Install a build with format 18 support on both devices to transfer styled annotations. Desktop 0.9.0 and Android 0.4.0 accept formats through 17. Documents using only older features still export in the earliest format their annotations require. To share the visible result with any PDF reader, choose **Export PDF**.

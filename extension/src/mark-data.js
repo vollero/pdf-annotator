@@ -1,3 +1,4 @@
+import {validLineStyle} from './line-style.js'
 import {validImages} from './note-images.js'
 import {drawingBrushes,regionPolygons,validRecording} from './drawing-data.js'
 import { validLinks } from './document-links.js'
@@ -63,6 +64,7 @@ export function convertPageNote(mark,width,height) {
     converted.type = 'note'
     delete converted.size
     delete converted.regionShape
+    delete converted.lineStyle
   }
   converted.point = fitNotePoint(mark.point,width,height,converted)
   return converted
@@ -94,6 +96,10 @@ export function readMark(raw, page, pages = maxPages) {
   if (Object.hasOwn(raw,'notebook')) {
     if (!isNote(mark) || !validRefs(raw.notebook)) return
     mark.notebook=raw.notebook
+  }
+  if (Object.hasOwn(raw,'lineStyle')) {
+    if ((type!=='draw' && type!=='region') || !validLineStyle(raw.lineStyle)) return
+    mark.lineStyle=raw.lineStyle
   }
   if (Object.hasOwn(raw,'regionShape')) {
     if (type!=='region' || typeof raw.regionShape!=='string' ||

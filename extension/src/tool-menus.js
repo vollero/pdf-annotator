@@ -6,7 +6,7 @@ import {markupSample} from './selection-menu.js'
 const shapes={rectangle:'Rectangle',ellipse:'Ellipse',triangle:'Triangle',diamond:'Diamond'}
 const brushes=Object.fromEntries(Object.entries(drawingBrushes).map(([key,brush])=>[key,brush.label]))
 
-export function bindToolMenus(selectTool) {
+export function bindToolMenus(selectTool,editLineDefaults) {
   function bind(id,tool,choices) {
     const trigger=document.getElementById(id)
     const primary=trigger.previousElementSibling
@@ -56,6 +56,23 @@ export function bindToolMenus(selectTool) {
       menu.append(item)
       return item
     })
+    const items=[...buttons]
+    if (tool==='draw' || tool==='region') {
+      const settings=document.createElement('button')
+      settings.type='button'
+      settings.className='line-settings'
+      settings.tabIndex=-1
+      settings.setAttribute('role','menuitem')
+      settings.setAttribute('aria-haspopup','dialog')
+      settings.append(icon(tool==='draw' ? 'draw' : 'region'),tool==='draw' ? 'Stroke style…' : 'Border style…')
+      settings.onclick=()=>{
+        menu.hidePopover()
+        trigger.focus({preventScroll:true})
+        editLineDefaults(tool,trigger.value)
+      }
+      menu.append(settings)
+      items.push(settings)
+    }
     set(buttons[0].value)
 
     function place() {
@@ -81,7 +98,7 @@ export function bindToolMenus(selectTool) {
       }
     }
     menu.onkeydown=event=>{
-      const index=buttons.indexOf(document.activeElement)
+      const index=items.indexOf(document.activeElement)
       if (event.key==='Escape') {
         event.preventDefault()
         menu.hidePopover()
@@ -91,9 +108,9 @@ export function bindToolMenus(selectTool) {
         trigger.focus({preventScroll:true})
       } else if (['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
         event.preventDefault()
-        const next=event.key==='Home' ? 0 : event.key==='End' ? buttons.length-1 :
-          (index+(event.key==='ArrowDown' ? 1 : -1)+buttons.length)%buttons.length
-        buttons[next].focus()
+        const next=event.key==='Home' ? 0 : event.key==='End' ? items.length-1 :
+          (index+(event.key==='ArrowDown' ? 1 : -1)+items.length)%items.length
+        items[next].focus()
       }
       event.stopPropagation()
     }

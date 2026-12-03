@@ -46,7 +46,7 @@ function fillFilter(select,values) {
   select.parentElement.hidden = !labels.size
 }
 
-export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,replayDrawing,snapshot,edit,convert,notePreview,recolor,remove,setDone,setStyle,sets,moveToSet}) {
+export function renderCards({marks,page,currentOnly,selected,jump,destinations,editDocumentLinks,openNotebook,replayDrawing,snapshot,edit,convert,notePreview,recolor,editMarkLine,remove,setDone,setStyle,sets,moveToSet}) {
   const container=document.getElementById('cards'), frag=document.createDocumentFragment()
   document.getElementById('annotation-count').textContent=marks.length
   const actionFilter = document.getElementById('action-filter')
@@ -192,6 +192,13 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
         const links=el('button','','Edit document links')
         links.onclick=()=>{closeCardMenus();editDocumentLinks(mark)}
         menu.append(links)
+      }
+      if (mark.type==='draw' || mark.type==='region') {
+        const style=el('button','',mark.type==='draw' ? 'Stroke style…' : 'Border style…')
+        style.prepend(icon(mark.type==='draw' ? 'draw' : 'region'))
+        style.setAttribute('aria-haspopup','dialog')
+        style.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});editMarkLine(mark)}
+        menu.append(style)
       }
       if (mark.type==='region') {
         const image=el('button','','Region snapshot…')

@@ -66,7 +66,7 @@ function selectedPassages(viewer, range) {
   return passages
 }
 
-export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, startRecordingStroke, add, note, snapshot, remove, setNoteBox, hideNotePreview, notify}) {
+export function bindGestures({viewer, getTool, getColor, lineDefault, getStyle, setStyle, startRecordingStroke, add, note, snapshot, remove, setNoteBox, hideNotePreview, notify}) {
   const stack = document.getElementById('sheets')
   const clearMenu = bindSelectionMenu({scroller:viewer.scroller,getTool,getStyle,getColor,getRange:selectedRange,apply:applySelection})
   function applySelection(action, selected, style) {
@@ -218,6 +218,8 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, sta
         mark.ink={brush,width:drawingBrushes[brush].width,pressure:[clamp(event.pressure || .5)]}
       }
       if (type==='draw') {
+        const style=lineDefault(brush)
+        if (style) mark.lineStyle=style
         const session=startRecordingStroke(sheet.number,event.timeStamp)
         if (session) {
           active.clockStart=session.start
@@ -229,6 +231,8 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, sta
     if (type==='region' || type==='snapshot') {
       mark.type='region'
       active.snapshot=type==='snapshot'
+      const border=type==='region' && lineDefault('region')
+      if (border) mark.lineStyle=border
       const style=document.getElementById(type+'-shape').value
       if (style!=='rectangle') mark.regionShape=style
     }

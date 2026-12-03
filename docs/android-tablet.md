@@ -26,6 +26,8 @@ Use the arrow beside **Region** to select a rectangle, ellipse, triangle, or dia
 
 Use the arrow beside **Draw** to choose a pen, fine pencil, pressure-sensitive brush pen, or translucent highlighter. To show the order of steps in a derivation, tap **Record drawing**, write on the page, then tap **Stop recording**. Tap **Recordings** beside the record button, choose the page and recording, then tap **Play**. Pause or drag the slider to revisit a step. Annotations exported to desktop Margin 0.8.0 or later retain the recording. [Drawing and replay guide](../README.md#draw-and-replay-a-derivation)
 
+For pressure-sensitive strokes, choose a pencil under **Draw**, then open **Draw → Stroke style…** to adjust the pattern, width, and opacity. Use **Region → Border style…** for outlines. [Line style guide](../README.md#style-a-drawing-or-region-border)
+
 Tap the **Snapshot** camera in the toolbar and drag over the PDF. Use its arrow to pick the capture shape. Tap **Copy image** to paste the PNG into another app, or **Create region note** to attach it to the page. Use **Paste image** inside another note and save it to keep a second copy. [Snapshot guide](../README.md#copy-a-picture-from-a-pdf-region)
 
 ## Delete a PDF annotation

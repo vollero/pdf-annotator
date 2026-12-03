@@ -1,7 +1,8 @@
+import {lineAppearance} from './line-style.js'
 import {regionPolygons} from './drawing-data.js'
 import {inlineStroke,inkPath} from './notebook-ink.js'
 import { commentMarkerPoint, fitNotePoint, isNote, noteDimensions, noteStatus } from './mark-data.js'
-import { markupLabels, markupStrokes, markupThickness } from './markup.js'
+import { markupLabels, markupStrokes } from './markup.js'
 import { renderNoteText } from './note-format.js'
 
 export { titles, anchor } from './document-links.js'
@@ -16,6 +17,7 @@ export function shape(name, attrs) {
   for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value)
   return el
 }
+let clipNumber=0
 export function paintMark(mark, width, height, interactive = false, part = mark, destinations) {
   const group = shape('g', { 'data-id':mark.id })
   if (part.rects && mark.style && mark.style !== 'none') {
@@ -41,21 +43,26 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
     }))
     fill.style.mixBlendMode='multiply'
     group.append(fill)
-  } else if (mark.ink) {
-    group.append(shape('path',{d:inkPath(inlineStroke(mark),width,height),fill:mark.color,opacity:mark.ink.brush==='highlight'?.32:1}))
   } else if (mark.type === 'draw') {
-    const line = shape('polyline',{
-      points:mark.points.map(([x,y])=>[x*width,y*height].join(',')).join(' '),
-      fill:'none',stroke:mark.color,'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'
-    })
+    const style=lineAppearance(mark,width,height)
+    const points=mark.points.map(([x,y])=>[x*width,y*height].join(',')).join(' ')
+    const line=shape('polyline',{points,fill:'none',stroke:mark.color,'stroke-width':style.width,
+      'stroke-linecap':'round','stroke-linejoin':'round',opacity:style.opacity})
     if (interactive) {
-      const hit = line.cloneNode(false)
-      hit.setAttribute('class','erase-hit')
-      hit.setAttribute('stroke','transparent')
-      hit.setAttribute('stroke-width','12')
-      group.append(hit)
+      group.append(shape('polyline',{class:'erase-hit',points,fill:'none',stroke:'transparent','stroke-width':Math.max(12,style.width)}))
     }
-    group.append(line)
+    if (style.dash) line.setAttribute('stroke-dasharray',style.dash.join(' '))
+    if (mark.ink) {
+      const d=inkPath(inlineStroke(mark,style.width/width),width,height)
+      if (!style.dash) group.append(shape('path',{d,fill:mark.color,opacity:style.opacity}))
+      else {
+        // Keep the pressure envelope while the renderer spaces dashes along the original centerline.
+        const clip=shape('clipPath',{id:'ink-clip-'+(++clipNumber)})
+        clip.append(shape('path',{d}))
+        line.setAttribute('clip-path','url(#'+clip.id+')')
+        group.append(clip,line)
+      }
+    } else group.append(line)
   }
   if (isNote(mark)) {
     const [u,v] = mark.type === 'comment' ? commentMarkerPoint(part.rects,width,height) : fitNotePoint(mark.point,width,height,mark)
@@ -67,7 +74,7 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
     const [w,h] = noteDimensions(mark,width,height)
     if (mark.type === 'region') {
       marker.classList.add('region-note')
-      const stroke = markupThickness(w,h,'outline-box')
+      const {width:stroke,opacity,dash}=lineAppearance(mark,width,height)
       const inset=stroke/2
       let border
       if (mark.regionShape==='ellipse') {
@@ -84,8 +91,13 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
         const edge=border.cloneNode(false)
         edge.setAttribute('class','region-edge')
         edge.setAttribute('stroke','transparent')
-        edge.setAttribute('stroke-width',Math.min(8,w/3,h/3))
+        edge.setAttribute('stroke-width',Math.max(stroke,Math.min(8,w/3,h/3)))
         marker.append(edge)
+      }
+      border.setAttribute('stroke-opacity',opacity)
+      if (dash) {
+        border.setAttribute('stroke-dasharray',dash.join(' '))
+        border.setAttribute('stroke-linecap','round')
       }
     } else if (mark.size) {
       marker.classList.add('expanded-note')

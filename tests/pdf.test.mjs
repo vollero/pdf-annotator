@@ -246,3 +246,34 @@ test('shaped regions and recorded brushes survive rotated PDF export and reopen'
     assert.deepEqual((await unpack(bytes)).marks,marks)
   } finally {await pdf.destroy()}
 })
+
+test('PDF appearances retain width, pattern, pressure and opacity on rotated pages',async()=>{
+  const doc=await PDFDocument.create(), sheet=doc.addPage([300,400])
+  sheet.setRotation(degrees(90))
+  sheet.node.set(PDFName.of('UserUnit'),PDFNumber.of(2))
+  const original=await doc.save(), pdf=await getDocument({...opts,data:original.slice()}).promise
+  try {
+    const view=(await pdf.getPage(1)).getViewport({scale:1})
+    const lineStyle={width:6,pattern:'dash-dot',opacity:.25}
+    const base={text:'Line',color:'#123456',page:1,lineStyle}
+    const points=[[.1,.3],[.4,.45],[.8,.7]]
+    const marks=[{...base,type:'draw',id:'plain',points},
+      {...base,type:'draw',id:'pressure',points,ink:{brush:'brush',width:.012,pressure:[.1,1,.4]}},
+      ...[{}, {regionShape:'ellipse'}, {regionShape:'triangle'}, {regionShape:'diamond'}].map((shape,i)=>
+        ({...base,...shape,id:'outline'+i,type:'region',point:[.1,.2],size:[.65,.4]}))]
+    const bytes=await exportDocument(original,marks,()=>view), exported=await PDFDocument.load(bytes)
+    const annots=exported.getPage(0).node.Annots(), key=PDFName.of
+    for (const [i,mark] of marks.entries()) {
+      const dict=annots.lookup(i), border=dict.lookup(key('BS')), form=dict.lookup(key('AP')).lookup(key('N'))
+      assert.equal(border.lookup(key('W')).asNumber(),3)
+      assert.equal(border.lookup(key('S')).decodeText(),'D')
+      const state=form.dict.lookup(key('Resources')).lookup(key('ExtGState')).lookup(key('GS'))
+      assert.equal(state.lookup(key('CA')).asNumber(),.25)
+      assert.equal(state.lookup(key('ca')).asNumber(),.25)
+      const ops=inflateSync(form.getContents()).toString()
+      assert.match(ops,/\[9 6\.75 0\.03 6\.75\] 0 d/)
+      assert.equal(ops.includes('W n'),!!mark.ink)
+    }
+    assert.deepEqual((await unpack(bytes)).marks,marks)
+  } finally {await pdf.destroy()}
+})

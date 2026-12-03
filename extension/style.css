@@ -426,3 +426,19 @@ dialog.visiting-destination::backdrop,#destination-visit::backdrop { background:
 #region-snapshot { width:min(660px,94vw); max-height:92dvh; overflow:auto }
 #snapshot-image { display:block; margin:8px auto; max-width:100%; max-height:60dvh; object-fit:contain; border:1px solid var(--line) }
 #region-snapshot .dialog-actions { flex-wrap:wrap }
+
+#line-dialog { width:min(390px,94vw); max-height:92dvh; overflow:auto }
+#line-preview { display:block; width:100%; height:76px; margin:8px 0 14px; background:#fafaf7; border:1px solid var(--line); border-radius:8px }
+#line-patterns { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin:0; border:0; padding:0 }
+#line-patterns legend,.line-field { font-size:13px; font-weight:600 }
+#line-patterns legend { margin-bottom:6px }
+#line-patterns label { position:relative; display:grid; place-items:center; gap:4px; padding:8px 2px; border:1px solid var(--line); border-radius:6px; cursor:pointer; font-size:12px }
+#line-patterns label:has(:checked) { background:var(--soft-orange); border-color:var(--accent); color:#81391e }
+#line-patterns label:focus-within { outline:2px solid var(--accent); outline-offset:1px }
+#line-patterns svg { width:42px; height:12px }
+.line-field { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:16px 0; gap:6px }
+#line-width { width:84px; border:1px solid var(--line); border-radius:5px; padding:6px; font:inherit }
+#line-opacity { width:100%; accent-color:var(--accent) }
+#line-defaults { margin-right:auto }
+.tool-menu .line-settings { display:flex; justify-content:flex-start; border-top:1px solid var(--line); margin-top:4px; color:var(--accent) }
+.tool-menu .line-settings > .icon { visibility:visible; width:18px; margin:0 6px }

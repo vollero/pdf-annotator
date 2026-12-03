@@ -1,3 +1,6 @@
+import {bindLineEditor} from './line-editor.js'
+import {mergeLineStyle,validLineStyle} from './line-style.js'
+import {drawingBrushes} from './drawing-data.js'
 import {applyImageChanges} from './note-images.js'
 import {bindNoteImages} from './note-image-editor.js'
 import { bindDestinations } from './note-destinations.js'
@@ -74,7 +77,7 @@ function cards() {
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
     snapshot:noteImages.show,replayDrawing:mark=>{stopRecording();replayDrawing(mark)},
-    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,remove:removeMark,
+    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,editMarkLine,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
 }
@@ -121,9 +124,39 @@ const noteImages=bindNoteImages({viewer,getDraft:()=>noteDraft,openNote,saveFile
 const replayDrawing=bindDrawingPlayer(viewer,toast)
 const linkTree=bindLinkTree(destinations,followLink,cards)
 const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations,noteImages.show)
-const setMarkupStyle=bindToolMenus(selectTool)
+const editLine=bindLineEditor()
+function lineDefault(instrument) {
+  try {
+    const style=JSON.parse(preference('line.'+instrument,'null'))
+    if (validLineStyle(style)) return style
+  } catch { /* A damaged preference falls back to the instrument's original appearance. */ }
+}
+function editToolLine(type,value) {
+  const instrument=type==='region' ? 'region' : value
+  const mark={type,color:getColor(),lineStyle:lineDefault(instrument)}
+  if (type==='draw' && value!=='pen') mark.ink={brush:value,width:drawingBrushes[value].width}
+  if (type==='region' && value!=='rectangle') mark.regionShape=value
+  editLine(mark,viewer.sheets[viewer.page-1]?.base?.width ?? 612,style=>{
+    savePreference('line.'+instrument,JSON.stringify(style ?? null))
+    selectTool(type)
+  })
+}
+function editMarkLine(mark) {
+  const doc=session
+  editLine(mark,viewer.sheets[mark.page-1]?.base?.width ?? 612,style=>{
+    if (session!==doc) return
+    const current=viewer.marks.find(item=>item.id===mark.id)
+    if (current?.type!==mark.type) {toast('This annotation is no longer available.');return}
+    const updated={...current}
+    mergeLineStyle(updated,mark.lineStyle,style)
+    if (JSON.stringify(updated.lineStyle)!==JSON.stringify(current.lineStyle)) {
+      change(marks.map(item=>item.id===mark.id ? updated : item))
+    }
+  })
+}
+const setMarkupStyle=bindToolMenus(selectTool,editToolLine)
 const cancelGesture=bindGestures({
-  viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
+  viewer,getTool:()=>tool,getColor,lineDefault,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
   startRecordingStroke(page,stamp) {
     if (!recording) return
     if (recording.page!==page || recording.start!==undefined && stamp-recording.start>86400000) {
@@ -667,6 +700,7 @@ async function load(file,initial=[],ticket=beginImport()) {
     $('destination-visit').close()
     $('link-picker').close()
     noteImages.close()
+    $('line-dialog').close()
     $('drawing-player').close()
     $('annotation-links-dialog').close()
     $('note-dialog').close()

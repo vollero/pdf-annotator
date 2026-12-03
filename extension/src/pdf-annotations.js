@@ -1,3 +1,4 @@
+import {lineAppearance} from './line-style.js'
 import {regionPolygons} from './drawing-data.js'
 import { linkTitle, resolveLink } from './document-links.js'
 import {inlineStroke,inkOutline} from './notebook-ink.js'
@@ -6,7 +7,7 @@ import { commentMarkerPoint, readMark, readDraft, maxMarkCount, noteStatus, fitN
 import { noteTextMask } from './note-text-mask.js'
 import { noteTextRuns, readableNoteText } from './note-format.js'
 import { DocumentLimitError } from './input.js'
-import { markupStrokes, markupThickness } from './markup.js'
+import { markupStrokes } from './markup.js'
 import { drawObject, PDFDocument, PDFName, PDFDict, PDFHexString, PDFString, PDFRef, PDFArray, PDFStream } from '../vendor/pdf-lib.mjs'
 
 const N = PDFName.of
@@ -115,9 +116,14 @@ async function appearance(doc, mark, viewport, noteFont) {
   const pdfPoint=(x,y)=>viewport.convertToPdfPoint(x,y)
   const normalized=([x,y])=>pdfPoint(x*width,y*height)
   const command=(p,op)=>p.map(num).join(' ')+' '+op
-  const polygon=points=>points.map((p,i)=>command(p,i?'l':'m')).join('\n')+'\nh f'
+  const path=points=>points.map((p,i)=>command(p,i?'l':'m')).join('\n')
+  const polygon=points=>path(points)+'\nh f'
   const color=mark.color.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)/255)
-  const strokeWidth=2.4 / viewport.userUnit
+  const line=mark.type==='draw' || mark.type==='region' ? lineAppearance(mark,width,height) : null
+  const strokeWidth=line && line.width/viewport.userUnit
+  const dashes=line?.dash?.map(n=>n/viewport.userUnit)
+  const borderStyle=dashes ? {W:strokeWidth,S:'D',D:dashes} : {W:strokeWidth,S:'S'}
+  const strokeSettings=line ? num(strokeWidth)+' w 1 J 1 j'+(dashes ? ' ['+dashes.map(num).join(' ')+'] 0 d' : '')+'\n' : ''
   const rgb=color.map(num).join(' ')
   const points=[]
   let ops=rgb+' rg\n', fields={}, pad=0, resources={}
@@ -141,21 +147,20 @@ async function appearance(doc, mark, viewport, noteFont) {
     } else fields={Subtype:'Highlight',QuadPoints:quads,CA:.48}
   } else if (mark.type==='draw') {
     for (const point of mark.points) points.push(normalized(point))
-    ops+=rgb+' RG\n'+num(strokeWidth)+' w 1 J 1 j\n'+points.map((p,i)=>command(p,i?'l':'m')).join('\n')+'\nS'
-    fields={Subtype:'Ink',InkList:[points.flat()],BS:{W:strokeWidth,S:'S'}}
-    if(mark.ink) {
-      const outline=inkOutline(inlineStroke(mark),width,height).map(([x,y])=>pdfPoint(x,y))
-      ops=rgb+' rg\n'+polygon(outline)
-      for(const p of outline)points.push(p)
+    ops=rgb+' RG\n'+strokeSettings+path(points)+'\nS'
+    fields={Subtype:'Ink',InkList:[points.flat()],BS:borderStyle}
+    if (mark.ink) {
+      const outline=inkOutline(inlineStroke(mark,line.width/width),width,height).map(([x,y])=>pdfPoint(x,y))
+      ops=dashes ? path(outline)+'\nh W n\n'+ops : rgb+' rg\n'+polygon(outline)
+      for (const p of outline) points.push(p)
     }
     pad=strokeWidth/2
-  } else if (mark.type==='region' && mark.regionShape) {
+  } else if (mark.type==='region') {
     const [w,h]=noteDimensions(mark,width,height)
-    const [x,y]=mark.point
-    const weight=markupThickness(w,h,'outline-box')
+    const [x,y]=mark.point, weight=line.width
     const pt=(u,v)=>pdfPoint(x*width+weight/2+u*(w-weight),y*height+weight/2+v*(h-weight))
     points.push(normalized([x,y]),normalized([x+mark.size[0],y+mark.size[1]]))
-    ops=rgb+' RG\n'+num(weight/viewport.userUnit)+' w 1 j\n'
+    ops=rgb+' RG\n'+strokeSettings
     if (mark.regionShape==='ellipse') {
       const k=.5522847498307936/2
       ops+=command(pt(1,.5),'m')+'\n'
@@ -165,12 +170,12 @@ async function appearance(doc, mark, viewport, noteFont) {
       ]) ops+=[...pt(...a),...pt(...b),...pt(...c)].map(num).join(' ')+' c\n'
       fields={Subtype:'Circle'}
     } else {
-      const vertices=regionPolygons[mark.regionShape].map(([u,v])=>pt(u,v))
+      const vertices=(regionPolygons[mark.regionShape] ?? [[0,0],[1,0],[1,1],[0,1]]).map(([u,v])=>pt(u,v))
       ops+=vertices.map((p,i)=>command(p,i?'l':'m')).join('\n')+'\n'
-      fields={Subtype:'Polygon',Vertices:vertices.flat()}
+      fields=mark.regionShape ? {Subtype:'Polygon',Vertices:vertices.flat()} : {Subtype:'Square'}
     }
     ops+='h S'
-    fields.BS={W:weight/viewport.userUnit,S:'S'}
+    fields.BS=borderStyle
   } else if (mark.size) {
     const [w,h] = noteDimensions(mark,width,height)
     const [x,y] = fitNotePoint(mark.point,width,height,mark)
@@ -215,9 +220,13 @@ async function appearance(doc, mark, viewport, noteFont) {
     rect[0]=Math.min(rect[0],x-pad); rect[1]=Math.min(rect[1],y-pad)
     rect[2]=Math.max(rect[2],x+pad); rect[3]=Math.max(rect[3],y+pad)
   }
-  const filled = fields.Subtype === 'Highlight' || mark.ink?.brush==='highlight'
-  if (filled) resources.ExtGState = {GS:{Type:'ExtGState',ca:mark.ink?.brush==='highlight'?.32:.48,BM:'Multiply'}}
-  const stream=doc.context.flateStream('q\n'+(filled?'/GS gs\n':'')+ops+'\nQ',{
+  const multiply=fields.Subtype==='Highlight' || mark.ink?.brush==='highlight'
+  const opacity=line?.opacity ?? (multiply ? .48 : 1)
+  if (opacity!==1 || multiply) {
+    resources.ExtGState={GS:{Type:'ExtGState',ca:opacity,CA:opacity,...(multiply ? {BM:'Multiply'} : {})}}
+    fields.CA=opacity
+  }
+  const stream=doc.context.flateStream('q\n'+(resources.ExtGState ? '/GS gs\n' : '')+ops+'\nQ',{
     Type:'XObject',Subtype:'Form',FormType:1,BBox:rect,Resources:resources
   })
   return {...fields,Rect:rect,C:color,AP:{N:doc.context.register(stream)}}
@@ -227,7 +236,6 @@ function pageMark(mark,part,view) {
   if (mark.type==='comment') return mark.style==='none'
     ? {type:'note',color:mark.color,point:commentMarkerPoint(part.rects,view.width,view.height)}
     : {type:'highlight',color:mark.color,style:mark.style,rects:part.rects}
-  if (mark.type==='region' && !mark.regionShape) return {type:'highlight',color:mark.color,style:'outline-box',rects:[[...mark.point,...mark.size]]}
   return mark
 }
 

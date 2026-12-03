@@ -18,8 +18,8 @@ export function inkOutline(stroke,w=W,h=H) {
 export function inkPath(stroke,w=W,h=H) {
   return 'M '+inkOutline(stroke,w,h).map(([x,y])=>n(x)+' '+n(y)).join(' L ')+' Z'
 }
-export function inlineStroke(mark) {
-  return {width:mark.ink.width,tool:mark.ink.brush,points:mark.points.map(([x,y],i)=>[x,y,mark.ink.pressure[i]])}
+export function inlineStroke(mark,width=mark.ink.width) {
+  return {width,tool:mark.ink.brush,points:mark.points.map(([x,y],i)=>[x,y,mark.ink.pressure[i]])}
 }
 export function paperLines(paper) {
   const lines=[]
