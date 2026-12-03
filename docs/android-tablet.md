@@ -4,7 +4,7 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.3.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.3.0/margin-android.apk)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.4.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0/margin-android.apk)
 
 **Select a passage.** Choose **Select** and long-press a word. In the **Text markup** panel, tap an effect to mark the passage. Turn on **Attach comment** before tapping an effect to add a note, or tap **Comment only** for a quotation with a small note marker. In Android 0.2.2, choose a style and tap **Apply** or **Comment**.
 
@@ -24,11 +24,9 @@ The development package uses the ID `io.github.vollero.margin.dev`. CI can sign 
 
 Use the arrow beside **Region** to select a rectangle, ellipse, triangle, or diamond. Drag its bounds with the pen, enter a note, then tap **Save note**.
 
-Use the arrow beside **Draw** to choose a pen, fine pencil, pressure-sensitive brush pen, or translucent highlighter. To show the order of steps in a derivation, tap **Record drawing**, write on the page, then tap **Stop recording**. In **Annotations**, tap **Replay drawing** on one of those strokes. Pause or drag the slider to revisit a step. Annotations exported to desktop Margin 0.8.0 or later retain the recording. [Drawing and replay guide](../README.md#draw-and-replay-a-derivation)
+Use the arrow beside **Draw** to choose a pen, fine pencil, pressure-sensitive brush pen, or translucent highlighter. To show the order of steps in a derivation, tap **Record drawing**, write on the page, then tap **Stop recording**. Tap **Recordings** beside the record button, choose the page and recording, then tap **Play**. Pause or drag the slider to revisit a step. Annotations exported to desktop Margin 0.8.0 or later retain the recording. [Drawing and replay guide](../README.md#draw-and-replay-a-derivation)
 
-To try region snapshots, install the signed release candidate. [Download Android 0.4.0-rc.1 (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0-rc.1/margin-android.apk)
-
-Tap **Region snapshot…** after selecting an area. Tap **Copy image** to paste the PNG into another app, or **Add to this note** to keep it with the region. Use **Paste image** inside another note and save it to keep a second copy. [Snapshot guide](../README.md#copy-a-picture-from-a-pdf-region)
+Tap the **Snapshot** camera in the toolbar and drag over the PDF. Use its arrow to pick the capture shape. Tap **Copy image** to paste the PNG into another app, or **Create region note** to attach it to the page. Use **Paste image** inside another note and save it to keep a second copy. [Snapshot guide](../README.md#copy-a-picture-from-a-pdf-region)
 
 ## Delete a PDF annotation
 

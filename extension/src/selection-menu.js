@@ -18,6 +18,14 @@ function endpoint(range,start) {
   if (line) return new DOMRect(start ? line.left : line.right,line.top,0,line.height)
 }
 
+export function markupSample() {
+  const sample=document.createElement('span')
+  sample.className='effect-sample'
+  sample.setAttribute('aria-hidden','true')
+  sample.textContent='Aa'
+  return sample
+}
+
 export function bindSelectionMenu({scroller,getTool,getStyle,getColor,getRange,apply}) {
   const menu=document.getElementById('selection-actions')
   const effects=document.getElementById('selection-effects')
@@ -28,11 +36,7 @@ export function bindSelectionMenu({scroller,getTool,getStyle,getColor,getRange,a
     button.dataset.effect=style
     button.setAttribute('aria-label',label)
     button.title=label
-    const sample=document.createElement('span')
-    sample.className='effect-sample'
-    sample.setAttribute('aria-hidden','true')
-    sample.textContent='Aa'
-    button.append(sample,document.createTextNode(shortLabels[style] ?? label))
+    button.append(markupSample(),document.createTextNode(shortLabels[style] ?? label))
     return button
   })
   effects.replaceChildren(...buttons)

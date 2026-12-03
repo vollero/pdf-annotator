@@ -43,6 +43,7 @@ export function bindPalette({privateWindow, preference, savePreference, notify})
     return defaults
   }
   function paint() {
+    document.documentElement.style.setProperty('--selection-color',active)
     const quick = colors.slice(0,5)
     if (!quick.some(([,value])=>value===active)) quick[4] = colors.find(([,value])=>value===active)
     swatches.replaceChildren(...quick.map(([label,value])=>{
@@ -54,6 +55,7 @@ export function bindPalette({privateWindow, preference, savePreference, notify})
       button.setAttribute('aria-pressed',String(value===active))
       button.onclick = () => {
         active = value
+        document.documentElement.style.setProperty('--selection-color',value)
         if (!memoryOnly) savePreference('active-color',value)
         for (const other of swatches.children) other.setAttribute('aria-pressed',String(other===button))
       }

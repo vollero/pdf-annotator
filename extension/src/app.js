@@ -16,11 +16,11 @@ import { checkMarkBudget, compatibleMarkTypes, convertPageNote, isNote, readDraf
 import { exportAnnotations, mergeAnnotations } from './annotation-file.js'
 import { runPdfJob } from './pdf-job.js'
 import { decorate } from './icons.js'
-import { anchor,populateMarkupPicker,titles } from './annotations.js'
+import { anchor,titles } from './annotations.js'
 import { bindPalette } from './palette.js'
-import { markupLabels, withMarkupStyle } from './markup.js'
+import { withMarkupStyle } from './markup.js'
 import { Viewer,readPDF } from './viewer.js'
-import {drawingBrushes} from './drawing-data.js'
+import {bindToolMenus} from './tool-menus.js'
 import {bindDrawingPlayer} from './drawing-player.js'
 import { bindGestures } from './gestures.js'
 import { bindNotePreview } from './note-preview.js'
@@ -121,6 +121,7 @@ const noteImages=bindNoteImages({viewer,getDraft:()=>noteDraft,openNote,saveFile
 const replayDrawing=bindDrawingPlayer(viewer,toast)
 const linkTree=bindLinkTree(destinations,followLink,cards)
 const notePreview = bindNotePreview($('sheets'), $('note-preview'), id => viewer.marks.find(mark => mark.id === id), openNote,removeMark,destinations,noteImages.show)
+const setMarkupStyle=bindToolMenus(selectTool)
 const cancelGesture=bindGestures({
   viewer,getTool:()=>tool,getColor,getStyle:()=>$('tool-style').value,setStyle:setMarkupStyle,
   startRecordingStroke(page,stamp) {
@@ -137,7 +138,7 @@ const cancelGesture=bindGestures({
     selected=added[0].id
     change([...marks,...added.map(mark=>assignSet(mark,sets.active))],toast,revealSet(sets.active))
   },
-  note:openNote,remove:removeMark,hideNotePreview:notePreview.hideHover,notify:toast,
+  snapshot:mark=>noteImages.show(mark,true),note:openNote,remove:removeMark,hideNotePreview:notePreview.hideHover,notify:toast,
   setNoteBox:(id,point,size)=>{
     selected=id
     change(marks.map(m=>{
@@ -341,20 +342,14 @@ $('record-drawing').onclick=()=>{
   $('record-drawing').textContent='Stop recording'
   $('record-drawing').setAttribute('aria-pressed','true')
 }
-for (const [key,brush] of Object.entries(drawingBrushes)) $('draw-brush').add(new Option(brush.label,key))
-$('draw-brush').onchange=()=>{
-  const brush=$('draw-brush').value
-  $('draw-name').textContent=brush==='pen' ? 'Draw' : drawingBrushes[brush].label
-  selectTool('draw')
-}
-$('region-shape').onchange=()=>{
-  const picker=$('region-shape')
-  $('region-name').textContent=picker.value==='rectangle' ? 'Region' : picker.selectedOptions[0].textContent
-  selectTool('region')
+$('browse-recordings').onclick=()=>{
+  stopRecording()
+  replayDrawing()
 }
 function selectTool(value) {
   if (value!=='draw' && recording) stopRecording()
   $('record-drawing').hidden=value!=='draw'
+  $('browse-recordings').hidden=value!=='draw'
   notePreview.hideHover()
   tool=value;cancelGesture();window.getSelection().removeAllRanges()
   $('sheets').dataset.tool=value
@@ -365,16 +360,6 @@ function selectTool(value) {
   })
 }
 for(const button of document.querySelectorAll('button[data-tool]')) button.onclick=()=>selectTool(button.dataset.tool)
-function setMarkupStyle(style) {
-  $('tool-style').value = style
-  $('tool-style-name').textContent = markupLabels[style]
-}
-populateMarkupPicker($('tool-style'))
-$('tool-style').onchange = () => {
-  setMarkupStyle($('tool-style').value)
-  selectTool('highlight')
-}
-
 async function jumpTo(mark,part=mark,indicate=false,focusPage=true) {
   selected=mark.id
   const sheet = viewer.sheets[part.page - 1]

@@ -19,7 +19,9 @@ export function bindDrawingPlayer(viewer,notify) {
   const dialog=document.getElementById('drawing-player'), paper=dialog.querySelector('.replay-page')
   const svg=paper.querySelector('svg'), seek=document.getElementById('drawing-seek')
   const play=document.getElementById('drawing-play'), time=document.getElementById('drawing-time')
-  let tracks=[], viewport, start=0, duration=0, position=0, frame, epoch=0, renderTask
+  const picker=document.getElementById('drawing-recording'), empty=document.getElementById('recordings-empty')
+  const controls=dialog.querySelector('.replay-controls')
+  let recordings=[], tracks=[], viewport, start=0, duration=0, position=0, frame, epoch=0, renderTask
 
   function paint(value) {
     position=Math.min(duration,Math.max(0,Math.round(value)))
@@ -77,7 +79,7 @@ export function bindDrawingPlayer(viewer,notify) {
     pause()
   }
   document.getElementById('drawing-close').onclick=()=>dialog.close()
-  dialog.onclose=()=>{
+  function clearPlayback() {
     ++epoch
     pause()
     renderTask?.cancel()
@@ -86,18 +88,26 @@ export function bindDrawingPlayer(viewer,notify) {
     svg.replaceChildren()
     const canvas=paper.querySelector('canvas')
     canvas.width=canvas.height=1
-  }
-
-  return async function replay(stroke) {
-    const group=viewer.marks.filter(m=>m.page===stroke.page && m.recording?.id===stroke.recording.id)
-    if (!group.length) return
-    const token=++epoch
-    document.getElementById('drawing-player-title').textContent='Drawing replay · Page '+stroke.page
     paper.hidden=true
     play.disabled=seek.disabled=true
+    position=duration=0
+    seek.value='0'
     play.textContent='Play'
+  }
+  dialog.onclose=()=>{
+    if (dialog.open) return
+    clearPlayback()
+    recordings=[]
+    picker.replaceChildren()
+  }
+
+  async function loadRecording(autoplay=false) {
+    clearPlayback()
+    const token=epoch
+    const group=recordings[picker.selectedIndex]
+    if (!group) return
+    const stroke=group[0]
     time.value='Loading page…'
-    dialog.showModal()
     try {
       const pdfPage=await viewer.pdf.getPage(stroke.page)
       if (token!==epoch || !dialog.open) return
@@ -125,9 +135,38 @@ export function bindDrawingPlayer(viewer,notify) {
       play.disabled=seek.disabled=!duration
       paper.hidden=false
       paint(0)
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) resume()
+      if (autoplay && !matchMedia('(prefers-reduced-motion: reduce)').matches) resume()
     } catch {
       if (token===epoch && dialog.open) {dialog.close();notify('Could not replay this drawing.')}
     }
+  }
+
+  picker.onchange=()=>loadRecording()
+  return function open(stroke) {
+    // Older files already carry everything needed to identify a recording on its page.
+    const groups=new Map()
+    for (const mark of viewer.marks) {
+      if (!mark.recording) continue
+      const key=mark.page+'/'+mark.recording.id
+      if (!groups.has(key)) groups.set(key,[])
+      groups.get(key).push(mark)
+    }
+    recordings=[...groups.values()].sort((a,b)=>a[0].page-b[0].page)
+    const pageCounts=new Map()
+    picker.replaceChildren(...recordings.map((group,index)=>{
+      const page=group[0].page, number=(pageCounts.get(page) ?? 0)+1
+      pageCounts.set(page,number)
+      const elapsed=Math.max(...group.map(m=>m.recording.times.at(-1)))-Math.min(...group.map(m=>m.recording.times[0]))
+      return new Option('Page '+page+' · Recording '+number+' · '+group.length+
+        (group.length===1 ? ' stroke' : ' strokes')+' · '+clock(elapsed),String(index))
+    }))
+    picker.parentElement.hidden=controls.hidden=!recordings.length
+    empty.hidden=!!recordings.length
+    dialog.showModal()
+    if (!recordings.length) {clearPlayback();return}
+    const selected=recordings.findIndex(([first])=>first.page===(stroke?.page ?? viewer.page) &&
+      (!stroke || first.recording.id===stroke.recording.id))
+    picker.selectedIndex=Math.max(0,selected)
+    loadRecording(!!stroke)
   }
 }

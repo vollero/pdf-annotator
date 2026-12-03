@@ -76,11 +76,12 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
     if (snapshot.open) snapshot.close()
   }
   snapshot.onclose=()=>{if (!snapshot.open) dispose()}
-  async function show(mark) {
+  async function show(mark,standalone=false) {
     dispose()
     const pdf=viewer.pdf, active=new AbortController()
     controller=active
     for (const action of ['snapshot-copy','snapshot-attach','snapshot-save']) $(action).disabled=true
+    $('snapshot-attach').textContent=standalone ? 'Create region note' : 'Add to this note'
     status.textContent='Capturing region…'
     preview.hidden=true
     snapshot.showModal()
@@ -89,7 +90,7 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
       const blob=await captureRegion(viewer,mark,{fontSize:parseFloat(style.fontSize),fontFamily:style.fontFamily},active.signal)
       const data=await pngData(blob)
       if (controller!==active || !snapshot.open || viewer.pdf!==pdf) return
-      captured={mark,pdf,blob,data}
+      captured={mark,pdf,blob,data,standalone}
       url=URL.createObjectURL(blob)
       preview.src=url;preview.hidden=false
       for (const action of ['snapshot-copy','snapshot-attach','snapshot-save']) $(action).disabled=false
@@ -115,8 +116,10 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
   }
   $('snapshot-attach').onclick=()=>{
     if (!captured || viewer.pdf!==captured.pdf) return
-    const {mark,data}=captured
-    if (!getDraft()) {
+    const {mark,data,standalone}=captured
+    if (standalone) {
+      close();openNote(mark)
+    } else if (!getDraft()) {
       const current=viewer.marks.find(m=>m.id===mark.id && m.type==='region')
       if (!current) {status.textContent='This region is no longer available.';return}
       close();openNote(current,null,true)

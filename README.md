@@ -4,14 +4,14 @@ Mark a passage, draw on a scan, or leave a note on a PDF. Margin runs in desktop
 
 ## Install Margin
 
-### Release candidates for region snapshots
+### Stable downloads
 
-Use these builds to copy a PDF region as a PNG and paste it into a note or another app. Each release page includes installation instructions and SHA-256 checksums.
+Choose the package for your browser or tablet. Each release includes installation instructions and a SHA-256 checksum for every download.
 
 | Release page | Download |
 | --- | --- |
-| [Desktop 0.9.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.9.0-rc.1) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0-rc.1/margin-safari.zip) |
-| [Android 0.4.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.4.0-rc.1) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0-rc.1/margin-android.apk) |
+| [Desktop 0.9.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.9.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-safari.zip) |
+| [Android 0.4.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.4.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0/margin-android.apk) |
 
 ### Google Chrome 141 or later
 
@@ -73,7 +73,7 @@ $file = 'margin-pdf-annotator.zip'
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.3.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.3.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.4.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -218,19 +218,22 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 ## Copy a picture from a PDF region
 
-1. Choose **Region**, pick a shape, and drag around a figure, equation, or passage. In the note editor, choose **Region snapshot…**. For a saved region, right-click its border in **Select** mode and choose the camera icon, or open **… → Region snapshot…** on its annotation card.
-2. Check the preview and choose **Copy image**. Paste into an email, slide, image editor, or any app that accepts PNGs. **Save PNG** downloads the same picture. You can cancel the new region note after copying.
-3. To keep the picture in the current note, choose **Add to this note**. To put it in a different note or passage comment, open that editor, click the text field and press **Ctrl+V** (**⌘V** on Mac), or choose **Paste image**. Choose **Save note** or **Save comment**. You can save an image on its own or add a caption.
+1. Choose **Snapshot** (the camera) and drag across the part of the page you want to copy. To change the outline, open the arrow beside **Snapshot** and choose a rectangle, ellipse, triangle, or diamond. Snapshot remembers its shape separately from **Region**.
+2. In the preview, choose **Copy image** and paste into a note, slide, email, or image editor. **Save PNG** downloads the same picture. Closing the preview leaves the document as it was.
+3. To keep the picture on the page, choose **Create region note**, optionally add a caption, and choose **Save note**. To paste into an existing note or comment, click its text field and press **Ctrl+V** (**⌘V** on Mac), or choose **Paste image**, then save.
+
+You can also capture an existing region from its annotation card under **… → Region snapshot…**, from the camera on its border menu, or from the region note editor. Choose **Add to this note** to attach the picture.
 
 The snapshot includes the PDF and visible annotations within the outline. The selection border and workspace controls stay outside the capture. Ellipses, triangles and diamonds have transparent corners. A snapshot keeps the pixels you copied even if the source changes later. Use **Remove image** in the note editor to detach it.
 
-Snapshot support starts with desktop 0.9.0-rc.1 and Android 0.4.0-rc.1. Use either candidate or a later compatible version to import notes containing images (annotation format 17). [Image migration details](docs/annotation-migration.md#format-17-and-note-images)
+Snapshot support starts with desktop 0.9.0-rc.1 and Android 0.4.0-rc.1. Desktop 0.9.0 and Android 0.4.0 both import notes containing images (annotation format 17). [Image migration details](docs/annotation-migration.md#format-17-and-note-images)
 
 ## Draw and replay a derivation
 
-1. Open a PDF page and choose **Draw** (or press **D**). The arrow beside Draw offers **Pen** for ordinary writing, **Fine pencil** for small details, **Brush pen** for strokes that widen with pen pressure, and **Highlighter** for a broad translucent stroke. Pick a color from the toolbar.
+1. Open a PDF page and choose **Draw** (or press **D**). The arrow beside Draw shows an icon for each pencil style. Choose **Pen** for ordinary writing, **Fine pencil** for small details, **Brush pen** for strokes that widen with pen pressure, or **Highlighter** for a broad translucent stroke. Pick a color from the toolbar.
 2. To capture how you worked through a diagram or equation, choose **Record drawing** before the first stroke. Lift the pen or mouse between lines. You can change pencil style and color as you go. Choose **Stop recording** when finished. Changing pages, drawing sets, or tools also ends the recording.
-3. In **Annotations**, choose **Replay drawing** on any stroke from the recording. Margin plays the strokes over the original PDF page, including pauses between strokes. Use **Pause**, drag the position slider to inspect a step, or choose **Replay** to start again. If your device requests reduced motion, press **Play** to begin.
+3. With **Draw** selected, open **Recordings** beside **Record drawing**. Choose a recording from the list and press **Play**. Each entry shows its PDF page, recording number on that page, stroke count, and duration. The list includes all pages in the visible annotation sets.
+4. Use **Pause**, drag the position slider to inspect a step, or choose **Replay** to start again. You can switch recordings inside the player. To open a particular stroke’s recording directly, choose **Replay drawing** on its annotation card.
 
 Each stroke stays individually editable. **Export annotations** carries the recording to Margin on another device with the same original PDF. **Export PDF** shows the finished drawing in ordinary PDF readers and preserves the replay when opened again in Margin. Recording captures only stroke positions and timing on that page.
 
@@ -389,7 +392,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.8.0** and Android **0.3.0** read formats 1–16, including existing notebooks and older annotation files. For notes with pasted images (format 17), use desktop **0.9.0-rc.1** or Android **0.4.0-rc.1** or later. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.9.0** and Android **0.4.0** read formats 1–17, including existing notebooks, recorded drawings, and notes with pasted images. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)

@@ -66,7 +66,7 @@ function selectedPassages(viewer, range) {
   return passages
 }
 
-export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, startRecordingStroke, add, note, remove, setNoteBox, hideNotePreview, notify}) {
+export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, startRecordingStroke, add, note, snapshot, remove, setNoteBox, hideNotePreview, notify}) {
   const stack = document.getElementById('sheets')
   const clearMenu = bindSelectionMenu({scroller:viewer.scroller,getTool,getStyle,getColor,getRange:selectedRange,apply:applySelection})
   function applySelection(action, selected, style) {
@@ -226,8 +226,10 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, sta
         if (brush!=='pen') mark.text=drawingBrushes[brush].label+' drawing'
       }
     }
-    if (type==='region') {
-      const style=document.getElementById('region-shape').value
+    if (type==='region' || type==='snapshot') {
+      mark.type='region'
+      active.snapshot=type==='snapshot'
+      const style=document.getElementById(type+'-shape').value
       if (style!=='rectangle') mark.regionShape=style
     }
     if (mark.type === 'highlight') {
@@ -260,7 +262,7 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, sta
       else if (destination[0]!==origin[0] || destination[1]!==origin[1]) setNoteBox(mark.id,destination,mark.size)
       return
     }
-    const {regionDragged} = active
+    const {regionDragged,snapshot:capture} = active
     reset()
     const {width, height} = sheet.base
     if (textSelection) {
@@ -273,7 +275,8 @@ export function bindGestures({viewer, getTool, getColor, getStyle, setStyle, sta
         mark.size = defaultRegionSize(width,height)
         mark.point = fitNotePoint(start,width,height,mark)
       } else if (mark.size[0]*width<2 || mark.size[1]*height<2) return
-      note(mark)
+      if (capture) snapshot(mark)
+      else note(mark)
     } else if (mark.type === 'note') {
       mark.point = fitNotePoint(start,width,height,mark)
       note(mark)

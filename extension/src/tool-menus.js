@@ -1,0 +1,107 @@
+import {drawingBrushes} from './drawing-data.js'
+import {icon} from './icons.js'
+import {markupLabels} from './markup.js'
+import {markupSample} from './selection-menu.js'
+
+const shapes={rectangle:'Rectangle',ellipse:'Ellipse',triangle:'Triangle',diamond:'Diamond'}
+const brushes=Object.fromEntries(Object.entries(drawingBrushes).map(([key,brush])=>[key,brush.label]))
+
+export function bindToolMenus(selectTool) {
+  function bind(id,tool,choices) {
+    const trigger=document.getElementById(id)
+    const primary=trigger.previousElementSibling
+    const menu=document.createElement('div')
+    menu.id=trigger.getAttribute('popovertarget')
+    menu.popover='auto'
+    menu.className='tool-menu'
+    menu.setAttribute('role','menu')
+    menu.setAttribute('aria-label',trigger.getAttribute('aria-label'))
+    const heading=document.createElement('div')
+    heading.className='tool-menu-heading'
+    heading.textContent=menu.getAttribute('aria-label')
+    heading.setAttribute('aria-hidden','true')
+    menu.append(heading)
+    trigger.after(menu)
+
+    function set(value) {
+      trigger.value=value
+      for (const item of buttons) item.setAttribute('aria-checked',String(item.value===value))
+      if (tool==='snapshot') {
+        primary.title='Capture a '+choices[value].toLowerCase()+' on the PDF'
+      } else {
+        const label=tool==='draw' && value==='pen' ? 'Draw' : tool==='region' && value==='rectangle' ? 'Region' : choices[value]
+        primary.querySelector('span:last-child').textContent=label
+        primary.firstElementChild.replaceWith(tool==='highlight' && value!=='highlight' ? markupSample() : icon(value))
+        primary.dataset.effect=value
+      }
+    }
+    const buttons=Object.entries(choices).map(([value,label])=>{
+      const item=document.createElement('button')
+      item.type='button'
+      item.value=value
+      item.tabIndex=-1
+      item.setAttribute('role','menuitemradio')
+      const sample=tool==='highlight' ? markupSample() : icon(value)
+      const tile=document.createElement('span')
+      tile.className='tool-menu-sample'
+      tile.append(sample)
+      if (tool==='highlight') item.dataset.effect=value
+      item.append(tile,document.createTextNode(label),icon('check'))
+      item.onclick=()=>{
+        set(value)
+        menu.hidePopover()
+        selectTool(tool)
+        trigger.focus({preventScroll:true})
+      }
+      menu.append(item)
+      return item
+    })
+    set(buttons[0].value)
+
+    function place() {
+      if (!menu.matches(':popover-open')) return
+      const anchor=trigger.getBoundingClientRect()
+      menu.style.left=Math.max(6,Math.min(anchor.left,innerWidth-menu.offsetWidth-6))+'px'
+      menu.style.top=Math.max(6,Math.min(anchor.bottom+5,innerHeight-menu.offsetHeight-6))+'px'
+    }
+    menu.addEventListener('toggle',()=>{
+      if (!menu.matches(':popover-open')) return
+      place()
+      buttons.find(item=>item.value===trigger.value).focus({preventScroll:true})
+    })
+    trigger.onkeydown=event=>{
+      if (event.key==='ArrowDown' || event.key==='ArrowUp') {
+        event.preventDefault()
+        menu.showPopover()
+      }
+    }
+    menu.onkeydown=event=>{
+      const index=buttons.indexOf(document.activeElement)
+      if (event.key==='Escape') {
+        event.preventDefault()
+        menu.hidePopover()
+        trigger.focus()
+      } else if (event.key==='Tab') {
+        menu.hidePopover()
+        trigger.focus({preventScroll:true})
+      } else if (['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
+        event.preventDefault()
+        const next=event.key==='Home' ? 0 : event.key==='End' ? buttons.length-1 :
+          (index+(event.key==='ArrowDown' ? 1 : -1)+buttons.length)%buttons.length
+        buttons[next].focus()
+      }
+      event.stopPropagation()
+    }
+    menu.onfocusout=event=>{
+      if (event.relatedTarget && event.relatedTarget!==trigger && !menu.contains(event.relatedTarget) && menu.matches(':popover-open')) menu.hidePopover()
+    }
+    window.addEventListener('resize',place)
+    trigger.closest('.toolbar').addEventListener('scroll',place,{passive:true})
+    return set
+  }
+  const setMarkupStyle=bind('tool-style','highlight',markupLabels)
+  bind('draw-brush','draw',brushes)
+  bind('region-shape','region',shapes)
+  bind('snapshot-shape','snapshot',shapes)
+  return setMarkupStyle
+}

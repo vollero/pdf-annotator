@@ -93,7 +93,7 @@ jobs:
           flags=(--latest=false)
           if [[ "${GITHUB_REF_NAME#android-v}" == *-* ]]; then flags+=(--prerelease); fi
           cat > "$RUNNER_TEMP/margin-android-release.md" <<EOF
-          Drag around a figure with **Region**, then tap **Region snapshot…**. Choose **Copy image** to put the PNG on the Android clipboard, or **Add to this note** to attach it immediately. In another note, tap **Paste image** and save. The image follows the selected shape and includes visible annotations. Notes with pasted images use format 17 and can move between desktop 0.9.0-rc.1 and Android 0.4.0-rc.1 using the same original PDF. [Snapshot guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#copy-a-picture-from-a-pdf-region)
+          The **Highlight**, **Draw**, and **Region** menus now preview each effect, pencil, or shape. Choose **Snapshot** in the toolbar, drag over the PDF, then copy the image, save a PNG, or create a region note. To replay a drawing, choose **Draw → Recordings**, select a recording by page, and press **Play**. [Snapshot guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#copy-a-picture-from-a-pdf-region) · [Recording guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#draw-and-replay-a-derivation)
 
           **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace.
 

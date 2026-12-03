@@ -38,10 +38,20 @@ button,.thumbnail .sheet { transition: background-color .12s, border-color .12s 
 .panel-toggle { color: #656961 }
 .tool-group,.palette { display: flex; align-items: center; gap: 4px }
 .markup-tool { display: inline-flex; align-items: stretch; gap: 1px; white-space: nowrap }
-.markup-picker { position: relative; display: grid; place-items: center; width: 26px; border: 1px solid var(--line); border-radius: 5px; background: white }
-.markup-picker .icon { width: 14px; height: 14px }
-.markup-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
-.markup-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 1px }
+.markup-picker { width: 25px; padding: 0; border-radius: 0 6px 6px 0; border-left: 1px solid var(--line); color: #656961 }
+.markup-picker .icon { width: 13px; height: 13px }
+.markup-tool:has(.active) .markup-picker { color: #924321; background: var(--soft-orange); border-color: #dfc7b7 }
+.markup-tool > .tool { border-radius: 6px 0 0 6px }
+.tool-menu { position: fixed; inset: auto; margin: 0; padding: 6px; width: min(216px,calc(100vw - 12px)); max-height: calc(100dvh - 16px); overflow: auto; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px #302c2429 }
+.tool-menu-heading { padding: 5px 8px 7px; color: var(--muted); font-size: 12px; font-weight: 600 }
+.tool-menu button { display: grid; grid-template-columns: 35px 1fr 16px; width: 100%; min-height: 43px; padding: 3px 8px; text-align: left; font-size: 13px; font-weight: 550 }
+.tool-menu button[aria-checked="true"] { background: var(--soft-orange); color: #81391e }
+.tool-menu button:focus-visible { outline-offset: -2px }
+.tool-menu button > .icon { width: 15px; visibility: hidden }
+.tool-menu button[aria-checked="true"] > .icon { visibility: visible }
+.tool-menu-sample { display: grid; place-items: center; width: 33px; height: 31px; background: #f6f5f0; border: 1px solid #e6e3d9; border-radius: 7px; color: #574938 }
+.tool-menu-sample .icon { width: 22px; height: 22px }
+.markup-tool > .tool .effect-sample { width: 22px; height: 19px; font-size: 15px }
 .card-menu label { display: grid; gap: 4px; padding: 5px 7px; font-size: 12px }
 .card-menu select { padding: 4px; border: 1px solid var(--line); border-radius: 4px; background: white }
 .tool { font-size: 13px; font-weight: 500; padding: 0 11px; height: 33px; gap: 7px }
@@ -96,8 +106,8 @@ aside { background: var(--sidebar); display: flex; flex-direction: column; min-h
 .paper { width: 100%; aspect-ratio: var(--page-ratio, 612 / 792); position: relative; background: white; box-shadow: 0 2px 8px #25261c20, 0 0 0 1px #5b5c4016; margin: 0 auto; isolation: isolate; overflow: hidden }
 .page-canvas,.ink { display: block; width: 100%; height: 100%; position: absolute; inset: 0 }
 .ink { pointer-events: none; overflow: visible }
-#sheets:is([data-tool="draw"],[data-tool="note"],[data-tool="highlight"],[data-tool="region"]) { cursor: crosshair }
-#sheets:is([data-tool="draw"],[data-tool="note"],[data-tool="region"]) .ink { pointer-events: auto; touch-action: none }
+#sheets:is([data-tool="draw"],[data-tool="note"],[data-tool="highlight"],[data-tool="region"],[data-tool="snapshot"]) { cursor: crosshair }
+#sheets:is([data-tool="draw"],[data-tool="note"],[data-tool="region"],[data-tool="snapshot"]) .ink { pointer-events: auto; touch-action: none }
 #sheets[data-tool="highlight"] { touch-action: none }
 #sheets[data-tool="erase"] .paper { cursor: crosshair }
 #sheets[data-tool="erase"] .textLayer { pointer-events: none; user-select: none }
@@ -398,6 +408,8 @@ dialog.visiting-destination::backdrop,#destination-visit::backdrop { background:
 @media (max-width:1250px) { #annotation-tools { overflow-x:auto } #annotation-tools > * { flex-shrink:0 } }
 @media (max-width:650px) { #record-drawing { font-size:12px; white-space:nowrap } }
 #drawing-player { width:min(820px,96vw); max-height:94dvh; padding:16px }
+.recording-choice { display:flex; align-items:center; gap:10px; margin:8px 0 14px; font-weight:600 }
+.recording-choice select { flex:1; min-width:0; padding:7px; border:1px solid var(--line); border-radius:6px; background:white }
 .replay-page { position:relative; margin:auto; width:min(100%,calc(64dvh * var(--replay-ratio,1))); aspect-ratio:var(--replay-ratio,1); background:white; outline:1px solid var(--line) }
 .replay-page canvas,.replay-page svg { position:absolute; inset:0; width:100%; height:100% }
 .replay-controls { display:flex; align-items:center; gap:12px; margin-top:14px }
