@@ -17,15 +17,32 @@ for(let i=0;i<60;i++){
 const browser=await chromium.connectOverCDP('ws://127.0.0.1:9222/devtools/browser')
 const context=browser.contexts()[0],page=context.pages()[0]
 page.setDefaultTimeout(10000)
+function foreground() {
+  return adb('shell','dumpsys','activity','activities').split('\n').find(line=>line.includes('topResumedActivity=ActivityRecord')) ?? ''
+}
+async function cancelExportPicker(){
+  const deadline=Date.now()+30000
+  let seenPicker=false
+  while (Date.now()<deadline) {
+    const activity=foreground()
+    if (activity.includes('documentsui')) {
+      seenPicker=true
+      // The first Back can dismiss the file-name keyboard inside the picker.
+      adb('shell','input','keyevent','4')
+    } else if (seenPicker && activity.includes(id+'/')) return
+    await delay(600)
+  }
+  throw Error('Expected to open the Android export picker and return to Margin, foreground '+foreground())
+}
 const rows=[]
 for(const orientation of ['portrait','landscape']){
   adb('shell','wm','size',orientation==='portrait'?'800x1120':'1100x840')
   for(const variant of ['default','wrapped-docked']){
-    await page.reload();await page.locator('.paper.current[data-ready="true"]').waitFor({timeout:60000})
+    await page.locator('.paper.current[data-ready="true"]').waitFor({timeout:60000})
     const wrapped=variant==='wrapped-docked'
     await page.locator('#choose-tool').click()
     await page.locator('#wrap-tools').setChecked(wrapped)
-    await page.getByRole('button',{name:'Close tool chooser'}).click()
+    await page.locator('#tool-choices').getByRole('button',{name:'Select',exact:true}).click()
     if (!await page.locator('#annotations-panel').isVisible()) await page.locator('#annotations-toggle').click()
     await page.locator('#annotations-panel [data-note-appearance]').click()
     await page.locator('#note-position').selectOption(wrapped?'right':'center')
@@ -46,7 +63,12 @@ for(const orientation of ['portrait','landscape']){
     // the field using Android input so the actual keyboard occupies the window.
     const text=await page.locator('#note-text').boundingBox()
     adb('shell','input','tap',String(Math.round(text.x+text.width/2)),String(Math.round(text.y+text.height/2)))
-    await page.waitForFunction(height=>visualViewport.height<height-100,row.layout.height,{timeout:10000})
+    await page.waitForFunction(height=>visualViewport.height<height-100,row.layout.height,{timeout:10000}).catch(async error=>{
+      console.error('Keyboard check',row,await page.evaluate(()=>({width:innerWidth,height:innerHeight,visible:visualViewport.height,focused:document.activeElement.id})))
+      console.error(adb('shell','dumpsys','input_method').split('\n').filter(line=>line.includes('mInputShown=')).join('\n'))
+      await writeFile(out+'/keyboard-screen.png',execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:8000000}))
+      throw error
+    })
     row.keyboardViewport=await page.evaluate(()=>Math.round(visualViewport.height))
     row.saveVisible=await page.evaluate(()=>{const b=document.querySelector('#note-save').getBoundingClientRect();return b.bottom<=visualViewport.height && b.top>=0})
     await page.screenshot({path:out+'/'+variant+'-'+orientation+'-note.png'})
@@ -57,13 +79,7 @@ for(const orientation of ['portrait','landscape']){
     await page.locator('#share').click()
     await page.screenshot({path:out+'/'+variant+'-'+orientation+'-share.png'})
     await page.locator('#share-annotations').click()
-    let picker=false
-    for(let i=0;i<20&&!picker;i++){
-      picker=/topResumedActivity=.*documentsui/i.test(adb('shell','dumpsys','activity','activities'))
-      if(!picker)await delay(400)
-    }
-    assert.ok(picker,'Android document picker must open')
-    adb('shell','input','keyevent','4')
+    await cancelExportPicker()
     row.nativeExportPicker=true
     await writeFile(out+'/tablet.json',JSON.stringify(rows,null,2))
   }

@@ -13,6 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.webkit.*
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
@@ -97,12 +98,15 @@ class ReaderActivity : Activity() {
             }
         }
         web.addJavascriptInterface(Bridge(),"MarginAndroid")
-        web.setOnApplyWindowInsetsListener { view, insets ->
+        // Resize the WebView itself so the editor's visible viewport ends above the IME.
+        val content = FrameLayout(this)
+        content.addView(web)
+        content.setOnApplyWindowInsetsListener { view, insets ->
             val padding=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
             view.setPadding(padding.left,padding.top,padding.right,padding.bottom)
-            insets
+            WindowInsets.CONSUMED
         }
-        setContentView(web)
+        setContentView(content)
         web.loadUrl("$ORIGIN/assets/index.html")
     }
 
