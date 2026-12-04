@@ -1,0 +1,26 @@
+/* One labeled tool row, with the palette and history on their own row when space is tight. */
+@media(max-width:1500px) {
+  body:not(.pdf-only) {grid-template-rows:auto auto minmax(0,1fr) auto}
+  .topbar {min-height:54px}
+  #annotation-tools {display:flex;flex-wrap:wrap;overflow:visible;gap:4px 12px;padding:4px 12px;border-bottom:1px solid var(--line)}
+  #annotation-tools > .divider {display:none}
+  #annotation-tools .tool-group {flex:1 1 800px;min-width:0;flex-wrap:wrap;gap:3px}
+  #annotation-tools .tool {font-size:13px;font-weight:550;gap:5px;padding:0 7px;min-height:36px}
+  #annotation-tools .toolbar-end {margin-left:auto}
+}
+@media(pointer:coarse) {
+  #annotation-tools :is(.tool,.markup-picker,.icon-button,.swatch) {min-height:44px;min-width:44px}
+  #annotation-tools {gap:3px 8px}
+}
+#note-dialog {margin:auto 10px auto auto;width:min(var(--note-editor),48vw);padding:0;max-height:92dvh;overflow:auto}
+#note-form {padding:16px 18px 0}
+#note-dialog::backdrop {background:#20261f22}
+#note-text {height:clamp(7em,28dvh,18em)}
+#review-details {margin:8px 0;padding:8px 0;border-block:1px solid var(--line)}
+#review-details summary {cursor:pointer;font-weight:600}
+#note-form > .dialog-actions {position:sticky;bottom:0;background:white;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line);gap:6px;z-index:1}
+@media(max-width:760px) {#note-dialog {width:min(96vw,var(--note-editor));margin:auto}}
+#review-export {width:min(430px,94vw)}
+#review-export h2 {margin-top:0}
+#review-export > button:not(#review-cancel) {display:grid;justify-items:start;gap:5px;width:100%;margin:8px 0;padding:12px;border:1px solid var(--line);text-align:left}
+#review-export span,#review-export p {font-size:14px;line-height:1.45}
