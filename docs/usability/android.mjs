@@ -7,6 +7,7 @@ import {chromium} from 'playwright-core'
 const adb=(...args)=>execFileSync('adb',args,{encoding:'utf8'}).trim()
 const id='io.github.vollero.margin.dev',out='artifacts/tablet-evidence'
 await mkdir(out,{recursive:true})
+adb('shell','settings','put','secure','show_ime_with_hard_keyboard','1')
 adb('shell','am','start','-W','-n',id+'/io.github.vollero.margin.ReaderActivity')
 adb('forward','tcp:9222','localabstract:webview_devtools_remote_'+adb('shell','pidof',id))
 for(let i=0;i<60;i++){
@@ -41,8 +42,15 @@ for(const orientation of ['portrait','landscape']){
     await card.locator('.more').click()
     await card.getByRole('button',{name:'Edit note',exact:true}).click()
     await page.locator('#note-text').fill('Compare the ridge with the section on page 2. '.repeat(24))
+    // At 160 dpi the tablet's screen and WebView use the same scale. Tap inside
+    // the field using Android input so the actual keyboard occupies the window.
+    const text=await page.locator('#note-text').boundingBox()
+    adb('shell','input','tap',String(Math.round(text.x+text.width/2)),String(Math.round(text.y+text.height/2)))
+    await page.waitForFunction(height=>visualViewport.height<height-100,row.layout.height,{timeout:10000})
+    row.keyboardViewport=await page.evaluate(()=>Math.round(visualViewport.height))
     row.saveVisible=await page.evaluate(()=>{const b=document.querySelector('#note-save').getBoundingClientRect();return b.bottom<=visualViewport.height && b.top>=0})
     await page.screenshot({path:out+'/'+variant+'-'+orientation+'-note.png'})
+    adb('shell','input','keyevent','4')
     await page.locator('#note-dialog').getByRole('button',{name:'Cancel'}).click()
     assert.ok(row.saveVisible,'Save stays visible in the tablet editor')
     await page.locator('#annotations-toggle').click()

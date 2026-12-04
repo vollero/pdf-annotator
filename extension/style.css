@@ -490,8 +490,9 @@ dialog.visiting-destination::backdrop,#destination-visit::backdrop { background:
   #current-tool { max-width: 8ch }
 }
 @media (pointer: coarse) {
-  #annotation-tools :is(.tool,.markup-picker,.icon-button,#choose-tool) { min-width: 44px; min-height: 44px }
-  #tool-strip { scrollbar-width: none }
+  #annotation-tools :is(.tool,.markup-picker,.icon-button,#choose-tool) { min-width: 48px; min-height: 48px }
+  #tool-strip { padding-block: 1px; scrollbar-width: none }
   .markup-picker { border-left-color: #aaa99e }
-  .swatch { width: 44px; height: 44px; border-width: 10px }
+  .swatch { width: 48px; height: 48px; border-width: 12px }
+  #tool-choices button { min-height: 48px }
 }

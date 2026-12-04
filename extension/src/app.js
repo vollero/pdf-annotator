@@ -772,6 +772,8 @@ async function load(file,initial=[],ticket=beginImport()) {
     savedSets=setView(setNames(savedSets.names,saved),savedSets)
     destinations.hide()
     notePreview.clear()
+    $('export-dialog').close()
+    $('tools-dialog').close()
     $('destination-visit').close()
     $('link-picker').close()
     noteImages.close()
@@ -941,10 +943,20 @@ function panel(name,visible) {
   $(name+'-panel').hidden=!visible
   $(name+'-toggle').setAttribute('aria-expanded',visible)
 }
-for(const name of ['pages','annotations']) {
-  $(name+'-toggle').onclick=()=>panel(name,$(name+'-panel').hidden)
+// At high zoom thumbnails overlay the page. Remember separate choices for
+// the overlay and the side-by-side rail when the viewport crosses that boundary.
+const widePages=matchMedia('(min-width: 651px)')
+const pageRailChoices=new Map([[true,true],[false,false]])
+function applyPageRail() {
+  panel('pages',pageRailChoices.get(widePages.matches))
 }
-panel('pages',innerWidth>650)
+widePages.addEventListener('change',applyPageRail)
+$('pages-toggle').onclick=()=>{
+  pageRailChoices.set(widePages.matches,$('pages-panel').hidden)
+  applyPageRail()
+}
+applyPageRail()
+$('annotations-toggle').onclick=()=>panel('annotations',$('annotations-panel').hidden)
 panel('annotations',innerWidth>850)
 
 // Reading preferences apply across documents in this browser profile.

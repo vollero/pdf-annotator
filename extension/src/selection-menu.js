@@ -87,14 +87,16 @@ export function bindSelectionMenu({scroller,getTool,getStyle,getColor,getRange,a
     const box=menu.getBoundingClientRect()
     const x=Math.max(left+gap,Math.min(edge.left-box.width/2,right-gap-box.width))
     // Keep the passage visible even when the controls need their own scroll area.
-    const passage=range.getBoundingClientRect()
-    const above=passage.top-top-2*gap, below=bottom-passage.bottom-2*gap
+    const other=endpoint(range,!backward)
+    const above=edge.top-top-2*gap, below=bottom-edge.bottom-2*gap
     let y
     if (Math.max(above,below)>=44) {
-      const after=below>=box.height || (above<box.height && below>=above)
+      let after=below>=box.height || (above<box.height && below>=above)
+      if (other && other.top>=edge.bottom && above>=44) after=false
+      if (other && other.bottom<=edge.top && below>=44) after=true
       const height=Math.min(box.height,after?below:above)
       menu.style.maxHeight=height+'px'
-      y=after ? passage.bottom+gap : passage.top-gap-height
+      y=after ? edge.bottom+gap : edge.top-gap-height
     } else {
       // A selection spanning the whole reading area can leave only its endpoint visible.
       y=edge.bottom+gap+box.height<=bottom-gap ? edge.bottom+gap : edge.top-gap-box.height

@@ -1,12 +1,12 @@
 # Moderated review session
 
-Use this session to decide whether to promote the three prototypes. The automated comparison establishes that a known route works and measures the space and key presses it takes. This session measures whether people can find that route, recognize the outcome and recover when they choose a different one.
+Use this session to evaluate the export and note changes and decide whether wrapped tools or right docking should become defaults. The automated comparison establishes that a known route works and measures the space and key presses it takes. This session measures whether people can find that route, recognize the outcome and recover when they choose a different one.
 
 ## Setup
 
 Recruit six volunteers if available. Aim for three occasional PDF readers and three people who regularly mark long documents. Include someone who navigates by keyboard or uses enlarged text and someone who writes on a tablet. Record input method, display size, zoom, handedness and prior Margin use. With six people, report counts and observations by task. Percentages alone can give a misleading impression of precision.
 
-Allow 45 minutes each. Run the RC and prototype in separate temporary profiles. Prepare two comparable local PDFs with a selectable sentence, a diagram, a linked review note and enough pages to navigate. Include an image-only scan. Give half the group the RC first and alternate which PDF goes first. Let each participant use their usual input method. Provide a spare profile with only the original PDF for the final editable handoff.
+Allow 45 minutes each. Run the released RC and the current build in separate temporary profiles. In the current build, let writers compare the centered editor with **Dock right** and the compact toolbar with **Wrap toolbar onto multiple rows**. Prepare two comparable local PDFs with a selectable sentence, a diagram, a linked review note and enough pages to navigate. Include an image-only scan. Give half the group the RC first and alternate which PDF goes first. Let each participant use their usual input method. Provide a spare profile with only the original PDF for the final editable handoff.
 
 Ask permission before recording. Use the provided documents and a participant code. Keep participant records locally with the moderator. Allow people to stop or skip tasks. Start each task from the same workspace state in both versions. If a task runs over three minutes, record its state, offer a neutral prompt and move on. Allow extra time for the notebook exercise.
 
