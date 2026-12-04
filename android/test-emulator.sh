@@ -38,4 +38,4 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell dumpsys webviewupdate
 adb install android/app/build/outputs/apk/debug/app-debug.apk
-node android/test-emulator.mjs
+node "${1:-android/test-emulator.mjs}"

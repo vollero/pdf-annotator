@@ -1,7 +1,7 @@
 // Run from the repository root. Uses an isolated extension profile for each comparison.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises'
+import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
 import {chromium} from 'playwright-core'
@@ -56,9 +56,22 @@ async function run(variant,[layout,width,height,touch]) {
     await page.goto(new URL('index.html',sw.url()).href)
     const el=s=>page.locator(s), ready=()=>el('.paper.current[data-ready="true"]').waitFor()
     await ready()
+    let zoom=1
+    if(layout==='reflow'){
+      await page.setViewportSize({width:1280,height:800})
+      try{
+        await page.evaluate(async()=>{const tab=await chrome.tabs.getCurrent();await chrome.tabs.setZoom(tab.id,2)})
+        await page.waitForFunction(()=>innerWidth===640,null,{timeout:2500})
+        zoom=2
+      }catch{
+        await page.evaluate(async()=>{const tab=await chrome.tabs.getCurrent();await chrome.tabs.setZoom(tab.id,1).catch(()=>{})})
+        await page.setViewportSize({width:640,height:400})
+        zoom='equivalent CSS viewport'
+      }
+    }
     const proto=variant==='prototype'
     for(const kind of (['desktop','portrait'].includes(layout)?['short','scan','dense']:['dense'])){
-      const row={variant,layout,kind,width,height,touch,tasks:[]};report.push(row)
+      const row={variant,layout,kind,width,height,touch,zoom,tasks:[]};report.push(row)
       const shot=async label=>{if(kind==='dense')await page.screenshot({path:out+'/'+[variant,layout,label].join('-')+'.png',animations:'disabled'})}
       const {bytes,json}=await fixture(kind,page)
       const name='River survey - '+kind+'.pdf'
@@ -89,6 +102,15 @@ async function run(variant,[layout,width,height,touch]) {
         const outside=tools.filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1 || r.right>Math.min(innerWidth,b.right)+1})
         return {overflow:Math.max(0,bar.scrollWidth-bar.clientWidth),height:b.height,outside:outside.map(e=>e.getAttribute('aria-label')||e.textContent.trim()),small:tools.filter(e=>Math.min(e.offsetHeight,e.offsetWidth)<44).length,buttons:tools.length}
       })
+      row.paper=await page.evaluate(()=>{
+        const paper=document.querySelector('.paper.current'),b=paper.getBoundingClientRect()
+        let visible=0,total=0
+        for(let x=10;x<innerWidth;x+=20)for(let y=10;y<innerHeight;y+=20){
+          total++
+          if(x>=b.left && x<b.right && y>=b.top && y<b.bottom && paper.contains(document.elementFromPoint(x,y)))visible++
+        }
+        return Math.round(100*visible/total)
+      })
       await shot('workspace')
       await task('read','Zoom in',async()=>{
         await tap('#zoom-in');await el('#page-layout').selectOption('continuous')
@@ -109,6 +131,7 @@ async function run(variant,[layout,width,height,touch]) {
           const a=getSelection().getRangeAt(0).getBoundingClientRect(),b=document.querySelector('#selection-actions').getBoundingClientRect()
           return {overlaps:b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top,offscreen:b.left<0||b.right>innerWidth||b.bottom>innerHeight}
         })
+        await shot('selection')
         await el('#selection-with-comment').check()
         await tap('#selection-effects [data-effect="highlight"]')
         await el('#note-text').fill('Revisit downstream calibration.');await tap('#note-save')
@@ -130,6 +153,15 @@ async function run(variant,[layout,width,height,touch]) {
           return {saveVisible:save.top>=dialog.top&&save.bottom<=Math.min(innerHeight,dialog.bottom),textareaWidth:Math.round(text.width),textareaHeight:Math.round(text.height),clearPaperWidth:Math.round(Math.max(0,right-left)-Math.max(0,Math.min(right,dialog.right)-Math.max(left,dialog.left))),scroll:document.querySelector('#note-dialog').scrollHeight-document.querySelector('#note-dialog').clientHeight}
         })
         await shot('note')
+        await el('#note-text').focus()
+        for(let i=1;i<=35;i++){
+          await page.keyboard.press('Tab')
+          if(await el('#note-save').evaluate(e=>e===document.activeElement)){
+            row.note.tabsToSave=i
+            row.note.focusRing=await el('#note-save').evaluate(e=>getComputedStyle(e).outlineStyle)
+            break
+          }
+        }
         await el('#note-text').fill(longNote+'Units confirmed.')
         await el('#note-links-list a').first().press('Enter')
         await el('#destination-visit').waitFor();await press(page.getByRole('button',{name:'Back to editing'}))
