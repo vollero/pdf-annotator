@@ -6,21 +6,12 @@ Mark a passage, draw on a scan, or leave a note on a PDF. Margin runs in desktop
 
 ### Stable downloads
 
-Choose the package for your browser or tablet. Each release includes installation instructions and a SHA-256 checksum for every download.
+Choose the package for your browser or tablet. Each release includes installation instructions and a SHA-256 checksum for every installer. Use these downloads to install the version listed here.
 
 | Release page | Download |
 | --- | --- |
-| [Desktop 0.9.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.9.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.9.0/margin-safari.zip) |
-| [Android 0.4.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.4.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0/margin-android.apk) |
-
-### Release candidates for area fills and region borders
-
-Use these candidates to mark a proposed deletion with diagonal lines, style a drawing or an outline, or attach a typed note and a handwritten notebook to the same border. For editable transfers using the new styles, install the candidate on both devices.
-
-| Release page | Download |
-| --- | --- |
-| [Desktop 0.10.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.10.0-rc.1) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0-rc.1/margin-safari.zip) |
-| [Android 0.5.0-rc.1](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.5.0-rc.1) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.5.0-rc.1/margin-android.apk) |
+| [Desktop 0.10.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.10.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-safari.zip) |
+| [Android 0.5.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.5.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.5.0/margin-android.apk) |
 
 ### Google Chrome 141 or later
 
@@ -39,7 +30,7 @@ Download the ZIP for your browser under **Assets** in the [latest stable desktop
 | **Mozilla Firefox 140+** | Keep **margin-firefox.zip** intact. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP. | Lasts until Firefox restarts. Repeat the installation to use it again. |
 | **Safari on Mac** | In **Safari → Settings → Advanced**, enable **Show features for web developers**. In **Developer**, choose **Add Temporary Extension…**, select **margin-safari.zip**, approve the prompt and enable Margin in **Extensions**. This installation option requires Safari 18.4 or newer. | Safari removes a temporary extension after 24 hours or when you quit. Repeat the installation to use it again. |
 
-**Keep your work when you change browsers or use a temporary install.** Choose **Export annotations** before the installation expires or you remove it. Keep the export and the exact original PDF. Open that PDF in the other installation and choose **Import annotations**. Margin checks its SHA-256 fingerprint before importing. If you want a copy anyone can read, choose **Export PDF**. [Annotation migration guide](docs/annotation-migration.md)
+**Keep your work when you change browsers or use a temporary install.** Choose **Export annotations** before the installation expires or you remove it. Keep the export and the exact original PDF. Open that PDF in the other installation and choose **Import annotations**. Margin checks its SHA-256 fingerprint before importing. If you want a copy anyone can read, choose **Share or export → Annotated PDF**. [Annotation migration guide](docs/annotation-migration.md)
 
 These Firefox and Safari packages are for temporary use in a regular browser window. The Firefox download is unsigned. The Safari download is a web extension ZIP for macOS. [Firefox temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) · [Edge sideloading](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading) · [Safari temporary installation](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)
 
@@ -58,9 +49,9 @@ For details on local drafts and what happens when you open a web PDF, see the [d
 
 Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
 
-### Workspace changes in the development build
+### New in desktop 0.10.0 and Android 0.5.0
 
-- Choose **Share or export → Annotated PDF** for a copy someone can read in any PDF viewer. Choose **Editable annotations** to continue reviewing in Margin with the exact original PDF, including any handwritten notebooks. The **Export annotations** sidebar shortcut and the **Ctrl+S** (**⌘S** on Mac) PDF shortcut are also available. Published builds through desktop 0.10.0-rc.1 and Android 0.5.0-rc.1 have a direct **Export PDF** button.
+- Choose **Share or export → Annotated PDF** for a copy someone can read in any PDF viewer. Choose **Editable annotations** to continue reviewing in Margin with the exact original PDF, including any handwritten notebooks. The **Export annotations** sidebar shortcut and the **Ctrl+S** (**⌘S** on Mac) PDF shortcut are also available. Older builds have a direct **Export PDF** button.
 - **Tools** shows the current marking tool. Open it to choose a different one by name, or check **Wrap toolbar onto multiple rows** to show the tools and styles together. The default is one scrollable row with Undo always in reach. At heights of 500 CSS pixels or less, Margin uses one row automatically.
 - When editing a long note, scroll the fields while **Save note** stays in view. Expand **Author, tags and placement** for attribution and margin copies. Under **Note appearance → Editor position**, choose **Dock right** to see more of the PDF beside the editor. **Center** gives you the full configured writing width. On screens 760 CSS pixels wide or narrower, the editor uses the centered layout.
 
@@ -88,7 +79,7 @@ $file = 'margin-pdf-annotator.zip'
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.4.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.4.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.5.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.5.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -96,7 +87,7 @@ On your first launch from a new tab, Margin opens *Reading the Alps*. It already
 
 1. Click **Highlight**, choose a color, and drag across a sentence. The passage appears under **Annotations** on the right.
 2. Click **Note**, click a spot on the page, type a comment, and click **Save note**. To edit it later, click **Select**, then the note marker.
-3. Click **Export PDF**. Your browser downloads **Reading the Alps-annotated.pdf**. Open that file in your PDF reader to see the marks, or reopen it in Margin to keep editing.
+3. Click **Share or export → Annotated PDF**. Your browser downloads **Reading the Alps-annotated.pdf**. Open that file in your PDF reader to see the marks, or reopen it in Margin to keep editing.
 
 ![Margin showing Reading the Alps with a highlighted passage, a note, and the Link tree button above the annotation list.](docs/margin-editor.png)
 
@@ -116,7 +107,7 @@ Since desktop 0.6.1 and Android 0.2.1, you can remove any Margin annotation dire
 
 - **On the PDF**, choose **Erase** (shortcut **E**) and click or tap a Margin mark. For a region note, tap its border. Each tap removes one whole annotation. Choose **Select** (**V**) when you finish.
 - **In the Annotations sidebar**, choose **Delete** on the card for the note, highlight, drawing or comment. You can also open a saved note or comment and choose **Delete note** or **Delete comment** at the top. For a new, unsaved note, choose **Cancel**.
-- **Undo** restores a deleted annotation, including its replies, links and any attached notebook. **Redo** deletes it again. Both work in the current editing session. Use **Export PDF** to create a copy reflecting the deletion.
+- **Undo** restores a deleted annotation, including its replies, links and any attached notebook. **Redo** deletes it again. Both work in the current editing session. Use **Annotated PDF** to create a copy reflecting the deletion.
 
 In desktop 0.6.0 and Android 0.2.0, use the annotation card’s **… → Delete** menu.
 
@@ -130,7 +121,7 @@ Use sets to keep personal notes and review comments on the same PDF. You can cho
 
 The number beside each set name is its annotation total for the whole PDF. It includes highlights, drawings, notes and passage comments across all pages. A comment spanning two pages counts once. You can check a hidden or archived set’s total without opening it, even while a sidebar filter is active.
 
-**To send a review copy**, show **Review comments**, hide **My notes**, and click **Export PDF**. The downloaded PDF includes the visible Margin marks. Reopening it in Margin restores the set names attached to those marks. This controls Margin annotations only. Content, attachments and annotations supplied by the original PDF can still be present.
+**To send a review copy**, show **Review comments**, hide **My notes**, and click **Annotated PDF**. The downloaded PDF includes the visible Margin marks. Reopening it in Margin restores the set names attached to those marks. This controls Margin annotations only. Content, attachments and annotations supplied by the original PDF can still be present.
 
 **To continue on another computer**, use **Export annotations** and import the JSON onto the exact same PDF. This carries hidden marks and empty sets as well. The writing set and visibility choices are saved per PDF in the current browser profile.
 
@@ -146,7 +137,7 @@ Open **Annotations → Annotation sets** and click **Archive** beside the named 
 
 To bring it back, open **Archived sets** in the same dialog and click **Restore**. The set becomes visible with its comments, authors and tags. **Undo** and **Redo** also work for archiving and restoring.
 
-Choose **Export PDF** to share the visible review. Choose **Export annotations** to migrate all work, including archived sets and their contents. The recipient can restore those sets in Margin.
+Choose **Annotated PDF** to share the visible review. Choose **Export annotations** to migrate all work, including archived sets and their contents. The recipient can restore those sets in Margin.
 
 ## Format a note with Markdown
 
@@ -161,7 +152,7 @@ Choose **Export PDF** to share the visible review. Choose **Export annotations**
 
 3. Save the note. You can read the formatting in **Annotations**, a page margin, a pinned preview, or an expanded note box. Reopen the note to edit its Markdown source. Clear **Format as Markdown** to display the punctuation literally. Quoted PDF text always reads as it appears in the document.
 
-**Export PDF** gives other PDF readers readable comment text and draws styled text in expanded note boxes. Reopening the PDF in Margin restores the editable Markdown. **Export annotations** carries the source and formatting choice to another copy of the same PDF in Margin. HTML and image syntax display as text.
+**Annotated PDF** gives other PDF readers readable comment text and draws styled text in expanded note boxes. Reopening the PDF in Margin restores the editable Markdown. **Export annotations** carries the source and formatting choice to another copy of the same PDF in Margin. HTML and image syntax display as text.
 
 ### Open a web link from a note
 
@@ -169,7 +160,7 @@ Choose **Export PDF** to share the visible review. Choose **Export annotations**
 2. Open **Preview formatting** and click the underlined link, or focus it with **Tab** and press **Enter**. The website opens in a new tab. Your PDF and any unsaved note stay open in Margin.
 3. After saving, you can follow the link from **Annotations**, a margin note, or a note preview. In an expanded box on the PDF, use the **Select** tool. Click nearby note text to jump to the annotation or edit the note as usual.
 
-**Export PDF** includes the label and copyable address in the PDF comment and expanded note box. Reopen that PDF in Margin to follow the link again. **Export annotations** preserves the original Markdown for migration. Plain-text notes, code samples, and quoted PDF passages keep their literal spelling.
+**Annotated PDF** includes the label and copyable address in the PDF comment and expanded note box. Reopen that PDF in Margin to follow the link again. **Export annotations** preserves the original Markdown for migration. Plain-text notes, code samples, and quoted PDF passages keep their literal spelling.
 
 ### Add a multi-line code sample
 
@@ -186,7 +177,7 @@ if unit == "mm":
 
 Open **Preview formatting** to see the indented sample in monospace. Spaces, tabs and blank lines are part of the sample. Long lines wrap to fit the note. You can use three tildes (`~~~`) for a sample that contains triple backticks. The language name after the opening fence is optional.
 
-**Export PDF** puts the code in the PDF comment and draws it in expanded note boxes. Reopening the PDF in Margin or importing the annotations restores the fences and language name for editing.
+**Annotated PDF** puts the code in the PDF comment and draws it in expanded note boxes. Reopening the PDF in Margin or importing the annotations restores the fences and language name for editing.
 
 ### Write an equation in a note
 
@@ -203,15 +194,15 @@ Open **Preview formatting** to see the indented sample in monospace. Spaces, tab
 
 3. Save the note to see the equation in the sidebar, the page margin, or a pinned preview. Reopen it to edit the LaTeX. An incomplete or unrecognized formula displays its source. Code spans and fenced code blocks keep dollar signs literal. Type `\$` for a literal dollar sign in prose.
 
-Equations render offline in Margin. **Export annotations** preserves the LaTeX in the existing Markdown format. **Export PDF** writes the LaTeX source in PDF comments and expanded boxes, so recipients can copy the formula. Opening that PDF in Margin typesets the equation again.
+Equations render offline in Margin. **Export annotations** preserves the LaTeX in the existing Markdown format. **Annotated PDF** writes the LaTeX source in PDF comments and expanded boxes, so recipients can copy the formula. Opening that PDF in Margin typesets the equation again.
 
 ## Read notes in the page margin
 
-1. Add a note or open an existing one. For a passage comment, select text and choose **Comment**. In the editor, set **Margin placement** to **Left margin** or **Right margin**, then save.
+1. Add a note or open an existing one. For a passage comment, select text and choose **Comment**. In the editor, expand **Author, tags and placement** and set **Margin placement** to **Left margin** or **Right margin**, then save.
 2. Read the note beside its passage as you scroll. A comment that spans pages appears on each quoted page. Click a margin note to read its full text, edit it, or switch sides. Choose **No margin copy** to remove the margin copy. **Undo** reverses the change.
 3. Use **Hide workspace** for more reading room. In a narrow window or at high zoom, scroll horizontally to reach the other side. Crowded notes stack in passage order. If a stack is taller than its page, scroll inside that margin.
 
-**Export annotations** carries the chosen side to the same PDF in Margin. **Export PDF** keeps the note anchored on the original page. Other PDF readers can show the annotation there, and reopening the export in Margin restores the margin layout.
+**Export annotations** carries the chosen side to the same PDF in Margin. **Annotated PDF** keeps the note anchored on the original page. Other PDF readers can show the annotation there, and reopening the export in Margin restores the margin layout.
 
 ## Pin a note preview
 
@@ -225,7 +216,7 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 
 ## Mark an area with a fill
 
-**Area fill** and **Region border** are available in desktop 0.10.0-rc.1 and Android 0.5.0-rc.1. Desktop 0.9.0 and Android 0.4.0 use **Region** to outline an area and open its note editor.
+**Area fill** and **Region border** are available in desktop 0.10.0 and Android 0.5.0. Desktop 0.9.0 and Android 0.4.0 use **Region** to outline an area and open its note editor.
 
 1. Choose **Area fill** and drag over the PDF. The default diagonal lines can mark a proposed deletion. The original text stays readable, selectable, and present in the exported PDF.
 2. Open the arrow beside **Area fill** to choose a rectangle, ellipse, triangle, or diamond. Choose **Fill style…** for **Diagonal lines**, **Crosshatch**, or **Solid**, then adjust **Opacity**. The toolbar palette supplies the color for new fills.
@@ -237,7 +228,7 @@ The pin lasts for the current PDF in this tab. Reloading, opening another PDF, o
 2. The outline is saved as soon as you release it. In **Annotations**, open its **…** menu. Choose **Add note** for a typed comment or **Add notebook** for handwritten pages. You can use either or both, and add or clear the typed comment later. For a series of annotated borders, turn on **Attach note on placement** in the **Region border** dropdown.
 3. Switch to **Select**. Click the outline to open its notebook or note editor, drag an edge to move it, or drag its lower-right grip to resize it. The middle stays clear for reading and selecting text. With the outline focused, **Shift + an arrow key** resizes it. **Esc** cancels a drag and **Undo** reverses a saved change.
 
-**Export PDF** shows the fill, outline and typed comment in PDF readers. To transfer editable regions and all their handwritten pages, choose **Export annotations** and import the resulting file alongside the same original PDF. Documents with notebooks produce a single `.marginbook` package. [Annotation migration guide](docs/annotation-migration.md#format-19-and-region-fills)
+**Annotated PDF** shows the fill, outline and typed comment in PDF readers. To transfer editable regions and all their handwritten pages, choose **Export annotations** and import the resulting file alongside the same original PDF. Documents with notebooks produce a single `.marginbook` package. [Annotation migration guide](docs/annotation-migration.md#format-19-and-region-fills)
 
 ## Style a drawing or region border
 
@@ -266,7 +257,7 @@ Snapshot support starts with desktop 0.9.0-rc.1 and Android 0.4.0-rc.1. Desktop 
 3. With **Draw** selected, open **Recordings** beside **Record drawing**. Choose a recording from the list and press **Play**. Each entry shows its PDF page, recording number on that page, stroke count, and duration. The list includes all pages in the visible annotation sets.
 4. Use **Pause**, drag the position slider to inspect a step, or choose **Replay** to start again. You can switch recordings inside the player. To open a particular stroke’s recording directly, choose **Replay drawing** on its annotation card.
 
-Each stroke stays individually editable. **Export annotations** carries the recording to Margin on another device with the same original PDF. **Export PDF** shows the finished drawing in ordinary PDF readers and preserves the replay when opened again in Margin. Recording captures only stroke positions and timing on that page.
+Each stroke stays individually editable. **Export annotations** carries the recording to Margin on another device with the same original PDF. **Annotated PDF** shows the finished drawing in ordinary PDF readers and preserves the replay when opened again in Margin. Recording captures only stroke positions and timing on that page.
 
 ## Convert a point note or region note
 
@@ -274,7 +265,7 @@ Each stroke stays individually editable. **Export annotations** carries the reco
 2. An expanded point note becomes an outline the size of its text box. A compact marker starts with the same small rectangle you get by clicking **Region border** once. The outline starts at the marker’s upper-left corner and shifts inward when it needs room at a page edge. In **Select** mode, drag the border to move it or the lower-right grip to resize it.
 3. To collapse a region into a compact marker, open the same menu and choose **Convert to point note**. To recover the exact previous shape, size and position, click **Undo**.
 
-The note keeps its text, color, page and action status. **Export PDF** shows the new shape. **Export annotations** keeps the same annotation ID, so importing the JSON onto the same PDF updates the existing note.
+The note keeps its text, color, page and action status. **Annotated PDF** shows the new shape. **Export annotations** keeps the same annotation ID, so importing the JSON onto the same PDF updates the existing note.
 
 ## Resize a note on the page
 
@@ -282,20 +273,20 @@ The note keeps its text, color, page and action status. **Export PDF** shows the
 2. Release when you can see the lines you need. The top-left corner stays in place. To make room near a page edge, drag the body of the note toward the middle first. Click the body to open the full text.
 3. To return to a compact marker, drag the corner up and left until both sides reach their smallest size. Press **Esc** during a drag to cancel, or choose **Undo** after releasing.
 
-With a keyboard, use **Tab** to focus a note and **Shift + an arrow key** to adjust its width or height. Zoom scales the box with its page. **Note appearance** controls its font and text size. **Export PDF** includes the visible box and its full note text. To move the editable box to another copy of the same PDF, use **Export annotations** and open the JSON with **Import annotations** in Margin.
+With a keyboard, use **Tab** to focus a note and **Shift + an arrow key** to adjust its width or height. Zoom scales the box with its page. **Note appearance** controls its font and text size. **Annotated PDF** includes the visible box and its full note text. To move the editable box to another copy of the same PDF, use **Export annotations** and open the JSON with **Import annotations** in Margin.
 
 ## Move a note marker
 
 1. Choose **Select** and find a marker you placed with **Note**. Drag it to a new spot on the same page and release. A click opens the note for editing.
 2. Press **Esc** during the drag to cancel. After releasing, use **Undo** to return the marker to its previous spot or **Redo** to move it again.
 
-The note keeps its text, color, and action checkbox. Its new position follows the page when you zoom and travels with **Export PDF** and **Export annotations**. Passage comments stay anchored to their quoted words.
+The note keeps its text, color, and action checkbox. Its new position follows the page when you zoom and travels with **Annotated PDF** and **Export annotations**. Passage comments stay anchored to their quoted words.
 
 ## Change the color of an existing annotation
 
 1. In **Annotations**, find the highlight, drawing, note, or passage comment you want to recolor. Open its **…** menu and choose **Change color**.
 2. Pick one of your **Saved colors**, click the color well, or type a six-digit **Hex color** such as `#176B87`. Click **Apply color**. For a comment spanning several pages, this updates the entire marked passage.
-3. Click **Undo** to restore the previous color. **Export PDF** and **Export annotations** both include the applied color.
+3. Click **Undo** to restore the previous color. **Annotated PDF** and **Export annotations** both include the applied color.
 
 The toolbar color still controls your next annotation. You can use a one-off color on a card without adding a swatch to your palette.
 
@@ -320,7 +311,7 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 
 3. To restyle an existing mark, find its card in **Annotations**, open **…**, and change **Markup style**. **Undo** reverses the change. A passage comment keeps its quotation, note, and checkbox.
 
-**Export PDF** keeps the marks visible in other PDF readers. **Export annotations** carries the editable style to another copy of the exact same PDF.
+**Annotated PDF** keeps the marks visible in other PDF readers. **Export annotations** carries the editable style to another copy of the exact same PDF.
 
 ![Six lines from an exported PDF showing a filled highlight, solid underline, dashed underline, dotted underline, strikethrough, and outline box.](docs/text-markup.png)
 
@@ -330,15 +321,15 @@ Margin remembers your palette in this browser profile. Recipients see the colors
 2. Read the quotation above the editor, write your comment, and click **Save comment**. Select **Track as action** if you want a checkbox. For a passage that crosses a page break, use **Continuous scrolling** and select across both pages.
 3. The **Annotations** panel shows a quotation preview and your comment on one card. Click the card to return to the passage. To read the full quote or edit your comment, click the note marker beside the passage or choose **… → Edit comment**. Search matches both the full quote and your words.
 
-**Export PDF** places your comment and its text markup on each selected page. Reopening it in Margin restores one editable comment. **Export annotations** also keeps the quotation, page positions, comment, and action status together. For a scanned page without selectable text, use **Region border** to outline an area or **Note** to comment at a point.
+**Annotated PDF** places your comment and its text markup on each selected page. Reopening it in Margin restores one editable comment. **Export annotations** also keeps the quotation, page positions, comment, and action status together. For a scanned page without selectable text, use **Region border** to outline an area or **Note** to comment at a point.
 
 ## Tag comments and add an author
 
-Open a passage comment, point note, or region note. Enter a display name in **Author** and comma-separated labels in **Tags**, for example `Methods, Needs evidence`. Both fields are optional. Choose **Save comment** or **Save note**. The sidebar and pinned preview display the attribution and tags.
+Open a passage comment, point note, or region note. Expand **Author, tags and placement** and enter a display name in **Author** and comma-separated labels in **Tags**, for example `Methods, Needs evidence`. Both fields are optional. Choose **Save comment** or **Save note**. The sidebar and pinned preview display the attribution and tags.
 
 Choose **Use this author for future comments** before saving to prefill new comments in this browser. To clear the default, save a blank author with the same box checked. In Incognito, the default lasts only for the current workspace tab. Existing comments keep the name entered on them. Anyone receiving the PDF or annotation file can read the author and tags on the included comments.
 
-Use **Filter by author** and **Filter by tag** together to find one reviewer’s comments on a topic. You can also type a name or `#Methods` in **Search annotations**. **Export PDF** writes the native PDF author and includes tags in the comment text. **Export annotations** preserves both fields for editing on another computer.
+Use **Filter by author** and **Filter by tag** together to find one reviewer’s comments on a topic. You can also type a name or `#Methods` in **Search annotations**. **Annotated PDF** writes the native PDF author and includes tags in the comment text. **Export annotations** preserves both fields for editing on another computer.
 
 ## Review a note with other people
 
@@ -347,7 +338,7 @@ Open a point note, region note or passage comment and expand **Discussion and ve
 - **Keep versions.** Check **Keep a version history for this note** and save. On an existing note, Margin captures the text you started with. Each subsequent saved change to the text or its Markdown setting records the contributor, time and resulting text. Tags, action checkboxes and placement changes leave the version list alone.
 - **Read or reuse earlier wording.** Open **Saved versions**. **Use version** puts the earlier wording and formatting into the editor. Save to apply it or cancel to discard it. Clearing the tracking checkbox and saving pauses recording and keeps the versions already collected. Resuming captures the current wording if it changed during the pause.
 - **Reply.** Type in **Reply to the original comment** and save. To continue a branch, click the reply count on the annotation card, choose **Reply to #…** beneath the relevant message, type your response and save. You can reply to a reply at any depth within the limit of 200 replies per note. Each reply shows its author, time and parent. Search can find reply text and contributor names.
-- **Exchange reviews.** Send **Export annotations** and have the other reviewer import the JSON onto the exact same PDF using **Margin 0.4.0 or later**. It includes the full discussion and retained versions, including earlier wording. When you import their JSON back, replies and versions from both copies are kept by ID. The imported note supplies the current wording. **Export PDF** shares the current note and a readable reply transcript. Reopening that PDF in Margin restores the reply tree. Previous versions stay in your draft and annotation JSON.
+- **Exchange reviews.** Send **Export annotations** and have the other reviewer import the JSON onto the exact same PDF using **Margin 0.4.0 or later**. It includes the full discussion and retained versions, including earlier wording. When you import their JSON back, replies and versions from both copies are kept by ID. The imported note supplies the current wording. **Annotated PDF** shares the current note and a readable reply transcript. Reopening that PDF in Margin restores the reply tree. Previous versions stay in your draft and annotation JSON.
 
 ## Travel through annotation dates
 
@@ -381,7 +372,7 @@ In the **Annotations** panel, type in **Search annotations** to find words in no
 2. In **Annotations**, tick the note’s **To do** checkbox when you finish. The label changes to **Done**. Untick it to reopen the action. You can also change **Done** inside the note editor.
 3. Use the **All annotations** menu to see only **To do** or **Done** actions. The counts follow the search and the **All pages** or **Current page** selection. Choose **All annotations** to see ordinary notes, drawings and highlights again.
 
-**Undo** reverses a checkbox change. To keep the comment and remove its checkbox, edit the note and clear **Track as action**. Status is saved with the document. **Export annotations** carries it to another Margin installation, and **Export PDF** includes it in the comment text for readers outside Margin.
+**Undo** reverses a checkbox change. To keep the comment and remove its checkbox, edit the note and clear **Track as action**. Status is saved with the document. **Export annotations** carries it to another Margin installation, and **Annotated PDF** includes it in the comment text for readers outside Margin.
 
 ## Make notes easier to read
 
@@ -423,7 +414,7 @@ To put a link on particular words, enable **Format as Markdown**, attach the tar
 ## Move annotations to another copy of the same PDF
 
 1. Open the PDF you annotated. In the **Annotations** panel, click **Export annotations**. If the document has a handwritten notebook, Margin downloads a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Both include your annotations and the PDF’s SHA-256 fingerprint. All pages are included, even when the list is filtered. If the panel is hidden, click **Show workspace** or **Toggle annotations** to bring it back.
-2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.9.0** and Android **0.4.0** read formats 1–17, including existing notebooks, recorded drawings, and notes with pasted images. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. Desktop **0.10.0-rc.1** and Android **0.5.0-rc.1** read formats 1–19, including custom line styles, area fills and regions without text or images. A renamed copy works. Re-saving the PDF or using **Export PDF** produces a different file when its bytes change.
+2. On the other computer, or in a later session, open the **exact same PDF**. Desktop **0.9.0** and Android **0.4.0** read formats 1–17, including existing notebooks, recorded drawings, and notes with pasted images. Exports containing document links require at least format 14. A comment saved with **No markup** requires format 15. Shaped regions, fine pencil or brush pen strokes, and drawing recordings require format 16. Send the original PDF separately if the recipient needs it. Desktop **0.10.0** and Android **0.5.0** read formats 1–19, including custom line styles, area fills and regions without text or images. A renamed copy works. Re-saving the PDF or using **Annotated PDF** produces a different file when its bytes change.
 3. Click **Import annotations** and select the exported file. Margin checks the fingerprint before applying changes. It adds new marks, updates matching marks, and keeps other local annotations. Importing an identical file twice adds no duplicates. **Undo** reverses the import in one step.
 
 If Margin reports a fingerprint mismatch, locate the copy that was open when you exported the annotations. A matching filename or page count is insufficient. The JSON contains readable note text and selected highlight text. [Annotation file format and worked example](docs/annotation-migration.md)
@@ -442,7 +433,7 @@ Margin remembers your scrolling mode and workspace visibility the next time you 
 
 **Saved locally** means your draft is stored in this browser profile. Reopen Margin to return to the last document, or open the same PDF again to recover its draft. Local PDFs can be edited offline. In an Incognito window, Margin keeps the document in memory. Export it before closing the tab.
 
-**Export PDF** creates a separate file with the visible highlights, drawings, and notes. Restore archived sets and show every set to include all marks, or use **Export annotations** to keep a complete migration copy before clearing browser data. Your original PDF stays intact. To share a copy with a Margin note removed, delete the note and export again with the current release. Other PDF content, attachments, and metadata can travel with the export. Use a redaction tool for sensitive information in the underlying document.
+**Annotated PDF** creates a separate file with the visible highlights, drawings, and notes. Restore archived sets and show every set to include all marks, or use **Export annotations** to keep a complete migration copy before clearing browser data. Your original PDF stays intact. To share a copy with a Margin note removed, delete the note and export again with the current release. Other PDF content, attachments, and metadata can travel with the export. Use a redaction tool for sensitive information in the underlying document.
 
 ## Update Margin
 

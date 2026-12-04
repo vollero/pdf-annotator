@@ -93,9 +93,14 @@ jobs:
           flags=(--latest=false)
           if [[ "${GITHUB_REF_NAME#android-v}" == *-* ]]; then flags+=(--prerelease); fi
           cat > "$RUNNER_TEMP/margin-android-release.md" <<EOF
+          Choose **Share or export → Annotated PDF** for a copy someone can read in any PDF viewer. Choose **Editable annotations** to continue reviewing in Margin with the same original PDF, including handwritten notebooks.
+
+          Save stays in reach while you scroll through a long note. Choose **Note appearance → Editor position → Dock right** to keep more of the PDF in view. **Tools** lets you choose an instrument by name and optionally wrap the toolbar when there is room.
+          The note editor also resizes above the Android software keyboard in portrait and landscape.
+
           **Area fill** adds diagonal lines, crosshatching or a solid fill to a PDF region. Use diagonal lines to suggest a deletion while keeping the source text selectable. **Region border** saves a standalone outline. Open its annotation menu to attach a typed note, a handwritten notebook, or both. [Region tools]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-an-area-with-a-fill)
 
-          Drawings and region borders now have independent controls for line pattern, width and opacity. Editable transfers with custom line styles use annotation format 18. Fills and regions without text or images use format 19. Desktop 0.10.0-rc.1 and Android 0.5.0-rc.1 read both formats. [Line styles]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#style-a-drawing-or-region-border) · [Migration guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/annotation-migration.md#format-19-and-region-fills)
+          Drawings and region borders now have independent controls for line pattern, width and opacity. Editable transfers with custom line styles use annotation format 18. Fills and regions without text or images use format 19. Desktop 0.10.0 and Android 0.5.0 read annotation formats 1–19. [Line styles]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#style-a-drawing-or-region-border) · [Migration guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/annotation-migration.md#format-19-and-region-fills)
 
           **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace.
 

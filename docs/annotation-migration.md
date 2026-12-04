@@ -2,7 +2,7 @@
 
 Choose **Export annotations** in the **Annotations** panel. Documents with handwritten notebooks produce a `.marginbook` package. Other documents produce a `.margin-annotations.json` file. Open the same PDF and choose **Import annotations**. The import reports how many marks it added and updated. You can reverse the entire import with **Undo**. In Incognito, export any annotations you want to keep before closing or reloading the tab.
 
-Desktop Margin **0.9.0** and Android Margin **0.4.0** read formats 1–17, including files exported by earlier releases and notes with images. Desktop **0.10.0-rc.1** and Android **0.5.0-rc.1** read formats 1–19. If you use an older installation, the table lists the first compatible release for each format, including candidates.
+Desktop Margin **0.9.0** and Android Margin **0.4.0** read formats 1–17, including files exported by earlier releases and notes with images. Desktop **0.10.0** and Android **0.5.0** read formats 1–19. If you use an older installation, the table lists the first compatible release for each format, including candidates.
 
 | Feature in the export | JSON version | Earliest compatible Margin release |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ For example, suppose you marked up `Survey.pdf` on your laptop. Send the JSON to
 
 **Choosing the right PDF.** Keep the exact source file with your annotation export. Editing the PDF in another program, changing its metadata, or exporting a marked-up PDF can change its bytes even if its pages look identical. If you reopened a marked-up PDF before exporting its annotations, use that specific marked-up PDF for the import. A fingerprint mismatch stops the import before it changes the draft.
 
-**What travels.** The file contains all editable Margin text markup, passage comments, freehand drawings, point notes and region notes, across every page. A highlight can include the text you selected. Anyone who receives the JSON can read that text and your comments. The PDF, attachments, other editors’ native annotations, document URL, browser preferences, browsing history and the per-PDF recovery copy stay outside this format. Use **Export PDF** when someone wants a document they can open in an ordinary PDF reader.
+**What travels.** The file contains all editable Margin text markup, passage comments, freehand drawings, point notes and region notes, across every page. A highlight can include the text you selected. Anyone who receives the JSON can read that text and your comments. The PDF, attachments, other editors’ native annotations, document URL, browser preferences, browsing history and the per-PDF recovery copy stay outside this format. Use **Share or export → Annotated PDF** when someone wants a document they can open in an ordinary PDF reader.
 
 **Importing into an existing draft.** Margin matches annotations by ID. A new ID adds a mark. If the same ID has different content, the imported version replaces the local version, even when the imported file is older. For a matching note, replies and saved text versions from both drafts are combined by entry ID. Other local marks stay in the draft. Deleting a mark on one computer does not propagate a deletion through a later import. A file with no marks or named sets adds nothing. An invalid entry, a duplicate ID, an unsupported version, or a combined draft over the size limit rejects the whole import.
 
@@ -171,7 +171,7 @@ The package starts with the UTF-8 signature `MARGIN-NOTEBOOKS/1` and a newline. 
 
 Incoming pages are matched by page ID and revision. A known descendant supersedes its ancestor. Divergent changes preserve the local edition plus a labeled conflict page. Reimporting the same package keeps the existing conflict copy. Locally added pages survive import. The ancestry window is 32 revisions per page, so edits from devices that have been apart for longer can also produce a conflict copy. **Undo** reverses the imported changes in the workspace.
 
-The package carries current editable pages. A device’s timeline, recovery state, reading position and earlier page bodies stay local. To print a notebook, use **Export notebooks** inside the writing view. Source **Export PDF** includes the linked comment as an annotation on its source page. [Notebook guide](android-tablet.md)
+The package carries current editable pages. A device’s timeline, recovery state, reading position and earlier page bodies stay local. To print a notebook, use **Export notebooks** inside the writing view. Source **Share or export → Annotated PDF** includes the linked comment as an annotation on its source page. [Notebook guide](android-tablet.md)
 
 ## Format 14 and document links
 
@@ -192,7 +192,7 @@ The registry and reverse links use the visible annotation sets. A link to a dele
 
 ## Format 15 and passage comments without markup
 
-Choosing **Comment only** (called **No markup → Comment** in desktop 0.7.0 and Android 0.2.2) stores `"style": "none"` on a passage comment. Its quotation and rectangles still anchor the note to each selected page. **Export PDF** writes a native note marker beside the passage on each page. **Export annotations** uses format 15 when a comment has this style. Other annotations continue to use the earliest format that supports their fields.
+Choosing **Comment only** (called **No markup → Comment** in desktop 0.7.0 and Android 0.2.2) stores `"style": "none"` on a passage comment. Its quotation and rectangles still anchor the note to each selected page. **Share or export → Annotated PDF** writes a native note marker beside the passage on each page. **Export annotations** uses format 15 when a comment has this style. Other annotations continue to use the earliest format that supports their fields.
 
 ## Format 16 and drawing replay
 
@@ -206,7 +206,7 @@ The same SHA-256 document check applies to format 16. Use **Export annotations**
 
 A point note, region note or passage comment can carry up to four PNG images in an ordered `images` array. Each entry contains base64-encoded PNG bytes. A note can contain images and an empty text string. **Export annotations** includes the pixels and checks the same original PDF’s SHA-256 on import. An export that contains a notebook carries these images inside its existing notebook package.
 
-Use a Margin build that supports format 17 on the receiving device. Documents without note images continue to use their existing formats. **Export PDF** stores the images with their visible notes so reopening the PDF in Margin restores them. A resized point note displays as much of each image as fits inside its box. For a picture you can open on its own, use **Region snapshot… → Save PNG**.
+Use a Margin build that supports format 17 on the receiving device. Documents without note images continue to use their existing formats. **Share or export → Annotated PDF** stores the images with their visible notes so reopening the PDF in Margin restores them. A resized point note displays as much of each image as fits inside its box. For a picture you can open on its own, use **Region snapshot… → Save PNG**.
 
 Margin fits images within 2,048 pixels per side and reduces large pictures to fit the 1 MiB per-image limit. All images in one note share a 1,750,000-character base64 budget. Note text history tracks wording and formatting. Saved document drafts and annotation exports retain the images present at the time.
 
@@ -214,7 +214,7 @@ Margin fits images within 2,048 pixels per side and reduces large pictures to fi
 
 Drawings and region notes with a custom appearance carry a `lineStyle` object. For example, `{"pattern":"dashed","width":4,"opacity":0.5}` describes a four-point dashed line at 50% opacity. Omitted properties use the original instrument defaults. Pressure samples and drawing timings stay with the stroke, so its appearance follows it during replay.
 
-Install a build with format 18 support on both devices to transfer styled annotations. Desktop 0.9.0 and Android 0.4.0 accept formats through 17. Documents using only older features still export in the earliest format their annotations require. To share the visible result with any PDF reader, choose **Export PDF**.
+Install a build with format 18 support on both devices to transfer styled annotations. Desktop 0.9.0 and Android 0.4.0 accept formats through 17. Documents using only older features still export in the earliest format their annotations require. To share the visible result with any PDF reader, choose **Share or export → Annotated PDF**.
 
 ## Format 19 and region fills
 
@@ -222,4 +222,4 @@ A region can stand alone, carry a typed note, or anchor a handwritten notebook. 
 
 An interior fill uses a separate `regionFill` field. For example, `{"pattern":"diagonal","color":"#b64432","opacity":0.55}` marks an area with red diagonal lines at 55% opacity. The other patterns are `crosshatch` and `solid`. The shape and page coordinates apply to both the border and the interior. The border retains its own `color` and `lineStyle`. A fill placed with **Area fill** starts with the border at zero opacity.
 
-Use **Export annotations** with a format 19 build on both devices. A notebook-only border travels in a `.marginbook` package with its pages and still checks the original PDF’s SHA-256. **Export PDF** shows the region appearance and typed comment. Use **Export notebooks** in the notebook editor for a printable copy of the handwritten pages.
+Use **Export annotations** with a format 19 build on both devices. A notebook-only border travels in a `.marginbook` package with its pages and still checks the original PDF’s SHA-256. **Share or export → Annotated PDF** shows the region appearance and typed comment. Use **Export notebooks** in the notebook editor for a printable copy of the handwritten pages.
