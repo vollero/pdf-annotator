@@ -1,5 +1,5 @@
 /* One labeled tool row, with the palette and history on their own row when space is tight. */
-@media(max-width:1500px) {
+@media(max-width:1500px) and (min-height:501px) {
   body:not(.pdf-only) {grid-template-rows:auto auto minmax(0,1fr) auto}
   .topbar {min-height:54px}
   #annotation-tools {display:flex;flex-wrap:wrap;overflow:visible;gap:4px 12px;padding:4px 12px;border-bottom:1px solid var(--line)}

@@ -14,30 +14,25 @@ for(let i=0;i<60;i++){
   await delay(500)
 }
 const browser=await chromium.connectOverCDP('ws://127.0.0.1:9222/devtools/browser')
-const context=browser.contexts()[0],page=context.pages()[0],client=await context.newCDPSession(page)
+const context=browser.contexts()[0],page=context.pages()[0]
 page.setDefaultTimeout(10000)
-async function tap(sel){
-  const el=page.locator(sel);await el.scrollIntoViewIfNeeded()
-  const b=await el.boundingBox(),point={x:b.x+b.width/2,y:b.y+b.height/2}
-  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]})
-  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
-}
 const rows=[]
 for(const orientation of ['portrait','landscape']){
   adb('shell','wm','size',orientation==='portrait'?'800x1120':'1100x840')
   for(const variant of ['rc','prototype']){
     await page.reload();await page.locator('.paper.current[data-ready="true"]').waitFor({timeout:60000})
     if(variant==='prototype')await page.evaluate(async()=>{
-      const css=document.createElement('link');css.rel='stylesheet';css.href='prototype.css';document.head.append(css)
+      const css=document.createElement('link');css.rel='stylesheet';css.href='prototype.css'
+      await new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;document.head.append(css)})
       await import('./prototype.js')
     })
     await page.evaluate(()=>document.fonts.ready)
     const row={variant,orientation};rows.push(row)
     row.layout=await page.evaluate(()=>({width:innerWidth,height:innerHeight,coarse:matchMedia('(pointer:coarse)').matches,toolbarOverflow:document.querySelector('#annotation-tools').scrollWidth-document.querySelector('#annotation-tools').clientWidth}))
     await page.screenshot({path:out+'/'+variant+'-'+orientation+'-workspace.png'})
-    await tap('button[data-tool="fill"]')
-    assert.equal(await page.locator('button[data-tool="fill"]').getAttribute('aria-pressed'),'true')
-    if(!await page.locator('#annotations-panel').isVisible())await tap('#annotations-toggle')
+    await page.getByRole('button',{name:'Area fill',exact:true}).click()
+    await page.locator('button[data-tool="fill"][aria-pressed="true"]').waitFor()
+    if(!await page.locator('#annotations-panel').isVisible())await page.locator('#annotations-toggle').click()
     const card=page.locator('.card').filter({has:page.locator('[data-id="sample-note"]')})
     await card.locator('.more').click()
     await card.getByRole('button',{name:'Edit note',exact:true}).click()
@@ -46,10 +41,10 @@ for(const orientation of ['portrait','landscape']){
     await page.screenshot({path:out+'/'+variant+'-'+orientation+'-note.png'})
     await page.locator('#note-dialog').getByRole('button',{name:'Cancel'}).click()
     if(variant==='prototype'){
-      await tap('#review-share');await page.locator('#review-export[open]').waitFor()
+      await page.locator('#review-share').click();await page.locator('#review-export[open]').waitFor()
       await page.screenshot({path:out+'/'+variant+'-'+orientation+'-share.png'})
-      await tap('#review-editable')
-    }else await tap('#export-annotations')
+      await page.locator('#review-editable').click()
+    }else await page.locator('#export-annotations').click()
     let picker=false
     for(let i=0;i<20&&!picker;i++){
       picker=/topResumedActivity=.*documentsui/i.test(adb('shell','dumpsys','activity','activities'))
