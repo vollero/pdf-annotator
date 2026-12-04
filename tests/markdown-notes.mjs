@@ -86,6 +86,7 @@ export async function checkMarkdownNotes(page,downloadAnnotations,importAnnotati
   await page.locator('#note-save').click()
   await importAnnotations(page,{name:'Markdown.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))},'0 added, 1 updated')
   await checkBlock(body)
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   const annotated = await readFile(await download.path())
   const native = (await PDFDocument.load(annotated)).getPage(0).node.Annots().lookup(0)

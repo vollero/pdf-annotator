@@ -20,6 +20,7 @@ export async function checkCommentDetails(page,downloadAnnotations,importAnnotat
     const card = page.locator('.card').filter({has:page.locator('[data-id="source"].card-body')})
     await card.locator('.more').click()
     await card.getByRole('button',{name:'Edit comment'}).click()
+    await page.getByText('Author, tags and placement',{exact:true}).click()
   }
   await open('Comments.pdf',bytes)
   await importAnnotations(page,{name:'Details.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(json))},'1 added, 0 updated')
@@ -37,6 +38,7 @@ export async function checkCommentDetails(page,downloadAnnotations,importAnnotat
   await page.locator('button[data-tool="note"]').click()
   await page.locator('.paper.current[data-ready="true"]').click({position:{x:155,y:115}})
   assert.equal(await page.locator('#note-author').inputValue(),'Léa Martin')
+  await page.getByText('Author, tags and placement',{exact:true}).click()
   await page.locator('#note-author').fill('Jon')
   await page.locator('#note-text').fill('Second note')
   await page.locator('#note-save').click()
@@ -48,6 +50,7 @@ export async function checkCommentDetails(page,downloadAnnotations,importAnnotat
   await page.locator('#annotation-search').fill('léa #methods')
   assert.equal(await page.locator('.card').count(),1)
   await page.locator('#annotation-search').fill('')
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   const annotated = await readFile(await download.path())
   const native = (await PDFDocument.load(annotated)).getPage(0).node.Annots().lookup(0)

@@ -55,6 +55,7 @@ export async function checkArchiveSet(page,downloadAnnotations,importAnnotations
   await page.reload()
   await page.locator('#writing-set').filter({hasText:'1 archived'}).waitFor()
   assert.deepEqual(await snapshot(),archived)
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   assert.deepEqual((await unpack(await readFile(await download.path()))).marks,[])
   await manage()

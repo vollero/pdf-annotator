@@ -137,6 +137,7 @@ export async function checkTextMarkup(page, downloadAnnotations, importAnnotatio
   await comment.locator('.more').click()
   await comment.getByRole('button',{name:'Delete',exact:true}).click()
   await importAnnotations(page,file,'1 added, 0 updated')
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   await open('Reviewed markup.pdf',await readFile(await download.path()))
   assert.deepEqual(JSON.parse((await downloadAnnotations(page)).buffer).annotations,data.annotations)

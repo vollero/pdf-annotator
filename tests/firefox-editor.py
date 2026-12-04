@@ -51,6 +51,7 @@ with tempfile.TemporaryDirectory() as temporary:
             wait.until(lambda d: message in d.find_element(By.ID, "cards").text and "Saved locally" in d.find_element(By.ID, "save-state").text)
             driver.refresh()
             wait.until(lambda d: message in d.find_element(By.ID, "cards").text)
+            driver.find_element(By.ID, "share").click()
             driver.find_element(By.ID, "export").click()
             exported = downloads / "Reading the Alps-annotated.pdf"
             wait.until(lambda d: exported.is_file() and exported.read_bytes().rstrip().endswith(b"%%EOF"))

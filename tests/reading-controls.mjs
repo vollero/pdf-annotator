@@ -85,6 +85,7 @@ export async function checkReadingControls(page) {
   assert.equal(await page.locator('.card').count(), 1)
 
   const pending = page.waitForEvent('download')
+  await page.locator('#share').click()
   await page.locator('#export').click()
   const downloaded = await pending
   const exported = await PDFDocument.load(await readFile(await downloaded.path()))

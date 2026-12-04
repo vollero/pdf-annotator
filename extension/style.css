@@ -442,3 +442,56 @@ dialog.visiting-destination::backdrop,#destination-visit::backdrop { background:
 #line-defaults,#fill-remove { margin-right:auto }
 .tool-menu .line-settings { display:flex; justify-content:flex-start; border-top:1px solid var(--line); margin-top:4px; color:var(--accent) }
 .tool-menu .line-settings > .icon { visibility:visible; width:18px; margin:0 6px }
+
+#export-dialog, #tools-dialog { width: min(440px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow: auto }
+.export-choice { display: grid; justify-items: start; width: 100%; gap: 5px; margin-block: 8px; padding: 14px; border: 1px solid var(--line); text-align: left }
+.export-choice strong { font-size: 16px }
+.export-choice span, #export-dialog p { line-height: 1.45 }
+#export-dialog p { margin-bottom: 0; color: var(--muted) }
+
+#note-dialog { padding: 0; overflow: hidden }
+#note-form { display: flex; flex-direction: column; max-height: calc(100dvh - 24px) }
+#note-fields { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 18px 22px 12px }
+#note-form > .dialog-actions { flex: none; flex-wrap: wrap; gap: 6px; margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); background: white }
+#note-metadata { margin-block: 8px; padding-block: 8px; border-block: 1px solid var(--line) }
+#note-metadata summary { cursor: pointer; font-weight: 600 }
+@media (min-width: 761px) {
+  :root[data-note-position="right"] #note-dialog { margin: auto 10px auto auto; width: min(var(--note-editor), 48vw) }
+  :root[data-note-position="right"] #note-dialog::backdrop { background: #20261f22 }
+}
+
+#annotation-tools { min-width: 0; overflow: hidden; gap: 8px }
+#tool-strip { min-width: 0; flex: 1 1 0; display: flex; align-items: center; gap: 12px; padding: 4px; overflow-x: auto; scrollbar-width: thin }
+#tool-strip > *, .tool-group > * { flex: none }
+#choose-tool { flex: none; gap: 5px }
+#current-tool { overflow: hidden; text-overflow: ellipsis; max-width: 12ch; color: #81391e }
+#tool-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+#tool-choices button { min-height: 46px; justify-content: flex-start; padding-inline: 10px; text-align: left; border: 1px solid var(--line) }
+#tool-choices [aria-pressed="true"] { color: #81391e; background: var(--soft-orange); border-color: var(--accent) }
+#wrap-tools-label { margin-top: 14px }
+@media (min-height: 501px) {
+  body.wrap-tools:not(.pdf-only) { grid-template-rows: auto auto minmax(0,1fr) auto }
+  .wrap-tools .topbar { min-height: 54px }
+  .wrap-tools #tool-strip, .wrap-tools .tool-group { flex-wrap: wrap; overflow: visible }
+  .wrap-tools #tool-strip { gap: 4px 12px }
+  .wrap-tools #tool-strip > .tool-group { flex: 0 1 auto; min-width: 0 }
+  .wrap-tools #tool-strip > .divider { display: none }
+  .wrap-tools .tool { font-size: 13px; padding-inline: 7px; gap: 4px }
+  .wrap-tools #color-swatches { flex-wrap: wrap }
+  .wrap-tools .palette { min-width: 0; max-width: 100% }
+}
+@media (max-height: 500px) { #wrap-tools-label { display: none } }
+@media (min-height: 501px) and (max-width: 900px) {
+  .wrap-tools #annotation-tools { flex-wrap: wrap; padding-block: 4px }
+  .wrap-tools #tool-strip { order: 1; flex-basis: 100% }
+}
+@media (max-width: 650px) {
+  #annotation-tools { gap: 3px }
+  #current-tool { max-width: 8ch }
+}
+@media (pointer: coarse) {
+  #annotation-tools :is(.tool,.markup-picker,.icon-button,#choose-tool) { min-width: 44px; min-height: 44px }
+  #tool-strip { scrollbar-width: none }
+  .markup-picker { border-left-color: #aaa99e }
+  .swatch { width: 44px; height: 44px; border-width: 10px }
+}

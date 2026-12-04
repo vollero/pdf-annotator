@@ -14,6 +14,8 @@ To try area fills, styled borders and optional notebooks, install the signed rel
 
 **Moving from a development build?** In the development app, open each PDF and choose **Export annotations**. The release app has its own workspace. Open the same original PDF in the release app and choose **Import annotations** before removing the development app.
 
+The development build offers **Share or export** in the header, including the editable handoff with notebooks. Use **Tools** to select a tool by name or wrap the toolbar, and **Note appearance → Editor position** to dock a note beside its source.
+
 ## Install the development build
 
 1. Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Open the latest successful **Android tablet build** on GitHub. Sign in, scroll to **Artifacts**, and download **margin-android-development**. [Android builds](https://github.com/vollero/pdf-annotator/actions/workflows/android.yml)

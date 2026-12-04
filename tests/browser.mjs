@@ -158,6 +158,7 @@ try {
   await page.reload();await ready();await count(6)
 
   const downloadPromise=page.waitForEvent('download')
+  await page.locator('#share').click()
   await page.locator('#export').click()
   const download=await downloadPromise
   assert.equal(download.suggestedFilename(),'Reading the Alps-annotated.pdf')

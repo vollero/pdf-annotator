@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Margin · PDF Annotator</title>
   <link rel="icon" href="assets/icon-32.png">
   <link rel="stylesheet" href="style.css">
@@ -14,44 +14,46 @@
     <div class="file-info"><strong id="filename">PDF workspace</strong><small id="save-state" role="status"><i></i><span>Opening document…</span></small></div>
     <div class="file-actions">
       <button id="open" class="button" data-icon="open">Open PDF</button>
-      <button id="export" class="button primary" data-icon="export" disabled>Export PDF</button>
+      <button id="share" class="button primary" data-icon="export" aria-haspopup="dialog" disabled>Share or export</button>
     </div>
     <input id="file" type="file" accept=".pdf,application/pdf" hidden>
   </header>
   <div id="annotation-tools" class="toolbar" role="toolbar" aria-label="Annotation tools">
     <button id="pages-toggle" class="icon-button panel-toggle" data-icon="leftpanel" aria-label="Toggle pages" title="Toggle pages" aria-expanded="true"></button>
-    <span class="divider"></span>
-    <div class="tool-group">
-      <button class="tool active" data-tool="select" data-icon="select" aria-pressed="true" title="Select text (V)">Select</button>
-      <div class="markup-tool">
-        <button class="tool" data-tool="highlight" data-icon="highlight" aria-pressed="false" title="Mark text or an area (H)"><span id="tool-style-name">Highlight</span></button>
-        <button class="markup-picker" data-icon="down" id="tool-style" aria-label="Text markup style" title="Choose text markup style" aria-haspopup="menu" popovertarget="tool-style-menu"></button>
+    <button id="choose-tool" class="button" aria-haspopup="dialog" title="Choose an annotation tool or change the toolbar layout">Tools <span id="current-tool">Select</span></button>
+    <div id="tool-strip">
+      <div class="tool-group">
+        <button class="tool active" data-tool="select" data-icon="select" aria-pressed="true" title="Select text (V)">Select</button>
+        <div class="markup-tool">
+          <button class="tool" data-tool="highlight" data-icon="highlight" aria-pressed="false" title="Mark text or an area (H)"><span id="tool-style-name">Highlight</span></button>
+          <button class="markup-picker" data-icon="down" id="tool-style" aria-label="Text markup style" title="Choose text markup style" aria-haspopup="menu" popovertarget="tool-style-menu"></button>
+        </div>
+        <div class="markup-tool">
+          <button class="tool" data-tool="draw" data-icon="draw" aria-pressed="false" title="Draw freehand (D)"><span id="draw-name">Draw</span></button>
+          <button class="markup-picker" data-icon="down" id="draw-brush" aria-label="Pencil style" title="Choose pencil style" aria-haspopup="menu" popovertarget="draw-brush-menu"></button>
+        </div>
+        <button class="tool record-tool" id="record-drawing" aria-pressed="false" title="Record the timing of strokes on this page" hidden>Record drawing</button>
+        <button class="tool" id="browse-recordings" data-icon="play" aria-haspopup="dialog" title="Choose a drawing recording to play" hidden>Recordings</button>
+        <button class="tool" data-tool="note" data-icon="note" aria-pressed="false" title="Add a note (N)">Note</button>
+        <div class="markup-tool">
+          <button class="tool" data-tool="fill" data-icon="fill" aria-pressed="false" title="Fill an area on the PDF"><span>Area fill</span></button>
+          <button class="markup-picker" data-icon="down" id="fill-shape" aria-label="Area fill shape" title="Choose fill shape or pattern" aria-haspopup="menu" popovertarget="fill-shape-menu"></button>
+        </div>
+        <div class="markup-tool">
+          <button class="tool" data-tool="region" data-icon="region" aria-pressed="false" title="Draw a region border (R)"><span>Region border</span></button>
+          <button class="markup-picker" data-icon="down" id="region-shape" aria-label="Region shape" title="Choose region shape" aria-haspopup="menu" popovertarget="region-shape-menu"></button>
+        </div>
+        <div class="markup-tool">
+          <button class="tool" data-tool="snapshot" data-icon="snapshot" aria-pressed="false" title="Drag to capture part of a PDF page"><span>Snapshot</span></button>
+          <button class="markup-picker" data-icon="down" id="snapshot-shape" aria-label="Snapshot shape" title="Choose snapshot shape" aria-haspopup="menu" popovertarget="snapshot-shape-menu"></button>
+        </div>
+        <button class="tool" data-tool="erase" data-icon="eraser" aria-pressed="false" title="Erase a Margin annotation (E)">Erase</button>
       </div>
-      <div class="markup-tool">
-        <button class="tool" data-tool="draw" data-icon="draw" aria-pressed="false" title="Draw freehand (D)"><span id="draw-name">Draw</span></button>
-        <button class="markup-picker" data-icon="down" id="draw-brush" aria-label="Pencil style" title="Choose pencil style" aria-haspopup="menu" popovertarget="draw-brush-menu"></button>
+      <span class="divider"></span>
+      <div class="palette" role="group" aria-label="Annotation color">
+        <div id="color-swatches"></div>
+        <button id="edit-palette" class="icon-button" data-icon="palette" title="Edit palette" aria-label="Edit palette" aria-haspopup="dialog"></button>
       </div>
-      <button class="tool record-tool" id="record-drawing" aria-pressed="false" title="Record the timing of strokes on this page" hidden>Record drawing</button>
-      <button class="tool" id="browse-recordings" data-icon="play" aria-haspopup="dialog" title="Choose a drawing recording to play" hidden>Recordings</button>
-      <button class="tool" data-tool="note" data-icon="note" aria-pressed="false" title="Add a note (N)">Note</button>
-      <div class="markup-tool">
-        <button class="tool" data-tool="fill" data-icon="fill" aria-pressed="false" title="Fill an area on the PDF"><span>Area fill</span></button>
-        <button class="markup-picker" data-icon="down" id="fill-shape" aria-label="Area fill shape" title="Choose fill shape or pattern" aria-haspopup="menu" popovertarget="fill-shape-menu"></button>
-      </div>
-      <div class="markup-tool">
-        <button class="tool" data-tool="region" data-icon="region" aria-pressed="false" title="Draw a region border (R)"><span>Region border</span></button>
-        <button class="markup-picker" data-icon="down" id="region-shape" aria-label="Region shape" title="Choose region shape" aria-haspopup="menu" popovertarget="region-shape-menu"></button>
-      </div>
-      <div class="markup-tool">
-        <button class="tool" data-tool="snapshot" data-icon="snapshot" aria-pressed="false" title="Drag to capture part of a PDF page"><span>Snapshot</span></button>
-        <button class="markup-picker" data-icon="down" id="snapshot-shape" aria-label="Snapshot shape" title="Choose snapshot shape" aria-haspopup="menu" popovertarget="snapshot-shape-menu"></button>
-      </div>
-      <button class="tool" data-tool="erase" data-icon="eraser" aria-pressed="false" title="Erase a Margin annotation (E)">Erase</button>
-    </div>
-    <span class="divider"></span>
-    <div class="palette" role="group" aria-label="Annotation color">
-      <div id="color-swatches"></div>
-      <button id="edit-palette" class="icon-button" data-icon="palette" title="Edit palette" aria-label="Edit palette" aria-haspopup="dialog"></button>
     </div>
     <div class="toolbar-end">
       <button id="undo" class="icon-button" data-icon="undo" aria-label="Undo" title="Undo (Ctrl+Z)" disabled></button>
@@ -153,6 +155,21 @@
       <button id="shortcuts" class="text-button" data-icon="keys" aria-label="Shortcuts" title="Shortcuts"><span>Shortcuts</span></button>
     </div>
   </footer>
+  <dialog id="export-dialog" aria-labelledby="export-heading">
+    <div class="dialog-head"><h2 id="export-heading">Share or export</h2><button class="icon-button" data-icon="close" data-close aria-label="Close export choices"></button></div>
+    <button class="export-choice" id="export" disabled>
+      <strong>Annotated PDF</strong><span>For reading in any PDF viewer. Includes visible marks and typed comments.</span>
+    </button>
+    <button class="export-choice" id="share-annotations">
+      <strong>Editable annotations</strong><span>For continuing in Margin with the same original PDF. Includes all annotation sets and handwritten notebooks.</span>
+    </button>
+    <p>To share handwritten pages as a PDF, open the notebook and choose <strong>Export notebooks</strong>.</p>
+  </dialog>
+  <dialog id="tools-dialog" aria-labelledby="tools-heading">
+    <div class="dialog-head"><h2 id="tools-heading">Annotation tools</h2><button class="icon-button" data-icon="close" data-close aria-label="Close tool chooser"></button></div>
+    <div id="tool-choices"></div>
+    <label class="check-label" id="wrap-tools-label"><input type="checkbox" id="wrap-tools"> Wrap toolbar onto multiple rows</label>
+  </dialog>
   <dialog id="fill-dialog" aria-labelledby="fill-title">
     <form method="dialog" id="fill-form">
       <div class="dialog-head"><h2 id="fill-title">Area fill style</h2><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close fill style"></button></div>
@@ -325,56 +342,61 @@
   </dialog>
   <dialog id="note-dialog" aria-labelledby="note-title">
     <form id="note-form">
-      <div class="dialog-head"><h2 id="note-title">Add a note</h2><button id="note-delete" class="delete-mark" type="button" data-icon="trash" hidden><span>Delete note</span></button><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>
-      <div id="note-dates"></div>
-      <blockquote id="passage-quote" aria-label="Selected passage" hidden></blockquote>
-      <div class="note-label"><label for="note-text" id="note-label">Note</label><button class="appearance-link" type="button" data-note-appearance aria-haspopup="dialog">Note appearance</button></div>
-      <button type="button" class="appearance-link" id="note-snapshot" aria-haspopup="dialog" hidden>Region snapshot…</button>
-      <textarea id="note-text" rows="10" required maxlength="12000" placeholder="Write your note…" autofocus></textarea>
-      <ul id="note-images" aria-label="Attached images"></ul>
-      <button type="button" class="appearance-link" id="paste-note-image">Paste image</button>
-      <span id="note-image-status" class="image-status" role="status"></span>
-      <section class="note-links" aria-labelledby="note-links-title">
-        <div><strong id="note-links-title">Linked destinations</strong><button type="button" class="appearance-link" id="note-add-link" aria-haspopup="dialog">Add link…</button></div>
-        <ul id="note-links-list"></ul>
-      </section>
-      <div class="comment-fields">
-        <label>Author <input id="note-author" maxlength="100" placeholder="Display name" autocomplete="off"></label>
-        <label>Tags <input id="note-tags" placeholder="Methods, Needs evidence" aria-describedby="tags-hint" autocomplete="off"></label>
-      </div>
-      <small id="tags-hint">Separate tags with commas.</small>
-      <label class="check-label"><input id="remember-author" type="checkbox"> Use this author for future comments</label>
-      <label class="check-label"><input id="note-markdown" type="checkbox"> Format as Markdown</label>
-      <details id="markdown-preview" hidden>
-        <summary>Preview formatting</summary>
-        <p class="format-hint">Try <code>**bold**</code>, <code>*italic*</code>, or <code>`code`</code>. Add a web link with <code>[label](https://example.org)</code>. Start a list with <code>- </code> or <code>1. </code>. For a code block, put <code>```</code> on a line above and below your code. Use <code>$x^2$</code> for inline math or <code>$$x^2$$</code> for a displayed equation.</p>
-        <div id="draft-preview"></div>
-      </details>
-      <label class="note-placement">Margin placement
-        <select id="note-placement">
-          <option value="">No margin copy</option>
-          <option value="left">Left margin</option>
-          <option value="right">Right margin</option>
-        </select>
-      </label>
-      <div class="note-checks">
-        <label class="check-label"><input type="checkbox" id="track-note"> Track as action</label>
-        <label class="check-label" id="note-done-label" hidden><input type="checkbox" id="note-done"> Done</label>
-      </div>
-      <details id="discussion">
-        <summary id="discussion-title">Discussion and version history</summary>
-        <label for="contributor">Your name for this edit or reply</label>
-        <input id="contributor" maxlength="100" placeholder="Anonymous" autocomplete="off">
-        <section aria-label="Discussion"><h3>Replies</h3>
-          <div id="reply-list"></div>
-          <label for="reply-text" id="reply-target">Reply to the original comment</label>
-          <button type="button" class="appearance-link" id="reply-root" hidden>Reply to original instead</button>
-          <textarea id="reply-text" rows="3" maxlength="12000" placeholder="Write a reply…"></textarea>
+      <div id="note-fields">
+        <div class="dialog-head"><h2 id="note-title">Add a note</h2><button id="note-delete" class="delete-mark" type="button" data-icon="trash" hidden><span>Delete note</span></button><button class="icon-button" type="button" data-close data-icon="close" aria-label="Close"></button></div>
+        <div id="note-dates"></div>
+        <blockquote id="passage-quote" aria-label="Selected passage" hidden></blockquote>
+        <div class="note-label"><label for="note-text" id="note-label">Note</label><button class="appearance-link" type="button" data-note-appearance aria-haspopup="dialog">Note appearance</button></div>
+        <button type="button" class="appearance-link" id="note-snapshot" aria-haspopup="dialog" hidden>Region snapshot…</button>
+        <textarea id="note-text" rows="10" required maxlength="12000" placeholder="Write your note…" autofocus></textarea>
+        <ul id="note-images" aria-label="Attached images"></ul>
+        <button type="button" class="appearance-link" id="paste-note-image">Paste image</button>
+        <span id="note-image-status" class="image-status" role="status"></span>
+        <section class="note-links" aria-labelledby="note-links-title">
+          <div><strong id="note-links-title">Linked destinations</strong><button type="button" class="appearance-link" id="note-add-link" aria-haspopup="dialog">Add link…</button></div>
+          <ul id="note-links-list"></ul>
         </section>
-        <label class="check-label"><input type="checkbox" id="track-history"> Keep a version history for this note</label>
-        <small>Save records text and formatting changes while tracking is on. Annotation JSON includes saved versions.</small>
-        <details id="versions"><summary id="versions-title">Saved versions</summary><div id="version-list"></div></details>
-      </details>
+        <details id="note-metadata">
+          <summary>Author, tags and placement</summary>
+          <div class="comment-fields">
+            <label>Author <input id="note-author" maxlength="100" placeholder="Display name" autocomplete="off"></label>
+            <label>Tags <input id="note-tags" placeholder="Methods, Needs evidence" aria-describedby="tags-hint" autocomplete="off"></label>
+          </div>
+          <small id="tags-hint">Separate tags with commas.</small>
+          <label class="check-label"><input id="remember-author" type="checkbox"> Use this author for future comments</label>
+          <label class="note-placement">Margin placement
+            <select id="note-placement">
+              <option value="">No margin copy</option>
+              <option value="left">Left margin</option>
+              <option value="right">Right margin</option>
+            </select>
+          </label>
+        </details>
+        <label class="check-label"><input id="note-markdown" type="checkbox"> Format as Markdown</label>
+        <details id="markdown-preview" hidden>
+          <summary>Preview formatting</summary>
+          <p class="format-hint">Try <code>**bold**</code>, <code>*italic*</code>, or <code>`code`</code>. Add a web link with <code>[label](https://example.org)</code>. Start a list with <code>- </code> or <code>1. </code>. For a code block, put <code>```</code> on a line above and below your code. Use <code>$x^2$</code> for inline math or <code>$$x^2$$</code> for a displayed equation.</p>
+          <div id="draft-preview"></div>
+        </details>
+        <div class="note-checks">
+          <label class="check-label"><input type="checkbox" id="track-note"> Track as action</label>
+          <label class="check-label" id="note-done-label" hidden><input type="checkbox" id="note-done"> Done</label>
+        </div>
+        <details id="discussion">
+          <summary id="discussion-title">Discussion and version history</summary>
+          <label for="contributor">Your name for this edit or reply</label>
+          <input id="contributor" maxlength="100" placeholder="Anonymous" autocomplete="off">
+          <section aria-label="Discussion"><h3>Replies</h3>
+            <div id="reply-list"></div>
+            <label for="reply-text" id="reply-target">Reply to the original comment</label>
+            <button type="button" class="appearance-link" id="reply-root" hidden>Reply to original instead</button>
+            <textarea id="reply-text" rows="3" maxlength="12000" placeholder="Write a reply…"></textarea>
+          </section>
+          <label class="check-label"><input type="checkbox" id="track-history"> Keep a version history for this note</label>
+          <small>Save records text and formatting changes while tracking is on. Annotation JSON includes saved versions.</small>
+          <details id="versions"><summary id="versions-title">Saved versions</summary><div id="version-list"></div></details>
+        </details>
+      </div>
       <div class="dialog-actions"><button class="button" type="button" data-close>Cancel</button><button id="note-save" class="button primary" type="submit">Save note</button><button id="write-book" class="button" type="submit">Save and open notebook</button></div>
     </form>
   </dialog>
@@ -385,6 +407,7 @@
         <div><label for="note-font">Font</label><select id="note-font"><option value="sans" selected>Sans serif</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
         <div><label for="note-size">Text size</label><select id="note-size"><option value="14">14 px</option><option value="16">16 px</option><option value="18" selected>18 px</option><option value="20">20 px</option><option value="24">24 px</option><option value="28">28 px</option><option value="32">32 px</option></select></div>
         <div><label for="note-box">Box size</label><select id="note-box"><option value="compact">Compact</option><option value="comfortable" selected>Comfortable</option><option value="spacious">Spacious</option></select></div>
+        <div><label for="note-position">Editor position</label><select id="note-position"><option value="center" selected>Center</option><option value="right">Dock right</option></select></div>
       </div>
       <div id="appearance-example" aria-label="Note preview"></div>
       <div class="dialog-actions"><button id="reset-appearance" type="button" class="button">Restore defaults</button><button class="button primary">Done</button></div>

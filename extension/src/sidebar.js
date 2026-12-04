@@ -188,7 +188,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
       if(isNote(mark)) {
         const change=el('button','',mark.type==='comment' ? 'Edit comment' : mark.type==='region' && !mark.text.trim() && !mark.images ? 'Add note' : 'Edit note')
         change.prepend(icon('draw'))
-        change.onclick=()=>{closeCardMenus();edit(mark)}
+        change.onclick=()=>{closeCardMenus();edit(mark,focusActions)}
         menu.append(change)
       } else {
         const links=el('button','','Edit document links')

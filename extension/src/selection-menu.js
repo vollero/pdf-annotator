@@ -86,9 +86,21 @@ export function bindSelectionMenu({scroller,getTool,getStyle,getColor,getRange,a
     menu.hidden=false
     const box=menu.getBoundingClientRect()
     const x=Math.max(left+gap,Math.min(edge.left-box.width/2,right-gap-box.width))
-    const y=edge.bottom+gap+box.height<=bottom-gap ? edge.bottom+gap : edge.top-gap-box.height
+    // Keep the passage visible even when the controls need their own scroll area.
+    const passage=range.getBoundingClientRect()
+    const above=passage.top-top-2*gap, below=bottom-passage.bottom-2*gap
+    let y
+    if (Math.max(above,below)>=44) {
+      const after=below>=box.height || (above<box.height && below>=above)
+      const height=Math.min(box.height,after?below:above)
+      menu.style.maxHeight=height+'px'
+      y=after ? passage.bottom+gap : passage.top-gap-height
+    } else {
+      // A selection spanning the whole reading area can leave only its endpoint visible.
+      y=edge.bottom+gap+box.height<=bottom-gap ? edge.bottom+gap : edge.top-gap-box.height
+    }
     menu.style.left=x-bounds.left+'px'
-    menu.style.top=Math.max(top+gap,Math.min(y,bottom-box.height-gap))-bounds.top+'px'
+    menu.style.top=Math.max(top+gap,Math.min(y,bottom-menu.offsetHeight-gap))-bounds.top+'px'
   }
   function schedule() {
     if (range && !frame) frame=requestAnimationFrame(()=>{frame=0;place()})

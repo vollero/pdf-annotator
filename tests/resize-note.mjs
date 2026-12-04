@@ -73,6 +73,7 @@ export async function checkNoteResize(page, downloadAnnotations, importAnnotatio
   await page.reload()
   await body.waitFor()
   assert.deepEqual(JSON.parse((await downloadAnnotations(page)).buffer),transfer)
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   const pdfBytes = await readFile(await download.path())
   const native = await PDFDocument.load(pdfBytes)

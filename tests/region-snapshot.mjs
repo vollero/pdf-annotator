@@ -106,6 +106,7 @@ export async function checkRegionSnapshot(page,downloadAnnotations,importAnnotat
   assert.equal(await card('Destination').locator('img').count(),0)
   await importAnnotations(page,transfer,'0 added, 1 updated')
   await card('Destination').locator('img').waitFor()
+  await page.locator('#share').click()
   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   await open('Region capture annotated.pdf',await readFile(await download.path()))
   assert.deepEqual(JSON.parse((await downloadAnnotations(page)).buffer).annotations.find(m=>m.id==='paste').images,[png])

@@ -2,7 +2,7 @@
 
 **Decision for the next desktop and tablet release.** Put both export choices behind a clearly labeled header action and keep Save within reach while editing a note. Prototype those changes first in the release UI. Keep testing the toolbar and the side-docked editor before making either the default. Tool visibility improved when the toolbar wrapped, but the extra rows competed with the PDF. Docking a note helped readers see its source while making a long paragraph harder to read in portrait.
 
-Reviewed on 4 December 2026 against desktop **0.10.0-rc.1** and Android **0.5.0-rc.1**. The three proposals run against Margin’s real editor, local save and export code in a separate research build. [Release candidate source](https://github.com/vollero/pdf-annotator/commit/cb41ba2) · [Try the prototypes](#try-the-prototypes)
+Reviewed on 4 December 2026 against desktop **0.10.0-rc.1** and Android **0.5.0-rc.1**. The three proposals run against Margin’s real editor, local save and export code in a separate research build. [Release candidate source](https://github.com/vollero/pdf-annotator/commit/cb41ba2) · [Try the current layouts](#try-the-current-layouts)
 
 ## Three design decisions
 
@@ -83,21 +83,17 @@ A local fixture generator makes a two-page selectable PDF, a two-page raster sca
 
 The recorded first action is the script’s prescribed route. Durations include browser automation, assertions and sometimes screenshots. They are useful for reproducing runs. A participant’s first choice, wrong turns, reading comfort and unassisted completion time require observed sessions. The hardware pen, TalkBack, desktop screen readers and cross-browser appearance still need direct review. [Chromium release checks](https://github.com/vollero/pdf-annotator/actions/runs/47139839310) · [Android release checks](https://github.com/vollero/pdf-annotator/actions/runs/47140135025) · [Moderated session and Xiaomi Focus Pen checklist](study.md)
 
-## Try the prototypes
+## Try the current layouts
 
-Run these commands from the repository root with Node.js 24 installed.
+The development build now includes the header export chooser, fixed note actions, collapsible metadata, and a labeled tool chooser. Centered editing and a single toolbar row are the defaults. To compare the layouts, choose **Tools → Wrap toolbar onto multiple rows** and **Note appearance → Editor position → Dock right**. Short windows keep the toolbar compact. On narrow screens the editor uses the configured centered writing width. The selection menu can scroll its controls above or below a passage at high zoom.
+
+Run these commands from the repository root with Node.js 24. Load `dist` in a temporary Chromium profile via **Extensions → Developer mode → Load unpacked**.
 
 ```sh
 npm ci
 npm run build
-node docs/usability/build.mjs
-```
-
-Open `chrome://extensions` in a temporary Chromium profile, enable **Developer mode**, choose **Load unpacked** and select `artifacts/review-prototype`. For the baseline, load `dist` in a second profile. Use the same expendable PDF in both. At portrait width compare the labeled toolbar, edit a long note with a link, then close the sidebar and try both export paths.
-
-To repeat the browser measurements, run the commands below. Each run writes JSON and full-size screenshots under `artifacts/review-evidence`. The **Review workflow audit** GitHub Actions workflow also builds a debug APK, runs the native WebView comparison and uploads its evidence. [Workflow and emulator setup](../../.github/workflows/usability.yml)
-
-```sh
 npx playwright-core install chromium
 node docs/usability/walkthrough.mjs
 ```
+
+The walkthrough exercises the current build with default settings and with wrapping and docking enabled. It writes JSON and full-size screenshots under `artifacts/review-evidence`. The **Review workflow audit** also tests a debug APK in the Android emulator. For the original release-candidate comparison and build instructions, use the archived audit revision. [Current workflow](../../.github/workflows/usability.yml) · [Original prototypes and instructions](https://github.com/vollero/pdf-annotator/tree/af4df5c/docs/usability#try-the-prototypes)

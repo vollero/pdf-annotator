@@ -19,18 +19,22 @@ page.setDefaultTimeout(10000)
 const rows=[]
 for(const orientation of ['portrait','landscape']){
   adb('shell','wm','size',orientation==='portrait'?'800x1120':'1100x840')
-  for(const variant of ['rc','prototype']){
+  for(const variant of ['default','wrapped-docked']){
     await page.reload();await page.locator('.paper.current[data-ready="true"]').waitFor({timeout:60000})
-    if(variant==='prototype')await page.evaluate(async()=>{
-      const css=document.createElement('link');css.rel='stylesheet';css.href='prototype.css'
-      await new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;document.head.append(css)})
-      await import('./prototype.js')
-    })
+    const wrapped=variant==='wrapped-docked'
+    await page.locator('#choose-tool').click()
+    await page.locator('#wrap-tools').setChecked(wrapped)
+    await page.getByRole('button',{name:'Close tool chooser'}).click()
+    if (!await page.locator('#annotations-panel').isVisible()) await page.locator('#annotations-toggle').click()
+    await page.locator('#annotations-panel [data-note-appearance]').click()
+    await page.locator('#note-position').selectOption(wrapped?'right':'center')
+    await page.locator('#appearance-dialog').getByRole('button',{name:'Done'}).click()
     await page.evaluate(()=>document.fonts.ready)
     const row={variant,orientation};rows.push(row)
-    row.layout=await page.evaluate(()=>({width:innerWidth,height:innerHeight,coarse:matchMedia('(pointer:coarse)').matches,toolbarOverflow:document.querySelector('#annotation-tools').scrollWidth-document.querySelector('#annotation-tools').clientWidth}))
+    row.layout=await page.evaluate(()=>({width:innerWidth,height:innerHeight,coarse:matchMedia('(pointer:coarse)').matches,toolbarOverflow:document.querySelector('#tool-strip').scrollWidth-document.querySelector('#tool-strip').clientWidth}))
     await page.screenshot({path:out+'/'+variant+'-'+orientation+'-workspace.png'})
-    await page.getByRole('button',{name:'Area fill',exact:true}).click()
+    await page.locator('#choose-tool').click()
+    await page.locator('#tools-dialog').getByRole('button',{name:'Area fill',exact:true}).click()
     await page.locator('button[data-tool="fill"][aria-pressed="true"]').waitFor()
     if(!await page.locator('#annotations-panel').isVisible())await page.locator('#annotations-toggle').click()
     const card=page.locator('.card').filter({has:page.locator('[data-id="sample-note"]')})
@@ -40,11 +44,11 @@ for(const orientation of ['portrait','landscape']){
     row.saveVisible=await page.evaluate(()=>{const b=document.querySelector('#note-save').getBoundingClientRect();return b.bottom<=visualViewport.height && b.top>=0})
     await page.screenshot({path:out+'/'+variant+'-'+orientation+'-note.png'})
     await page.locator('#note-dialog').getByRole('button',{name:'Cancel'}).click()
-    if(variant==='prototype'){
-      await page.locator('#review-share').click();await page.locator('#review-export[open]').waitFor()
-      await page.screenshot({path:out+'/'+variant+'-'+orientation+'-share.png'})
-      await page.locator('#review-editable').click()
-    }else await page.locator('#export-annotations').click()
+    assert.ok(row.saveVisible,'Save stays visible in the tablet editor')
+    await page.locator('#annotations-toggle').click()
+    await page.locator('#share').click()
+    await page.screenshot({path:out+'/'+variant+'-'+orientation+'-share.png'})
+    await page.locator('#share-annotations').click()
     let picker=false
     for(let i=0;i<20&&!picker;i++){
       picker=/topResumedActivity=.*documentsui/i.test(adb('shell','dumpsys','activity','activities'))

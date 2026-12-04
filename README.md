@@ -58,6 +58,12 @@ For details on local drafts and what happens when you open a web PDF, see the [d
 
 Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
 
+### Workspace changes in the development build
+
+- Choose **Share or export → Annotated PDF** for a copy someone can read in any PDF viewer. Choose **Editable annotations** to continue reviewing in Margin with the exact original PDF, including any handwritten notebooks. The **Export annotations** sidebar shortcut and the **Ctrl+S** (**⌘S** on Mac) PDF shortcut are also available. Published builds through desktop 0.10.0-rc.1 and Android 0.5.0-rc.1 have a direct **Export PDF** button.
+- **Tools** shows the current marking tool. Open it to choose a different one by name, or check **Wrap toolbar onto multiple rows** to show the tools and styles together. The default is one scrollable row with Undo always in reach. At heights of 500 CSS pixels or less, Margin uses one row automatically.
+- When editing a long note, scroll the fields while **Save note** stays in view. Expand **Author, tags and placement** for attribution and margin copies. Under **Note appearance → Editor position**, choose **Dock right** to see more of the PDF beside the editor. **Center** gives you the full configured writing width. On screens 760 CSS pixels wide or narrower, the editor uses the centered layout.
+
 ### Verify a download
 
 Every stable release and release candidate includes a SHA-256 checksum for its installer. Under **Assets** on the release page, download the installer and the matching `.sha256` file into the same folder. Open a terminal in that folder before extracting the ZIP or installing the APK. [Margin releases](https://github.com/vollero/pdf-annotator/releases)
@@ -383,7 +389,7 @@ In the **Annotations** panel, type in **Search annotations** to find words in no
 2. Choose a **Font** (sans serif, serif or monospace), **Text size** (14–32 px) and **Box size** (Compact, Comfortable or Spacious). The preview shows how your text will look. Box size changes the panel width, the writing area and the space available for long comments.
 3. Choose **Done** to return to your note. In **Select** mode, hover over a note marker to read it on the PDF, or focus it with **Tab** and press **Enter** to edit. Press **Escape** to dismiss the preview.
 
-Margin starts with 18 px sans serif text and a Comfortable box. It remembers your reading preferences in this browser profile and applies them to existing notes and new ones. Exported annotations carry their text and placement, so each person can choose their own appearance. **Restore defaults** returns all three settings to their starting values.
+Margin starts with 18 px sans serif text and a Comfortable box. It remembers your reading preferences in this browser profile and applies them to existing notes and new ones. Exported annotations carry their text and placement, so each person can choose their own appearance. **Restore defaults** restores the original note appearance.
 
 ![Note appearance showing a live preview with 24 px serif text and the Spacious box size.](docs/note-appearance.png)
 
@@ -478,7 +484,7 @@ Run `npm run package:browsers` with Python 3 installed to create Firefox, Edge a
 
 Set `CHROMIUM_PATH` to use an installed Chromium binary for the browser test. The source lives in `extension/`. The build bundles PDF.js, pdf-lib, the Marked Markdown parser, KaTeX, fonts, character maps, and image decoders. Margin uses `activeTab` for the tab you click and session-only extension storage to pass its address to the new editor tab.
 
-The usability review compares three working prototypes with the desktop and Android release candidates. It includes screenshots, measured tradeoffs, and instructions for trying the designs in a separate profile. [Read the usability review](docs/usability/README.md)
+The usability review includes the original prototype comparisons, screenshots, and a repeatable walkthrough for the current desktop and Android editor. [Read the usability review](docs/usability/README.md)
 
 </details>
 

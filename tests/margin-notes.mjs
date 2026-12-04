@@ -22,6 +22,7 @@ export async function checkMarginNotes(page, downloadAnnotations, importAnnotati
   const rail = (side,number=1) => page.getByRole('group',{name:side+' margin on page '+number,exact:true})
   const button = (side,label,number=1) => rail(side,number).getByRole('button',{name:label})
   const saveSide = async side => {
+    await page.getByText('Author, tags and placement',{exact:true}).click()
     await page.getByLabel('Margin placement').selectOption(side)
     await page.locator('#note-save').click()
   }
@@ -86,6 +87,7 @@ export async function checkMarginNotes(page, downloadAnnotations, importAnnotati
   await page.keyboard.press('Escape')
   await page.setViewportSize({width:1360,height:920})
   await page.locator('#workspace-toggle').click()
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   const annotated = await readFile(await download.path())
   assert.deepEqual((await PDFDocument.load(annotated)).getPages().map(page=>page.getSize()),pdf.getPages().map(page=>page.getSize()))

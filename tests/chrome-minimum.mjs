@@ -38,6 +38,7 @@ try {
   await page.locator('#save-state').filter({hasText:'Saved locally'}).waitFor()
   await page.reload()
   await page.locator('.card').filter({hasText:'Desktop browser review'}).waitFor()
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   assert.equal(download.suggestedFilename(),'Reading the Alps-annotated.pdf')
   await checkBrowserExport(await download.path(), 'Desktop browser review')

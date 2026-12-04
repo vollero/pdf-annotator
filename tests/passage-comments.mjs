@@ -84,6 +84,7 @@ export async function checkPassageComments(page, downloadAnnotations, importAnno
   await page.reload()
   await card.waitFor()
   assert.ok(await card.getByRole('checkbox').isChecked())
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   const exported = await readFile(await download.path())
   await page.locator('#file').setInputFiles({name:'Reviewed measurements.pdf',mimeType:'application/pdf',buffer:exported})

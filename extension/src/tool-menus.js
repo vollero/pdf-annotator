@@ -142,7 +142,7 @@ export function bindToolMenus(selectTool,editStyle,noteOnPlacement,setNoteOnPlac
       if (event.relatedTarget && event.relatedTarget!==trigger && !menu.contains(event.relatedTarget) && menu.matches(':popover-open')) menu.hidePopover()
     }
     window.addEventListener('resize',place)
-    trigger.closest('.toolbar').addEventListener('scroll',place,{passive:true})
+    trigger.closest('#tool-strip').addEventListener('scroll',place,{passive:true})
     return set
   }
   const setMarkupStyle=bind('tool-style','highlight',markupLabels)

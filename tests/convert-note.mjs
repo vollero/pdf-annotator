@@ -27,6 +27,7 @@ export async function checkNoteConversion(page, downloadAnnotations, importAnnot
   }
   const saved = ()=>page.locator('#save-state').getByText('Saved locally',{exact:true}).waitFor()
   async function exportPdf(subtype) {
+    await page.locator('#share').click()
     const [file] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
     const bytes = await readFile(await file.path())
     const annotations = (await PDFDocument.load(bytes)).getPage(1).node.Annots()

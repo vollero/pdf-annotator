@@ -26,6 +26,7 @@ export async function checkAnnotationSets(page,downloadAnnotations,importAnnotat
   const saved = ()=>page.locator('#save-state').getByText('Saved locally',{exact:true}).waitFor()
   const snapshot = async()=>JSON.parse((await downloadAnnotations(page)).buffer)
   const exportPDF = async()=>{
+    await page.locator('#share').click()
     const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
     return readFile(await download.path())
   }

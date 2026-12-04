@@ -115,7 +115,7 @@ int main(int argc, const char *argv[]) {
             "if (!link) return; event.preventDefault();"
             "if (!pdf || link.download !== 'Reading the Alps-annotated.pdf') { reject(Error('Unexpected download')); return; }"
             "const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(pdf); }, true);"
-            "}); document.querySelector('#export').click(); return await downloaded;");
+            "}); document.querySelector('#share').click(); document.querySelector('#export').click(); return await downloaded;");
         NSData *bytes = [[NSData alloc] initWithBase64EncodedString:data options:0];
         if (![bytes writeToFile:@(argv[2]) atomically:YES]) fail(@"Writing the export");
         NSLog(@"Restored and exported: %@", message);

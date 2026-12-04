@@ -108,6 +108,7 @@ export async function checkDrawingTools(page,downloadAnnotations,importAnnotatio
   await card.locator('.delete-mark').click()
   await importAnnotations(page,transfer,'1 added, 0 updated')
   await checkReplay()
+  await page.locator('#share').click()
   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   await open('Drawing exercise annotated.pdf',await readFile(await download.path()))
   await checkReplay()

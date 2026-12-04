@@ -99,6 +99,7 @@ export async function checkNoteMove(page, downloadAnnotations, importAnnotations
   await importAnnotations(page,migrated,'0 added, 1 updated')
   assert.equal(await marker.getAttribute('transform'),after)
 
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   const exported = await readFile(await download.path())
   const result = await PDFDocument.load(exported)

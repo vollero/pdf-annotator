@@ -20,7 +20,7 @@ import { checkFileSize, DocumentLimitError, readResponse } from './input.js'
 import { checkMarkBudget, compatibleMarkTypes, convertPageNote, isNote, readDraft, quotedText } from './mark-data.js'
 import { exportAnnotations, mergeAnnotations } from './annotation-file.js'
 import { runPdfJob } from './pdf-job.js'
-import { decorate } from './icons.js'
+import { decorate, icon } from './icons.js'
 import { anchor,annotationTitle } from './annotations.js'
 import { bindPalette } from './palette.js'
 import { withMarkupStyle } from './markup.js'
@@ -79,7 +79,7 @@ function cards() {
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
     snapshot:noteImages.show,replayDrawing:mark=>{stopRecording();replayDrawing(mark)},
-    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:mark=>openNote(mark,null,true),convert:convertNote,notePreview,recolor,editMarkLine,editMarkFill,remove:removeMark,
+    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:(mark,restoreFocus)=>openNote(mark,null,true,restoreFocus),convert:convertNote,notePreview,recolor,editMarkLine,editMarkFill,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
 }
@@ -428,9 +428,41 @@ function selectTool(value) {
     const active=button.dataset.tool===value
     button.classList.toggle('active',active)
     button.setAttribute('aria-pressed',active)
+    if (active) $('current-tool').textContent=toolLabel(button)
   })
 }
-for(const button of document.querySelectorAll('button[data-tool]')) button.onclick=()=>selectTool(button.dataset.tool)
+function toolLabel(button) {
+  return (button.querySelector('#tool-style-name, #draw-name') ?? button).textContent.trim()
+}
+const toolButtons=[...document.querySelectorAll('button[data-tool]')]
+for(const button of toolButtons) button.onclick=()=>selectTool(button.dataset.tool)
+$('choose-tool').onclick=()=>{
+  const choices=toolButtons.map(button=>{
+    const choice=document.createElement('button')
+    choice.type='button'
+    choice.setAttribute('aria-pressed',String(button.dataset.tool===tool))
+    choice.append(icon(button.dataset.icon),toolLabel(button))
+    choice.onclick=()=>{
+      $('tools-dialog').close()
+      button.click()
+      button.scrollIntoView({block:'nearest',inline:'nearest'})
+    }
+    return choice
+  })
+  $('tool-choices').replaceChildren(...choices)
+  $('tools-dialog').showModal()
+  $('tool-choices').querySelector('[aria-pressed="true"]').focus()
+}
+function setToolWrap(wrap) {
+  $('wrap-tools').checked=wrap
+  viewer.preservePosition(()=>document.body.classList.toggle('wrap-tools',wrap))
+}
+setToolWrap(preference('wrap-tools','no')==='yes')
+$('wrap-tools').onchange=()=>{
+  const wrap=$('wrap-tools').checked
+  setToolWrap(wrap)
+  savePreference('wrap-tools',wrap?'yes':'no')
+}
 async function jumpTo(mark,part=mark,indicate=false,focusPage=true) {
   selected=mark.id
   const sheet = viewer.sheets[part.page - 1]
@@ -518,14 +550,14 @@ const openBook=bindNotebook({
   commit:(doc,mark)=>session===doc && change(marks.map(m=>m.id===mark.id?mark:m)),
   saveFile:downloadFile,notify:toast
 })
-function openNote(mark, marginSheet, details=false) {
+function openNote(mark, marginSheet, details=false, restoreFocus) {
   if(!mark || !session) return
   if(mark.notebook && !details) {openBook(mark);return}
   notePreview.hideHover()
   const existing=marks.some(m=>m.id===mark.id)
   if (!existing) mark=assignSet(mark,sets.active)
   $('note-markdown').checked = mark.textFormat === 'markdown'
-  noteDraft={mark,session,existing,marginSheet,getLinks:editLinks(mark)}
+  noteDraft={mark,session,existing,marginSheet,restoreFocus,getLinks:editLinks(mark)}
   noteImages.edit(noteDraft)
   const comment = mark.type === 'comment'
   const noteTitle = mark.type === 'region' ? 'region note' : 'note'
@@ -545,6 +577,7 @@ function openNote(mark, marginSheet, details=false) {
   $('note-author').setCustomValidity('')
   $('note-tags').setCustomValidity('')
   $('remember-author').checked = false
+  $('note-metadata').open = false
   $('markdown-preview').open = false
   $('markdown-preview').hidden = !$('note-markdown').checked
   $('draft-preview').replaceChildren()
@@ -553,6 +586,7 @@ function openNote(mark, marginSheet, details=false) {
   $('note-done').checked = mark.done === true
   $('note-done-label').hidden = !$('track-note').checked
   $('note-dialog').showModal()
+  $('note-fields').scrollTop=0
   $('note-text').focus()
 }
 $('note-delete').onclick=()=>{
@@ -590,6 +624,7 @@ function previewDraft() {
 }
 $('note-text').addEventListener('input',previewDraft)
 for (const input of [$('note-author'),$('note-tags')]) input.oninput = ()=>input.setCustomValidity('')
+$('note-metadata').addEventListener('invalid',()=>{ $('note-metadata').open=true },true)
 $('markdown-preview').ontoggle = previewDraft
 $('note-markdown').onchange = () => {
   linkEditor.refresh()
@@ -685,6 +720,7 @@ $('note-form').addEventListener('submit',e=>{
 $('note-dialog').onclose=()=>{
   const draft = noteDraft
   noteDraft = null
+  if (draft?.session===session && !document.querySelector('dialog[open]')) draft?.restoreFocus?.()
   // Saving can rebuild the margin button that opened the editor.
   if (draft?.marginSheet && draft.session === session) {
     const row = draft.marginSheet.row
@@ -760,6 +796,7 @@ async function load(file,initial=[],ticket=beginImport()) {
     state(privateWindow ? privateStatus : remembered ? 'Saved locally' : 'Local save failed',privateWindow || remembered ? 'saved' : 'error')
     if(!privateWindow && !remembered) toast('Local storage is unavailable. Export your PDF to keep your work.')
     $('export').disabled=exporting
+    $('share').disabled=false
     $('export-annotations').disabled=false
     $('import-annotations').disabled=false
     $('filter').value='all'
@@ -813,7 +850,7 @@ async function downloadFile(blob, filename) {
   setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 
-$('export-annotations').onclick=async()=>{
+async function downloadAnnotations(){
   if (!session) return
   try {
     const doc=session, snapshot=marks
@@ -823,6 +860,7 @@ $('export-annotations').onclick=async()=>{
     await downloadFile(books ? await exportBooks(blob,snapshot,doc.books.get) : blob,doc.file.name.replace(/\.pdf$/i,'')+(books ? '.marginbook' : '.margin-annotations.json'))
   } catch (error) { toast(error.message) }
 }
+$('export-annotations').onclick=downloadAnnotations
 
 $('import-annotations').onclick=()=>$('annotation-file').click()
 $('annotation-file').onchange=async event=>{
@@ -867,7 +905,15 @@ async function download() {
   } catch {toast('This PDF could not be exported. Try an unlocked copy of the original file.')}
   finally {exporting=false;$('export').disabled=!session}
 }
-$('export').onclick=download
+$('share').onclick=()=>$('export-dialog').showModal()
+$('export').onclick=()=>{
+  $('export-dialog').close()
+  download()
+}
+$('share-annotations').onclick=()=>{
+  $('export-dialog').close()
+  downloadAnnotations()
+}
 $('undo').onclick=()=>historyMove(undo,redo)
 $('redo').onclick=()=>historyMove(redo,undo)
 $('prev').onclick=()=>viewer.go(viewer.page-1)
@@ -917,6 +963,7 @@ function applyAppearance() {
   notePreview.hideHover()
   const root = document.documentElement
   root.dataset.noteFont = $('note-font').value
+  root.dataset.notePosition = $('note-position').value
   root.style.setProperty('--note-size', $('note-size').value + 'px')
   const box = $('note-box').value
   if (root.dataset.noteBox !== box) {

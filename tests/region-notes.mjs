@@ -166,6 +166,7 @@ export async function checkRegionNotes(page, downloadAnnotations, importAnnotati
   assert.equal(await region.count(),0)
   await importAnnotations(page,transfer,'1 added, 0 updated')
   assert.deepEqual(await snapshot(),expected)
+  await page.locator('#share').click()
   const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#export').click()])
   await open('Survey table annotated.pdf',await readFile(await download.path()))
   await region.waitFor()

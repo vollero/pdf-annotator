@@ -46,9 +46,9 @@ async function fixture(kind,page) {
 }
 async function run(variant,[layout,width,height,touch]) {
   const profile=await mkdtemp(path.join(tmpdir(),'margin-review-'))
-  const dir=path.resolve(variant==='rc'?'dist':'artifacts/review-prototype')
+  const dir=path.resolve('dist')
   const browser=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:true,
-    executablePath:process.env.CHROMIUM_PATH||undefined,hasTouch:touch,viewport:{width,height},
+    executablePath:process.env.CHROMIUM_PATH||undefined,hasTouch:touch,viewport:layout==='reflow'?{width:1280,height:800}:{width,height},
     ignoreDefaultArgs:['--disable-extensions'],args:['--disable-extensions-except='+dir,'--load-extension='+dir]})
   try{
     const sw=browser.serviceWorkers()[0]??await browser.waitForEvent('serviceworker')
@@ -56,6 +56,16 @@ async function run(variant,[layout,width,height,touch]) {
     await page.goto(new URL('index.html',sw.url()).href)
     const el=s=>page.locator(s), ready=()=>el('.paper.current[data-ready="true"]').waitFor()
     await ready()
+    if (variant==='wrapped-docked') {
+      // Enable wrapping before changing zoom so the short-window override is exercised.
+      await el('#choose-tool').click()
+      await el('#wrap-tools').check()
+      await page.keyboard.press('Escape')
+      if (!await el('#annotations-panel').isVisible()) await el('#annotations-toggle').click()
+      await el('#annotations-panel [data-note-appearance]').click()
+      await el('#note-position').selectOption('right')
+      await page.keyboard.press('Escape')
+    }
     let zoom=1
     if(layout==='reflow'){
       await page.setViewportSize({width:1280,height:800})
@@ -69,7 +79,6 @@ async function run(variant,[layout,width,height,touch]) {
         zoom='equivalent CSS viewport'
       }
     }
-    const proto=variant==='prototype'
     for(const kind of (['desktop','portrait'].includes(layout)?['short','scan','dense']:['dense'])){
       const row={variant,layout,kind,width,height,touch,zoom,tasks:[]};report.push(row)
       const shot=async label=>{if(kind==='dense')await page.screenshot({path:out+'/'+[variant,layout,label].join('-')+'.png',animations:'disabled'})}
@@ -97,10 +106,10 @@ async function run(variant,[layout,width,height,touch]) {
       }
       // Geometry before Playwright scrolls a locator into view.
       row.toolbar=await page.evaluate(()=>{
-        const bar=document.querySelector('#annotation-tools'),b=bar.getBoundingClientRect()
+        const bar=document.querySelector('#annotation-tools'),strip=document.querySelector('#tool-strip'),b=bar.getBoundingClientRect()
         const tools=[...bar.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width)
         const outside=tools.filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1 || r.right>Math.min(innerWidth,b.right)+1})
-        return {overflow:Math.max(0,bar.scrollWidth-bar.clientWidth),height:b.height,outside:outside.map(e=>e.getAttribute('aria-label')||e.textContent.trim()),small:tools.filter(e=>Math.min(e.offsetHeight,e.offsetWidth)<44).length,buttons:tools.length}
+        return {overflow:Math.max(0,strip.scrollWidth-strip.clientWidth),height:b.height,outside:outside.map(e=>e.getAttribute('aria-label')||e.textContent.trim()),small:tools.filter(e=>Math.min(e.offsetHeight,e.offsetWidth)<44).length,buttons:tools.length}
       })
       row.paper=await page.evaluate(()=>{
         const paper=document.querySelector('.paper.current'),b=paper.getBoundingClientRect()
@@ -111,6 +120,7 @@ async function run(variant,[layout,width,height,touch]) {
         }
         return Math.round(100*visible/total)
       })
+      if (layout==='reflow') assert.ok(row.toolbar.height<=52,'Short windows keep a single toolbar row')
       await shot('workspace')
       await task('read','Zoom in',async()=>{
         await tap('#zoom-in');await el('#page-layout').selectOption('continuous')
@@ -131,13 +141,17 @@ async function run(variant,[layout,width,height,touch]) {
           const a=getSelection().getRangeAt(0).getBoundingClientRect(),b=document.querySelector('#selection-actions').getBoundingClientRect()
           return {overlaps:b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top,offscreen:b.left<0||b.right>innerWidth||b.bottom>innerHeight}
         })
+        assert.ok(!row.selection.overlaps && !row.selection.offscreen,'Selected sentence stays visible')
         await shot('selection')
         await el('#selection-with-comment').check()
         await tap('#selection-effects [data-effect="highlight"]')
         await el('#note-text').fill('Revisit downstream calibration.');await tap('#note-save')
       })
       await task('regions','Choose Area fill',async()=>{
-        await tool('fill');await place();await el('.paper.current pattern').first().waitFor({state:'attached'})
+        await tap('#choose-tool')
+        await press(el('#tools-dialog').getByRole('button',{name:'Area fill',exact:true}))
+        assert.equal(await el('#current-tool').textContent(),'Area fill')
+        await place();await el('.paper.current pattern').first().waitFor({state:'attached'})
         await tool('region');await place(155,140);await tool('snapshot');await place(105,185)
         await el('#snapshot-image').waitFor();await press(page.getByRole('button',{name:'Create region note',exact:true}))
         await el('#note-images img').waitFor();await tap('#note-save')
@@ -150,8 +164,9 @@ async function run(variant,[layout,width,height,touch]) {
         row.note=await page.evaluate(()=>{
           const box=id=>document.getElementById(id).getBoundingClientRect(),dialog=box('note-dialog'),save=box('note-save'),text=box('note-text'),p=document.querySelector('.paper.current').getBoundingClientRect()
           const left=Math.max(0,p.left),right=Math.min(innerWidth,p.right)
-          return {saveVisible:save.top>=dialog.top&&save.bottom<=Math.min(innerHeight,dialog.bottom),textareaWidth:Math.round(text.width),textareaHeight:Math.round(text.height),clearPaperWidth:Math.round(Math.max(0,right-left)-Math.max(0,Math.min(right,dialog.right)-Math.max(left,dialog.left))),scroll:document.querySelector('#note-dialog').scrollHeight-document.querySelector('#note-dialog').clientHeight}
+          return {saveVisible:save.top>=dialog.top&&save.bottom<=Math.min(innerHeight,dialog.bottom),textareaWidth:Math.round(text.width),textareaHeight:Math.round(text.height),clearPaperWidth:Math.round(Math.max(0,right-left)-Math.max(0,Math.min(right,dialog.right)-Math.max(left,dialog.left))),scroll:document.querySelector('#note-fields').scrollHeight-document.querySelector('#note-fields').clientHeight}
         })
+        assert.ok(row.note.saveVisible,'Save is visible when the editor opens')
         await shot('note')
         await el('#note-text').focus()
         for(let i=1;i<=35;i++){
@@ -189,11 +204,9 @@ async function run(variant,[layout,width,height,touch]) {
         await panel(false)
         row.editableEntryVisible=await el('#export-annotations').isVisible()
         for (const [action,suffix] of [['pdf','.pdf'],['editable','.marginbook']]){
-          if(proto){
-            await el('#review-share').press('Enter')
-            if(action==='editable')await shot('share')
-          }else if(action==='editable'){await shot('share');await panel(true)}
-          const control=proto?'#review-'+action:action==='pdf'?'#export':'#export-annotations'
+          await el('#share').press('Enter')
+          if(action==='editable')await shot('share')
+          const control=action==='pdf'?'#export':'#share-annotations'
           const [download]=await Promise.all([page.waitForEvent('download',{timeout:6000}),el(control).press('Enter')])
           assert.ok(download.suggestedFilename().endsWith(suffix),download.suggestedFilename())
         }
@@ -203,4 +216,6 @@ async function run(variant,[layout,width,height,touch]) {
     }
   }finally{await browser.close();await rm(profile,{recursive:true,force:true})}
 }
-for(const variant of ['rc','prototype'])for(const config of configs)await run(variant,config)
+for(const variant of ['default','wrapped-docked'])for(const config of configs)await run(variant,config)
+const failures=report.flatMap(row=>row.tasks.filter(task=>task.result==='blocked').map(task=>[row.variant,row.layout,row.kind,task.name]))
+assert.deepEqual(failures,[],'All applicable review tasks complete')
