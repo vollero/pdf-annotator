@@ -1,0 +1,50 @@
+[
+  {
+    "variant": "rc",
+    "orientation": "portrait",
+    "layout": {
+      "width": 800,
+      "height": 1120,
+      "coarse": true,
+      "toolbarOverflow": 506
+    },
+    "saveVisible": true,
+    "nativeExportPicker": true
+  },
+  {
+    "variant": "prototype",
+    "orientation": "portrait",
+    "layout": {
+      "width": 800,
+      "height": 1120,
+      "coarse": true,
+      "toolbarOverflow": 0
+    },
+    "saveVisible": true,
+    "nativeExportPicker": true
+  },
+  {
+    "variant": "rc",
+    "orientation": "landscape",
+    "layout": {
+      "width": 1100,
+      "height": 840,
+      "coarse": true,
+      "toolbarOverflow": 249
+    },
+    "saveVisible": true,
+    "nativeExportPicker": true
+  },
+  {
+    "variant": "prototype",
+    "orientation": "landscape",
+    "layout": {
+      "width": 1100,
+      "height": 840,
+      "coarse": true,
+      "toolbarOverflow": 0
+    },
+    "saveVisible": true,
+    "nativeExportPicker": true
+  }
+]

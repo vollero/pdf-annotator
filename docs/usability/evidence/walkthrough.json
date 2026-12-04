@@ -1,0 +1,1301 @@
+[
+  {
+    "variant": "rc",
+    "layout": "desktop",
+    "kind": "short",
+    "width": 1280,
+    "height": 800,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 266
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 238
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 583
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 367
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 309
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 229
+      }
+    ],
+    "toolbar": {
+      "overflow": 74,
+      "height": 52,
+      "outside": [
+        "Redo",
+        "Toggle annotations"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 41,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 221,
+      "scroll": 69,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "desktop",
+    "kind": "scan",
+    "width": 1280,
+    "height": 800,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 248
+      },
+      {
+        "name": "passage",
+        "result": "no text layer",
+        "first": "Inspect scan",
+        "spans": 0
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 569
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 323
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 384
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 196
+      }
+    ],
+    "toolbar": {
+      "overflow": 74,
+      "height": 52,
+      "outside": [
+        "Redo",
+        "Toggle annotations"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 41,
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 221,
+      "scroll": 69,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "desktop",
+    "kind": "dense",
+    "width": 1280,
+    "height": 800,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 301
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 290
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 602
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 546
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 566
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 375
+      }
+    ],
+    "toolbar": {
+      "overflow": 74,
+      "height": 52,
+      "outside": [
+        "Redo",
+        "Toggle annotations"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 41,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 221,
+      "scroll": 69,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "portrait",
+    "kind": "short",
+    "width": 800,
+    "height": 1100,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 348
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 304
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 700
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 467
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 436
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 284
+      }
+    ],
+    "toolbar": {
+      "overflow": 548,
+      "height": 52,
+      "outside": [
+        "Toggle pages",
+        "Select",
+        "Highlight",
+        "Text markup style",
+        "Draw",
+        "Pencil style",
+        "Note",
+        "Area fill"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 28,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 77,
+      "scroll": 0,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": false,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "portrait",
+    "kind": "scan",
+    "width": 800,
+    "height": 1100,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 319
+      },
+      {
+        "name": "passage",
+        "result": "no text layer",
+        "first": "Inspect scan",
+        "spans": 0
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 685
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 382
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 437
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 217
+      }
+    ],
+    "toolbar": {
+      "overflow": 548,
+      "height": 52,
+      "outside": [
+        "Toggle pages",
+        "Select",
+        "Highlight",
+        "Text markup style",
+        "Draw",
+        "Pencil style",
+        "Note",
+        "Area fill"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 28,
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 77,
+      "scroll": 0,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": false,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "portrait",
+    "kind": "dense",
+    "width": 800,
+    "height": 1100,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 377
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 377
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 746
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 565
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 561
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 327
+      }
+    ],
+    "toolbar": {
+      "overflow": 548,
+      "height": 52,
+      "outside": [
+        "Toggle pages",
+        "Select",
+        "Highlight",
+        "Text markup style",
+        "Draw",
+        "Pencil style",
+        "Note",
+        "Area fill"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 28,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 77,
+      "scroll": 0,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": false,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "laptop",
+    "kind": "dense",
+    "width": 1024,
+    "height": 768,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 308
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 310
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 632
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 485
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 471
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 332
+      }
+    ],
+    "toolbar": {
+      "overflow": 367,
+      "height": 52,
+      "outside": [
+        "Amber annotation color",
+        "Sage annotation color",
+        "Sky annotation color",
+        "Rose annotation color",
+        "Lavender annotation color",
+        "Edit palette",
+        "Undo",
+        "Redo",
+        "Toggle annotations"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 38,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 63,
+      "scroll": 101,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "landscape",
+    "kind": "dense",
+    "width": 1100,
+    "height": 800,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 416
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 376
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 769
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 575
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 615
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 347
+      }
+    ],
+    "toolbar": {
+      "overflow": 291,
+      "height": 52,
+      "outside": [
+        "Sage annotation color",
+        "Sky annotation color",
+        "Rose annotation color",
+        "Lavender annotation color",
+        "Edit palette",
+        "Undo",
+        "Redo",
+        "Toggle annotations"
+      ],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 36,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 562,
+      "textareaHeight": 304,
+      "clearPaperWidth": 57,
+      "scroll": 69,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "rc",
+    "layout": "reflow",
+    "kind": "dense",
+    "width": 640,
+    "height": 400,
+    "touch": false,
+    "zoom": 2,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 400
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 334
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 1209
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 530
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 544
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 323
+      }
+    ],
+    "toolbar": {
+      "overflow": 1,
+      "height": 50,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 25,
+    "selection": {
+      "overlaps": true,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": false,
+      "textareaWidth": 562,
+      "textareaHeight": 200,
+      "clearPaperWidth": 10,
+      "scroll": 365,
+      "tabsToSave": 14,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "desktop",
+    "kind": "short",
+    "width": 1280,
+    "height": 800,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 279
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 255
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 568
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 319
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 304
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 262
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 84,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 41,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 572,
+      "textareaHeight": 224,
+      "clearPaperWidth": 472,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "desktop",
+    "kind": "scan",
+    "width": 1280,
+    "height": 800,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 252
+      },
+      {
+        "name": "passage",
+        "result": "no text layer",
+        "first": "Inspect scan",
+        "spans": 0
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 568
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 292
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 369
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 224
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 84,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 41,
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 572,
+      "textareaHeight": 224,
+      "clearPaperWidth": 472,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "desktop",
+    "kind": "dense",
+    "width": 1280,
+    "height": 800,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 320
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 305
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 616
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 471
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 490
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 375
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 84,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 41,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 572,
+      "textareaHeight": 224,
+      "clearPaperWidth": 472,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "portrait",
+    "kind": "short",
+    "width": 800,
+    "height": 1100,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 340
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 288
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 682
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 358
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 429
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 248
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 156,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 26,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 346,
+      "textareaHeight": 308,
+      "clearPaperWidth": 262,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": false,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "portrait",
+    "kind": "scan",
+    "width": 800,
+    "height": 1100,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 315
+      },
+      {
+        "name": "passage",
+        "result": "no text layer",
+        "first": "Inspect scan",
+        "spans": 0
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 601
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 341
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 462
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 219
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 156,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 26,
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 346,
+      "textareaHeight": 308,
+      "clearPaperWidth": 262,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": false,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "portrait",
+    "kind": "dense",
+    "width": 800,
+    "height": 1100,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 373
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 342
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 732
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 603
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 541
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 342
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 156,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 26,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 346,
+      "textareaHeight": 308,
+      "clearPaperWidth": 262,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": false,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "laptop",
+    "kind": "dense",
+    "width": 1024,
+    "height": 768,
+    "touch": false,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 289
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 308
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 615
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 464
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 475
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 364
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 81,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 36,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 454,
+      "textareaHeight": 215,
+      "clearPaperWidth": 378,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "landscape",
+    "kind": "dense",
+    "width": 1100,
+    "height": 800,
+    "touch": true,
+    "zoom": 1,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 421
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 355
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 764
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 544
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 615
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 376
+      }
+    ],
+    "toolbar": {
+      "overflow": 0,
+      "height": 120,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 33,
+    "selection": {
+      "overlaps": false,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 490,
+      "textareaHeight": 224,
+      "clearPaperWidth": 374,
+      "scroll": 0,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  },
+  {
+    "variant": "prototype",
+    "layout": "reflow",
+    "kind": "dense",
+    "width": 640,
+    "height": 400,
+    "touch": false,
+    "zoom": 2,
+    "tasks": [
+      {
+        "name": "read",
+        "first": "Zoom in",
+        "result": "complete",
+        "ms": 334
+      },
+      {
+        "name": "passage",
+        "first": "Select the downstream sentence",
+        "result": "complete",
+        "ms": 293
+      },
+      {
+        "name": "regions",
+        "first": "Choose Area fill",
+        "result": "complete",
+        "ms": 616
+      },
+      {
+        "name": "note",
+        "first": "Open note actions",
+        "result": "complete",
+        "ms": 512
+      },
+      {
+        "name": "notebook",
+        "first": "Open linked note",
+        "result": "complete",
+        "ms": 509
+      },
+      {
+        "name": "share",
+        "first": "Filter unfinished actions",
+        "result": "complete",
+        "ms": 348
+      }
+    ],
+    "toolbar": {
+      "overflow": 1,
+      "height": 50,
+      "outside": [],
+      "small": 23,
+      "buttons": 23
+    },
+    "paper": 25,
+    "selection": {
+      "overlaps": true,
+      "offscreen": false
+    },
+    "note": {
+      "saveVisible": true,
+      "textareaWidth": 572,
+      "textareaHeight": 126,
+      "clearPaperWidth": 10,
+      "scroll": 240,
+      "tabsToSave": 11,
+      "focusRing": "solid"
+    },
+    "notebookReference": true,
+    "editableEntryVisible": false
+  }
+]

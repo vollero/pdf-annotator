@@ -478,6 +478,8 @@ Run `npm run package:browsers` with Python 3 installed to create Firefox, Edge a
 
 Set `CHROMIUM_PATH` to use an installed Chromium binary for the browser test. The source lives in `extension/`. The build bundles PDF.js, pdf-lib, the Marked Markdown parser, KaTeX, fonts, character maps, and image decoders. Margin uses `activeTab` for the tab you click and session-only extension storage to pass its address to the new editor tab.
 
+The usability review compares three working prototypes with the desktop and Android release candidates. It includes screenshots, measured tradeoffs, and instructions for trying the designs in a separate profile. [Read the usability review](docs/usability/README.md)
+
 </details>
 
 <details>
