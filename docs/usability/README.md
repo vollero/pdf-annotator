@@ -87,6 +87,8 @@ The recorded first action is the script’s prescribed route. Durations include 
 
 The development build now includes the header export chooser, fixed note actions, collapsible metadata, and a labeled tool chooser. Centered editing and a single toolbar row are the defaults. To compare the layouts, choose **Tools → Wrap toolbar onto multiple rows** and **Note appearance → Editor position → Dock right**. Short windows keep the toolbar compact. On narrow screens the editor uses the configured centered writing width. The selection menu can scroll its controls above or below a passage at high zoom.
 
+The implementation passed 52 applicable browser tasks in each layout configuration. At 200% zoom the toolbar occupied 50 CSS px, the tested selection remained visible, and the region task completed. In Android WebView, bringing up the software keyboard reduced the portrait viewport from 1064 to 768 CSS px and the landscape viewport from 784 to 488. **Save note** stayed visible and editable export opened the native file picker in both layout configurations and both orientations. [Implementation walkthrough and screenshots](https://github.com/vollero/pdf-annotator/actions/runs/47332567039) · [Cross-browser checks](https://github.com/vollero/pdf-annotator/actions/runs/47332567184)
+
 Run these commands from the repository root with Node.js 24. Load `dist` in a temporary Chromium profile via **Extensions → Developer mode → Load unpacked**.
 
 ```sh
