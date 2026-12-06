@@ -4,7 +4,7 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.6.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.6.0/margin-android.apk)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.7.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.0/margin-android.apk)
 
 **Select a passage.** Choose **Select** and long-press a word. In the **Text markup** panel, tap an effect to mark the passage. Turn on **Attach comment** before tapping an effect to add a note, or tap **Comment only** for a quotation with a small note marker. In Android 0.2.2, choose a style and tap **Apply** or **Comment**.
 
@@ -12,11 +12,11 @@ Use a tablet running **Android 12 or later** with **Android System WebView 141 o
 
 **Moving from a development build?** In the development app, open each PDF and choose **Export annotations**. The release app has its own workspace. Open the same original PDF in the release app and choose **Import annotations** before removing the development app.
 
-In a build from the current source, tap **Tools → Language** to change the editor language on your tablet. [Available languages](../README.md#choose-your-language)
+In Android **0.7.0** or later, tap **Tools → Language** to change the editor language on your tablet. [Available languages](../README.md#choose-your-language)
 
 With a mouse connected, open **Annotations** and enable **Follow comments on hover**. Choose **Select** and point at a commented passage to bring its note into view. [Follow comments while reading](../README.md#follow-comments-while-reading)
 
-In a build from the current source, enable **Annotations → Center PDF on card selection** and tap the text of a card to see its location. If the panel overlays the page, it closes when you select the card. [Center the PDF from an annotation card](../README.md#center-the-pdf-from-an-annotation-card)
+In Android **0.7.0** or later, enable **Annotations → Center PDF on card selection** and tap the text of a card to see its location. If the panel overlays the page, it closes when you select the card. [Center the PDF from an annotation card](../README.md#center-the-pdf-from-an-annotation-card)
 
 Android 0.5.0 offers **Share or export** in the header, including the editable handoff with notebooks. Use **Tools** to select a tool by name or wrap the toolbar, and **Note appearance → Editor position** to dock a note beside its source.
 

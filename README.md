@@ -10,8 +10,8 @@ Choose the package for your browser or tablet. Each release includes installatio
 
 | Release page | Download |
 | --- | --- |
-| [Desktop 0.11.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.11.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-safari.zip) |
-| [Android 0.6.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.6.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.6.0/margin-android.apk) |
+| [Desktop 0.12.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.12.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-safari.zip) |
+| [Android 0.7.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.7.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.0/margin-android.apk) |
 
 ### Google Chrome 141 or later
 
@@ -51,19 +51,19 @@ Open **Annotations → Link tree** to follow a note’s links and see which anno
 
 ### Choose your language
 
-In a build from the current source, open **Tools → Language**. Choose **English**, **Italiano**, **Español**, **Français**, **Deutsch**, **简体中文** (Simplified Chinese), or **日本語**. The editor switches immediately, including on Android. Your PDF stays open and your notes, quotations, authors and tags keep their original wording.
+Starting with desktop **0.12.0** and Android **0.7.0**, open **Tools → Language**. Choose **English**, **Italiano**, **Español**, **Français**, **Deutsch**, **简体中文** (Simplified Chinese), or **日本語**. The editor switches immediately, including on Android. Your PDF stays open and your notes, quotations, authors and tags keep their original wording.
 
 **Use device language** follows your browser or tablet’s preferred languages and uses English when none are supported. Margin remembers an explicit choice on this device. A private window keeps the choice for that editor session. All translations are bundled and work offline. The browser’s own Extensions menu follows the browser language.
 
 ### Follow comments while reading
 
-In desktop **0.11.0** and Android **0.6.0**, open **Annotations** and check **Follow comments on hover**. With **Select** active, move the mouse over a commented passage or its note marker. The right panel scrolls to the matching card and outlines it while you hover. For a comment that spans several pages, hover the passage on any of those pages. This also works for comments saved with **No markup**.
+Starting with desktop **0.11.0** and Android **0.6.0**, open **Annotations** and check **Follow comments on hover**. With **Select** active, move the mouse over a commented passage or its note marker. The right panel scrolls to the matching card and outlines it while you hover. For a comment that spans several pages, hover the passage on any of those pages. This also works for comments saved with **No markup**.
 
 The option starts off. Clear the checkbox to turn it off again. Margin remembers your choice across PDFs on this device. Hover follows only cards included by your current search and filters. You can keep reading at the same spot in the PDF, and on a tablet you can use a connected mouse.
 
 ### Center the PDF from an annotation card
 
-In a build from the current source, open **Annotations** and check **Center PDF on card selection**. Click or tap a card’s text, or focus its button and press **Enter**. Margin centers the PDF on that annotation as far as the scroll limits allow and briefly marks the spot with a ring. Your zoom stays the same. On narrow screens where the list covers the PDF, it closes so you can read the passage.
+Starting with desktop **0.12.0** and Android **0.7.0**, open **Annotations** and check **Center PDF on card selection**. Click or tap a card’s text, or focus its button and press **Enter**. Margin centers the PDF on that annotation as far as the scroll limits allow and briefly marks the spot with a ring. Your zoom stays the same. On narrow screens where the list covers the PDF, it closes so you can read the passage.
 
 For a comment that spans several pages, the card takes you to the start of the passage on the page named by the card. Use **Current page** or search for a page such as `page 3` to choose another part of the comment. The centering option starts off and is remembered separately from **Follow comments on hover**.
 
@@ -97,7 +97,7 @@ $file = 'margin-pdf-annotator.zip'
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.6.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.6.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.7.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 

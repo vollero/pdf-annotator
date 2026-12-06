@@ -198,7 +198,9 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Open **Annotations** and enable **Follow comments on hover**. Use **Select** and hover over a commented passage or note marker to scroll the right panel to its card while keeping your place in the PDF. You can follow a multi-page comment from any of its passages, including comments saved with **No markup**. The option starts off and remembers your choice on this device. [Reading with comments]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#follow-comments-while-reading)
+          Open **Tools → Language** to choose English, Italian, Spanish, French, German, Simplified Chinese or Japanese. The editor initially follows your device language. You can switch with a PDF open, even offline. Notes, quotations, authors and tags keep their original wording. [Language settings]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#choose-your-language)
+
+          Enable **Annotations → Center PDF on card selection**, then select a card’s text to jump to the annotation at your current zoom. A ring marks its location. You can also focus the card’s text and press **Enter**. [Card navigation]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#center-the-pdf-from-an-annotation-card)
 
           To install this release, download the ZIP for your desktop browser under **Assets** and follow the instructions below. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 
