@@ -13,6 +13,8 @@ Choose the package for your browser or tablet. Each release includes installatio
 | [Desktop 0.12.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.12.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-safari.zip) |
 | [Android 0.7.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.7.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.0/margin-android.apk) |
 
+See what changed in each stable release, release candidate and maintenance update. [Changelog](CHANGELOG.md)
+
 ### Google Chrome 141 or later
 
 1. **[Install Margin from the Chrome Web Store](https://chromewebstore.google.com/detail/margin-%E2%80%93-pdf-annotator/kflgcnjdgpmgpihofiffejjhkegologm)**. Choose **Add to Chrome**, then confirm with **Add extension**.
@@ -492,6 +494,12 @@ npm run test:browser
 Run `npm run package:browsers` with Python 3 installed to create Firefox, Edge and Safari ZIPs and matching SHA-256 files under `artifacts/<browser>/`. Each archive has its browser manifest at the root.
 
 Set `CHROMIUM_PATH` to use an installed Chromium binary for the browser test. The source lives in `extension/`. The build bundles PDF.js, pdf-lib, the Marked Markdown parser, KaTeX, fonts, character maps, and image decoders. Margin uses `activeTab` for the tab you click and session-only extension storage to pass its address to the new editor tab.
+
+#### Maintaining the changelog
+
+Add a bullet for each feature, behavior change, user-visible fix or security update. Describe what changed for the reader and name the platform when it matters. [Unreleased changes](CHANGELOG.md#unreleased)
+
+When bumping versions, review the entries against the changes since the previous release. For a stable release after candidates, include the features and fixes introduced across those candidates. When all pending bullets belong to the release, run `node scripts/changelog.mjs prepare TAG` using the actual Git tag. For a joint release, pass the desktop tag and the Android tag together. If the platforms are shipping different changes, split the entries by hand and leave outstanding items under **Unreleased**. Commit the dated entries with the version bump, before tagging. Preview the GitHub release text with `node scripts/changelog.mjs notes TAG`. Both publishing workflows use that text and append installation instructions.
 
 The usability review includes the original prototype comparisons, screenshots, and a repeatable walkthrough for the current desktop and Android editor. [Read the usability review](docs/usability/README.md)
 

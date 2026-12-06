@@ -58,6 +58,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: margin-android-unsigned
+      - name: Read changelog for the Android tag
+        run: node scripts/changelog.mjs notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/margin-android-release.md"
       - name: Check the companion desktop release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -92,14 +94,11 @@ jobs:
           sha256sum margin-android.apk > margin-android.apk.sha256
           flags=(--latest=false)
           if [[ "${GITHUB_REF_NAME#android-v}" == *-* ]]; then flags+=(--prerelease); fi
-          cat > "$RUNNER_TEMP/margin-android-release.md" <<EOF
-          Open **Tools → Language** to choose English, Italian, Spanish, French, German, Simplified Chinese or Japanese. The editor initially follows your device language. You can switch with a PDF open, even offline. Notes, quotations, authors and tags keep their original wording. [Language settings]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#choose-your-language)
-
-          Enable **Annotations → Center PDF on card selection**, then select a card’s text to jump to the annotation at your current zoom. A ring marks its location. On a tablet, the annotations panel closes if it covers the page. [Card navigation]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#center-the-pdf-from-an-annotation-card)
+          cat >> "$RUNNER_TEMP/margin-android-release.md" <<EOF
 
           **Install or update.** Download **margin-android.apk** under **Assets** and open it on a tablet running Android 12 or later with WebView 141 or later. If you already use the signed app, select **Update** to keep your workspace.
 
-          [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Note link tree]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#navigate-the-note-link-tree) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
+          [Full changelog]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md) · [Verify the download]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#verify-a-download) · [Tablet and pen guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/android-tablet.md) · [Note link tree]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#navigate-the-note-link-tree) · [Selection menu]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-text-with-different-styles) · [Deleting annotations]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#delete-a-note-or-annotation)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-android.apk margin-android.apk.sha256 --verify-tag "${flags[@]}" \
             --title "Margin Android ${GITHUB_REF_NAME#android-v}" \

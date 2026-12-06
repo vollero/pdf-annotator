@@ -26,6 +26,7 @@ jobs:
           display_version=$(node -p "const m = require('./dist/manifest.json'); m.version_name ?? m.version")
           test "$version" = "$display_version"
           test "$GITHUB_REF_NAME" = "v$version"
+          node scripts/changelog.mjs notes "$GITHUB_REF_NAME" > margin-release.md
           mkdir -p "$RUNNER_TEMP/package"
           cp -R dist "$RUNNER_TEMP/package/Margin"
           cd "$RUNNER_TEMP/package"
@@ -57,6 +58,7 @@ jobs:
         with:
           name: tested-release
           path: |
+            margin-release.md
             margin-pdf-annotator.zip
             margin-pdf-annotator.zip.sha256
             margin-editor.png
@@ -197,10 +199,8 @@ jobs:
           else
             release_flags+=(--latest)
           fi
-          cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Open **Tools → Language** to choose English, Italian, Spanish, French, German, Simplified Chinese or Japanese. The editor initially follows your device language. You can switch with a PDF open, even offline. Notes, quotations, authors and tags keep their original wording. [Language settings]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#choose-your-language)
-
-          Enable **Annotations → Center PDF on card selection**, then select a card’s text to jump to the annotation at your current zoom. A ring marks its location. You can also focus the card’s text and press **Enter**. [Card navigation]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#center-the-pdf-from-an-annotation-card)
+          test -s margin-release.md
+          cat >> margin-release.md <<EOF
 
           To install this release, download the ZIP for your desktop browser under **Assets** and follow the instructions below. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 
@@ -211,9 +211,9 @@ jobs:
           | Mozilla Firefox | \`margin-firefox.zip\` | Open **about:debugging#/runtime/this-firefox** and choose **Load Temporary Add-on**. Reload the ZIP after restarting Firefox. |
           | Safari on Mac | \`margin-safari.zip\` | Choose **Settings → Developer → Add Temporary Extension**. Safari removes it when you quit or after 24 hours. |
 
-          Export annotations before a temporary installation expires. Each archive includes a separate SHA-256 checksum. [Installation, backup and checksum guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin)
+          Export annotations before a temporary installation expires. Each archive includes a separate SHA-256 checksum. [Full changelog]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md) · [Installation, backup and checksum guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#install-margin)
           EOF
           gh release create "$GITHUB_REF_NAME" margin-pdf-annotator.zip margin-pdf-annotator.zip.sha256 \
             margin-chrome-web-store.zip margin-chrome-web-store.zip.sha256 margin-{edge,firefox,safari}.zip{,.sha256} "${release_flags[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Margin ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/margin-release.md"
+            --title "Margin ${GITHUB_REF_NAME#v}" --notes-file margin-release.md
