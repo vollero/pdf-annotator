@@ -57,7 +57,7 @@ export function applyLinkChanges(mark,before=[],after=[]) {
   const merged=new Map((mark.links ?? []).map(link=>[linkKey(link),link]))
   for (const key of old.keys()) if (!next.has(key)) merged.delete(key)
   for (const [key,link] of next) if (!old.has(key) || link.label!==old.get(key).label) merged.set(key,link)
-  if (merged.size>maxLinks) throw Error('An annotation can link to up to '+maxLinks+' destinations.')
+  if (merged.size>maxLinks) throw Error(t('An annotation can link to up to {0} destinations.',maxLinks))
   if (merged.size) mark.links=[...merged.values()]
   else delete mark.links
 }

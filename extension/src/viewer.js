@@ -26,7 +26,7 @@ export async function readPDF(bytes, signal) {
   try {
     const pdf = await Promise.race([task.promise, interrupted])
     if (!Number.isSafeInteger(pdf.numPages) || pdf.numPages < 1 || pdf.numPages > maxPages) {
-      throw new DocumentLimitError('Margin can open PDFs with up to ' + maxPages + ' pages.')
+      throw new DocumentLimitError(t('Margin can open PDFs with up to {0} pages.',maxPages))
     }
     return pdf
   } catch (error) {

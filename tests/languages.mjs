@@ -28,6 +28,16 @@ export async function checkLanguages(page, downloadAnnotations) {
     assert.equal(await page.locator('.card-body').textContent(),'Open PDF')
     const source = code==='en' ? {} : JSON.parse(await readFile(new URL('../extension/locales/'+code+'.json',import.meta.url)))
     assert.equal(await page.locator('#tool-style').getAttribute('aria-label'),source['Text markup style'] ?? 'Text markup style')
+    if (code==='zh-CN' || code==='ja') {
+      await closeTools()
+      const search = page.locator('#annotation-search')
+      await search.fill(code==='ja' ? '２ページ' : '第２页')
+      assert.equal(await page.locator('.card').count(),0)
+      await search.fill(code==='ja' ? '１ページ Open' : '第１页 Open')
+      assert.equal(await page.locator('.card-body').textContent(),'Open PDF')
+      await search.fill('')
+      await openTools()
+    }
   }
   await language.selectOption('it')
   await page.waitForFunction(()=>document.documentElement.lang==='it')

@@ -27,7 +27,7 @@ export function bindTimeline({current,flush,preview,inspectBook,returnToDraft,pr
     if (drafts() && mark) {
       parts.push([noteStatus(mark),...(mark.tags ?? []).map(tag=>'#'+tag)].filter(Boolean).join(' · '))
       for (const {entry,number,parentNumber} of threadRows(mark.replies)) {
-        parts.push('#'+number+(parentNumber ? ' to #'+parentNumber : '')+' · '+(entry.author ?? t('Anonymous'))+' · '+localDateTime(entry.at)+'\n'+entry.text)
+        parts.push('#'+number+(parentNumber ? ' '+t('to #{0}',parentNumber) : '')+' · '+(entry.author ?? t('Anonymous'))+' · '+localDateTime(entry.at)+'\n'+entry.text)
       }
     }
     $('timeline-text').textContent = parts.filter(Boolean).join('\n')

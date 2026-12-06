@@ -619,5 +619,9 @@
   "Empty response": "応答が空です",
   "A notebook stroke is unavailable.": "ノートのストロークを読み込めません。",
   "Could not encode the image.": "画像をエンコードできませんでした。",
-  "Could not read the PNG image.": "PNG 画像を読み込めませんでした。"
+  "Could not read the PNG image.": "PNG 画像を読み込めませんでした。",
+  "Invalid or duplicate annotation at position {0}.": "{0} 件目の注釈が無効か、重複しています。",
+  "An annotation can link to up to {0} destinations.": "各注釈に設定できるリンク先は最大 {0} 件です。",
+  "Margin can open PDFs with up to {0} pages.": "Margin では最大 {0} ページの PDF を開けます。",
+  "to #{0}": "#{0} への返信"
 }

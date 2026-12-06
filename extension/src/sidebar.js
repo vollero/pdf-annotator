@@ -1,4 +1,4 @@
-import {t} from './i18n.js'
+import {locale,t} from './i18n.js'
 import {isFillOnly} from './region-fill.js'
 import { dateLine } from './annotation-dates.js'
 import { incomingLinks } from './document-links.js'
@@ -18,10 +18,19 @@ function el(tag,cls,text) {
   return e
 }
 
+// Accept the localized page label as shown on cards. Keep English searches working in every language.
+function pagePrefix(query) {
+  const pattern = locale === 'ja' ? /^([0-9０-９]+)\s*ページ\s*/u : locale === 'zh-CN' ? /^第\s*([0-9０-９]+)\s*页\s*/u : null
+  const label = pattern?.exec(query)
+  if (label) return {page:Number(label[1].normalize('NFKC')),length:label[0].length}
+  const prefix = /^(\S+)\s+(\d+)(?:\s+|$)/u.exec(query)
+  if (prefix && ['page',t('Page').toLowerCase()].includes(prefix[1])) return {page:Number(prefix[2]),length:prefix[0].length}
+}
+
 function searchAnnotations(marks, query, prefix) {
   if (!query) return marks
-  const pageNumber = prefix ? Number(prefix[2]) : null
-  const words = query.slice(prefix?.[0].length ?? 0).match(/\S+/gu) ?? []
+  const pageNumber = prefix?.page ?? null
+  const words = query.slice(prefix?.length ?? 0).match(/\S+/gu) ?? []
   const barePage = /^\d+$/u.test(query) ? Number(query) : null
   return marks.filter(mark => {
     if (pageNumber !== null && !partOnPage(mark,pageNumber)) return false
@@ -59,9 +68,8 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
     filterMarks = marks
   }
   const query = document.getElementById('annotation-search').value.trim().normalize('NFC').toLowerCase()
-  const pagePrefix = /^(\S+)\s+(\d+)(?:\s+|$)/u.exec(query)
-  const prefix = pagePrefix && ['page',t('Page').toLowerCase()].includes(pagePrefix[1]) ? pagePrefix : null
-  const pageQuery = prefix ? Number(prefix[2]) : /^\d+$/u.test(query) ? Number(query) : null
+  const prefix = pagePrefix(query)
+  const pageQuery = prefix?.page ?? (/^\d+$/u.test(query) ? Number(query) : null)
   const onPages = currentOnly ? marks.filter(m => partOnPage(m,page)) : marks
   const found = currentOnly && prefix && pageQuery !== page ? [] : searchAnnotations(onPages,query,prefix)
   const author = authorFilter.value, tag = tagFilter.value

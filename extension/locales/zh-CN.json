@@ -619,5 +619,9 @@
   "Empty response": "响应为空",
   "A notebook stroke is unavailable.": "笔记本中的一个笔画不可用。",
   "Could not encode the image.": "无法编码图像。",
-  "Could not read the PNG image.": "无法读取 PNG 图像。"
+  "Could not read the PNG image.": "无法读取 PNG 图像。",
+  "Invalid or duplicate annotation at position {0}.": "第 {0} 条批注无效或重复。",
+  "An annotation can link to up to {0} destinations.": "每条批注最多可链接到 {0} 个目标。",
+  "Margin can open PDFs with up to {0} pages.": "Margin 可以打开最多 {0} 页的 PDF。",
+  "to #{0}": "回复 #{0}"
 }

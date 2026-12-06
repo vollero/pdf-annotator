@@ -619,5 +619,9 @@
   "Empty response": "Respuesta vacía",
   "A notebook stroke is unavailable.": "Un trazo del cuaderno no está disponible.",
   "Could not encode the image.": "No se pudo codificar la imagen.",
-  "Could not read the PNG image.": "No se pudo leer la imagen PNG."
+  "Could not read the PNG image.": "No se pudo leer la imagen PNG.",
+  "Invalid or duplicate annotation at position {0}.": "Anotación no válida o duplicada en la posición {0}.",
+  "An annotation can link to up to {0} destinations.": "Una anotación puede enlazar hasta {0} destinos.",
+  "Margin can open PDFs with up to {0} pages.": "Margin puede abrir documentos PDF de hasta {0} páginas.",
+  "to #{0}": "en respuesta a la n.º {0}"
 }

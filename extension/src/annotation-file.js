@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { applyLinkChanges } from './document-links.js'
 import {mergePages} from './notebook-data.js'
 import { importDates } from './annotation-dates.js'
@@ -43,7 +44,7 @@ function portableMarks(entries, pages, version) {
     const mark = Number.isInteger(page) && page >= 1 && page <= pages && readMark(entry, page, pages)
     if (!mark || version < requiredVersion(mark) ||
         ids.has(mark.id) || Object.keys(entry).some(key => !Object.hasOwn(mark, key))) {
-      throw new Error('Invalid or duplicate annotation at position ' + (index + 1) + '.')
+      throw new Error(t('Invalid or duplicate annotation at position {0}.',index+1))
     }
     ids.add(mark.id)
     return mark

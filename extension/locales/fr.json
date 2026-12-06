@@ -619,5 +619,9 @@
   "Empty response": "Réponse vide",
   "A notebook stroke is unavailable.": "Un trait du carnet est indisponible.",
   "Could not encode the image.": "Impossible d’encoder l’image.",
-  "Could not read the PNG image.": "Impossible de lire l’image PNG."
+  "Could not read the PNG image.": "Impossible de lire l’image PNG.",
+  "Invalid or duplicate annotation at position {0}.": "Annotation incorrecte ou en double à la position {0}.",
+  "An annotation can link to up to {0} destinations.": "Une annotation peut pointer vers {0} destinations au maximum.",
+  "Margin can open PDFs with up to {0} pages.": "Margin peut ouvrir des PDF comptant jusqu’à {0} pages.",
+  "to #{0}": "en réponse au nº {0}"
 }
