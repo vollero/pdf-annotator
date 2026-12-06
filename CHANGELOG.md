@@ -4,8 +4,11 @@ Margin’s desktop and Android versions are numbered independently. Dates are in
 
 ## Unreleased
 
+## [Desktop 0.12.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.12.1) · [Android 0.7.1](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.7.1) — 2026-12-06
+
 - Hover over a highlighted or commented passage in **Select** to preview it. **Follow highlights and notes on hover** brings cards for highlights, freehand highlighter strokes and notes into view, including while using the Highlight or Note tool with a mouse or hovering pen. Existing hover preferences carry over.
-- Added a searchable release history for desktop and Android, including candidates and maintenance updates. Future GitHub release notes will use the matching changelog entry.
+- Moving the pointer out of the PDF viewer dismisses the temporary preview so it clears the way for the next annotation.
+- Added a changelog covering desktop and Android releases, including candidates and maintenance updates. GitHub release notes now use the matching entry.
 
 ## [Desktop 0.12.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.12.0) · [Android 0.7.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.7.0) — 2026-12-06
 

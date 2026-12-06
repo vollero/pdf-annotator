@@ -10,8 +10,8 @@ Choose the package for your browser or tablet. Each release includes installatio
 
 | Release page | Download |
 | --- | --- |
-| [Desktop 0.12.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.12.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.0/margin-safari.zip) |
-| [Android 0.7.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.7.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.0/margin-android.apk) |
+| [Desktop 0.12.1](https://github.com/vollero/pdf-annotator/releases/tag/v0.12.1) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.1/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.1/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.1/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.12.1/margin-safari.zip) |
+| [Android 0.7.1](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.7.1) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.1/margin-android.apk) |
 
 See what changed in each stable release, release candidate and maintenance update. [Changelog](CHANGELOG.md)
 
@@ -59,9 +59,9 @@ Starting with desktop **0.12.0** and Android **0.7.0**, open **Tools → Languag
 
 ### Follow comments while reading
 
-In the current source build, open **Annotations** and enable **Follow highlights and notes on hover**. Point to a highlight, freehand highlighter stroke, commented passage or note to bring its card into view. The option works with **Select**, **Highlight** or **Note** active while the mouse or hovering pen is idle. In **Select**, hovering over a region note’s border or a note in the page margin also follows its card. For a multi-page comment, use the passage on any of its pages, including passages saved with **No markup**.
+Starting with desktop **0.12.1** and Android **0.7.1**, open **Annotations** and enable **Follow highlights and notes on hover**. Point to a highlight, freehand highlighter stroke, commented passage or note to bring its card into view. The option works with **Select**, **Highlight** or **Note** active while the mouse or hovering pen is idle. In **Select**, hovering over a region note’s border or a note in the page margin also follows its card. For a multi-page comment, use the passage on any of its pages, including passages saved with **No markup**.
 
-The option starts off and remembers your choice across PDFs on the device. It follows cards included by the current search and filters while keeping the PDF in place. In released desktop **0.12.0** and Android **0.7.0**, the setting is called **Follow comments on hover** and works on commented passages and note markers in **Select**.
+The option starts off and remembers your choice across PDFs on the device. It follows cards included by the current search and filters while keeping the PDF in place. If you enabled **Follow comments on hover** in an earlier version, your choice carries over.
 
 ### Center the PDF from an annotation card
 
@@ -99,7 +99,7 @@ $file = 'margin-pdf-annotator.zip'
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.7.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.7.1 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.1/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
@@ -228,7 +228,7 @@ Equations render offline in Margin. **Export annotations** preserves the LaTeX i
 
 You can right-click a Margin mark in **Select** mode to open its preview. Choose the **Erase annotation** icon beside **Pin preview** to delete that mark. On a tablet, open the annotation card’s **…** menu for the same actions. **Undo** restores the mark.
 
-1. Hover over a compact note marker or a region’s border in **Select** mode, then click **Pin preview**. In the current source build, you can also hover directly over a highlighted or commented passage to read and pin its preview. You can also open a note’s **…** menu in **Annotations** and choose **Pin preview**. The menu works for expanded notes and passage comments, too.
+1. Choose **Select**, hover over a compact note marker, a region’s border, or a highlighted or commented passage, then click **Pin preview**. You can also pin a note from its **…** menu in **Annotations**. The menu works for expanded notes and passage comments, too.
 2. The preview stays in the upper-right corner of the PDF viewer as you scroll, change pages, zoom, or hide the workspace. Its heading identifies the source page. Edits to the note and changes to its action checkbox appear in the preview.
 3. Click **Unpin preview** or press **Esc** while reading to close it. With a keyboard, focus a note marker and press **P** to pin or unpin it. Pinning a different note replaces the current preview.
 

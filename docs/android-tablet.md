@@ -4,7 +4,7 @@ Margin for Android opens a PDF from the tablet’s file picker and keeps a local
 
 ## Install on Android
 
-Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.7.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.0/margin-android.apk)
+Use a tablet running **Android 12 or later** with **Android System WebView 141 or later**. Download the signed APK and tap the downloaded file. If you already have the signed app installed, choose **Update** to keep your workspace. Allow installation from the app that opened it if Android asks. Launch **Margin** and tap **Open PDF** or try the bundled *Reading the Alps* offline. [Download Margin 0.7.1 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.7.1/margin-android.apk)
 
 **Select a passage.** Choose **Select** and long-press a word. In the **Text markup** panel, tap an effect to mark the passage. Turn on **Attach comment** before tapping an effect to add a note, or tap **Comment only** for a quotation with a small note marker. In Android 0.2.2, choose a style and tap **Apply** or **Comment**.
 
@@ -14,7 +14,7 @@ Use a tablet running **Android 12 or later** with **Android System WebView 141 o
 
 In Android **0.7.0** or later, tap **Tools → Language** to change the editor language on your tablet. [Available languages](../README.md#choose-your-language)
 
-In Android **0.7.0**, connect a mouse, enable **Annotations → Follow comments on hover**, and use **Select** to point to a commented passage. In the current source build, **Follow highlights and notes on hover** also follows ordinary highlights and notes with a mouse or a pen that reports hover events. [Follow comments while reading](../README.md#follow-comments-while-reading)
+In Android **0.7.1** or later, enable **Annotations → Follow highlights and notes on hover**. Point to a highlight, a freehand highlighter stroke or a note with a connected mouse or a pen that supports hovering. The annotations panel scrolls to its card while the PDF stays in place. [Follow comments while reading](../README.md#follow-comments-while-reading)
 
 In Android **0.7.0** or later, enable **Annotations → Center PDF on card selection** and tap the text of a card to see its location. If the panel overlays the page, it closes when you select the card. [Center the PDF from an annotation card](../README.md#center-the-pdf-from-an-annotation-card)
 
