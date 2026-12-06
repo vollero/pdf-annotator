@@ -96,6 +96,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
       frag.append(header); previous=part.page
     }
     const card=el('article','card'+(selected===mark.id?' selected':'')),head=el('div','card-head')
+    card.id = 'annotation-card-' + mark.id
     card.style.setProperty('--tone',isFillOnly(mark) ? mark.regionFill.color : mark.color)
     const symbol=el('span','card-icon')
     symbol.append(icon(isFillOnly(mark) ? 'fill' : mark.type === 'comment' ? 'note' : mark.type))

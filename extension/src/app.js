@@ -28,6 +28,7 @@ import { Viewer,readPDF } from './viewer.js'
 import {bindToolMenus} from './tool-menus.js'
 import {bindDrawingPlayer} from './drawing-player.js'
 import { bindGestures } from './gestures.js'
+import { bindCommentFollow } from './comment-follow.js'
 import { bindNotePreview } from './note-preview.js'
 import { openDiscussion } from './discussion-editor.js'
 import { renderNoteText } from './note-format.js'
@@ -970,6 +971,7 @@ function savePreference(key, value) {
   try { localStorage.setItem('margin.' + key, value); return true }
   catch { return false }
 }
+bindCommentFollow(viewer, $('cards'), $('follow-comments'), preference, savePreference)
 const appearanceControls = [...$('appearance-form').querySelectorAll('select')]
 function applyAppearance() {
   notePreview.hideHover()

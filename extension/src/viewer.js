@@ -211,9 +211,12 @@ export class Viewer {
 
   paintPage(svg,sheet,interactive) {
     const items = []
+    if (interactive) sheet.commentPassages = []
     for (const mark of this.marks) {
       const part = partOnPage(mark,sheet.number)
-      if (part) items.push(paintMark(mark,sheet.base.width,sheet.base.height,interactive,part,this.destinations))
+      if (!part) continue
+      items.push(paintMark(mark,sheet.base.width,sheet.base.height,interactive,part,this.destinations))
+      if (interactive && mark.type === 'comment') sheet.commentPassages.push({id:mark.id,rects:part.rects})
     }
     svg.replaceChildren(...items)
   }
@@ -331,6 +334,7 @@ export class Viewer {
     sheet.job?.layer?.cancel()
     sheet.job = null
     sheet.ink = null
+    sheet.commentPassages = []
     sheet.element.dataset.ready = 'false'
     sheet.element.replaceChildren()
   }

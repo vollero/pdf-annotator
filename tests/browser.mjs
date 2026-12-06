@@ -10,6 +10,7 @@ import { checkReadingControls } from './reading-controls.mjs'
 import { checkNoteAppearance } from './note-appearance.mjs'
 import { checkActionNotes } from './action-notes.mjs'
 import { checkAnnotationSearch } from './annotation-search.mjs'
+import { checkCommentFollow } from './comment-follow.mjs'
 import { checkPassageComments } from './passage-comments.mjs'
 import { checkTextMarkup } from './text-markup.mjs'
 import { checkPalette } from './palette.mjs'
@@ -196,6 +197,7 @@ try {
   assert.equal(await page.locator('#filename').textContent(),'Reopened.pdf')
   await checkReadingControls(page)
   await checkPassageComments(page,downloadAnnotations,importAnnotations)
+  await checkCommentFollow(page,importAnnotations)
   await checkTextMarkup(page,downloadAnnotations,importAnnotations)
   await checkPalette(page,downloadAnnotations,importAnnotations)
   await checkRecolor(page,downloadAnnotations,importAnnotations)

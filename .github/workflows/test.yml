@@ -198,13 +198,7 @@ jobs:
             release_flags+=(--latest)
           fi
           cat > "$RUNNER_TEMP/margin-release.md" <<EOF
-          Choose **Share or export → Annotated PDF** for a copy someone can read in any PDF viewer. Choose **Editable annotations** to continue reviewing in Margin with the same original PDF, including handwritten notebooks.
-
-          Save stays in reach while you scroll through a long note. Choose **Note appearance → Editor position → Dock right** to keep more of the PDF in view. **Tools** lets you choose an instrument by name and optionally wrap the toolbar when there is room.
-
-          **Area fill** adds diagonal lines, crosshatching or a solid fill to a PDF region. Use diagonal lines to suggest a deletion while keeping the source text selectable. **Region border** saves a standalone outline. Open its annotation menu to attach a typed note, a handwritten notebook, or both. [Region tools]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#mark-an-area-with-a-fill)
-
-          Drawings and region borders now have independent controls for line pattern, width and opacity. Editable transfers with custom line styles use annotation format 18. Fills and regions without text or images use format 19. Desktop 0.10.0 and Android 0.5.0 read annotation formats 1–19. [Line styles]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#style-a-drawing-or-region-border) · [Migration guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/annotation-migration.md#format-19-and-region-fills)
+          Open **Annotations** and enable **Follow comments on hover**. Use **Select** and hover over a commented passage or note marker to scroll the right panel to its card while keeping your place in the PDF. You can follow a multi-page comment from any of its passages, including comments saved with **No markup**. The option starts off and remembers your choice on this device. [Reading with comments]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#follow-comments-while-reading)
 
           To install this release, download the ZIP for your desktop browser under **Assets** and follow the instructions below. Use **Open PDF** to load a local document. To carry notes from another browser, choose **Export annotations** there and import the file onto the same original PDF in the new browser.
 

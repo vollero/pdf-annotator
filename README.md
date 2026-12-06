@@ -10,8 +10,8 @@ Choose the package for your browser or tablet. Each release includes installatio
 
 | Release page | Download |
 | --- | --- |
-| [Desktop 0.10.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.10.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.10.0/margin-safari.zip) |
-| [Android 0.5.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.5.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.5.0/margin-android.apk) |
+| [Desktop 0.11.0](https://github.com/vollero/pdf-annotator/releases/tag/v0.11.0) | [Chrome or Chromium ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-pdf-annotator.zip) · [Edge ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-edge.zip) · [Firefox ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-firefox.zip) · [Safari ZIP](https://github.com/vollero/pdf-annotator/releases/download/v0.11.0/margin-safari.zip) |
+| [Android 0.6.0](https://github.com/vollero/pdf-annotator/releases/tag/android-v0.6.0) | [Signed Android APK](https://github.com/vollero/pdf-annotator/releases/download/android-v0.6.0/margin-android.apk) |
 
 ### Google Chrome 141 or later
 
@@ -49,7 +49,13 @@ For details on local drafts and what happens when you open a web PDF, see the [d
 
 Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
 
-### New in desktop 0.10.0 and Android 0.5.0
+### Follow comments while reading
+
+In desktop **0.11.0** and Android **0.6.0**, open **Annotations** and check **Follow comments on hover**. With **Select** active, move the mouse over a commented passage or its note marker. The right panel scrolls to the matching card and outlines it while you hover. For a comment that spans several pages, hover the passage on any of those pages. This also works for comments saved with **No markup**.
+
+The option starts off. Clear the checkbox to turn it off again. Margin remembers your choice across PDFs on this device. Hover follows only cards included by your current search and filters. You can keep reading at the same spot in the PDF, and on a tablet you can use a connected mouse.
+
+### Sharing, tools and the note editor
 
 - Choose **Share or export → Annotated PDF** for a copy someone can read in any PDF viewer. Choose **Editable annotations** to continue reviewing in Margin with the exact original PDF, including any handwritten notebooks. The **Export annotations** sidebar shortcut and the **Ctrl+S** (**⌘S** on Mac) PDF shortcut are also available. Older builds have a direct **Export PDF** button.
 - **Tools** shows the current marking tool. Open it to choose a different one by name, or check **Wrap toolbar onto multiple rows** to show the tools and styles together. The default is one scrollable row with Undo always in reach. At heights of 500 CSS pixels or less, Margin uses one row automatically.
@@ -79,7 +85,7 @@ $file = 'margin-pdf-annotator.zip'
 
 For a long proof or several pages of handwritten comments, open a note on the source PDF, give it a title and choose **Save and open notebook**. Write on grid, ruled or blank pages. In landscape on a tablet you can keep the PDF beside the notebook. Export the handwriting as a printable PDF or transfer the editable pages with **Export annotations**.
 
-On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.5.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.5.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
+On a tablet running **Android 12 or later** with **WebView 141 or later**, install the signed Android app. Desktop and Android can exchange handwritten notebooks and linked annotations. [Download Margin 0.6.0 for Android (.apk)](https://github.com/vollero/pdf-annotator/releases/download/android-v0.6.0/margin-android.apk) · [Tablet and pen guide](docs/android-tablet.md)
 
 ## Try it on the sample
 
