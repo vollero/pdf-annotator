@@ -122,6 +122,12 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
   function leave(event) {
     if (!marker || marker.contains(event.relatedTarget) || preview.contains(event.relatedTarget)) return
     pointerTarget = null
+    // Keep a short grace period for crossing the gap to the preview. Outside the
+    // viewer, dismiss it immediately so it cannot cover the next mark on return.
+    if (!scroller.parentElement.contains(event.relatedTarget) && !marker.matches(':focus-within') && !preview.matches(':focus-within')) {
+      hideHover()
+      return
+    }
     scheduleClose()
   }
 
