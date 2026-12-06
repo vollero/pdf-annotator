@@ -22,7 +22,7 @@ export async function checkCardCenter(page, importAnnotations) {
   await importAnnotations(page,{name:'center.json',mimeType:'application/json',buffer:Buffer.from(await transfer.arrayBuffer())},'4 added')
 
   const toggle = page.getByRole('checkbox',{name:'Center PDF on card selection'})
-  const hover = page.getByRole('checkbox',{name:'Follow comments on hover'})
+  const hover = page.getByRole('checkbox',{name:'Follow highlights and notes on hover'})
   const card = id => page.locator('#annotation-card-'+id+' .card-body')
   const viewer = page.locator('#scroller')
   const zoom = page.locator('#zoom-value')

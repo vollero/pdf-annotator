@@ -59,15 +59,15 @@ Starting with desktop **0.12.0** and Android **0.7.0**, open **Tools → Languag
 
 ### Follow comments while reading
 
-Starting with desktop **0.11.0** and Android **0.6.0**, open **Annotations** and check **Follow comments on hover**. With **Select** active, move the mouse over a commented passage or its note marker. The right panel scrolls to the matching card and outlines it while you hover. For a comment that spans several pages, hover the passage on any of those pages. This also works for comments saved with **No markup**.
+In the current source build, open **Annotations** and enable **Follow highlights and notes on hover**. Point to a highlight, marked passage, note marker or expanded note to bring its card into view. The option works with **Select**, **Highlight** or **Note** active while the mouse or hovering pen is idle. In **Select**, hovering over a region note’s border or a note in the page margin also follows its card. For a multi-page comment, use the passage on any of its pages, including passages saved with **No markup**.
 
-The option starts off. Clear the checkbox to turn it off again. Margin remembers your choice across PDFs on this device. Hover follows only cards included by your current search and filters. You can keep reading at the same spot in the PDF, and on a tablet you can use a connected mouse.
+The option starts off and remembers your choice across PDFs on the device. It follows cards included by the current search and filters while keeping the PDF in place. In released desktop **0.12.0** and Android **0.7.0**, the setting is called **Follow comments on hover** and works on commented passages and note markers in **Select**.
 
 ### Center the PDF from an annotation card
 
 Starting with desktop **0.12.0** and Android **0.7.0**, open **Annotations** and check **Center PDF on card selection**. Click or tap a card’s text, or focus its button and press **Enter**. Margin centers the PDF on that annotation as far as the scroll limits allow and briefly marks the spot with a ring. Your zoom stays the same. On narrow screens where the list covers the PDF, it closes so you can read the passage.
 
-For a comment that spans several pages, the card takes you to the start of the passage on the page named by the card. Use **Current page** or search for a page such as `page 3` to choose another part of the comment. The centering option starts off and is remembered separately from **Follow comments on hover**.
+For a comment that spans several pages, the card takes you to the start of the passage on the page named by the card. Use **Current page** or search for a page such as `page 3` to choose another part of the comment. The centering option starts off and is remembered separately from the hover setting.
 
 ### Sharing, tools and the note editor
 
@@ -228,7 +228,7 @@ Equations render offline in Margin. **Export annotations** preserves the LaTeX i
 
 You can right-click a Margin mark in **Select** mode to open its preview. Choose the **Erase annotation** icon beside **Pin preview** to delete that mark. On a tablet, open the annotation card’s **…** menu for the same actions. **Undo** restores the mark.
 
-1. Hover over a compact note marker or a region’s border in **Select** mode, then click **Pin preview**. You can also open a note’s **…** menu in **Annotations** and choose **Pin preview**. The menu works for expanded notes and passage comments, too.
+1. Hover over a compact note marker or a region’s border in **Select** mode, then click **Pin preview**. In the current source build, you can also hover directly over a highlighted or commented passage to read and pin its preview. You can also open a note’s **…** menu in **Annotations** and choose **Pin preview**. The menu works for expanded notes and passage comments, too.
 2. The preview stays in the upper-right corner of the PDF viewer as you scroll, change pages, zoom, or hide the workspace. Its heading identifies the source page. Edits to the note and changes to its action checkbox appear in the preview.
 3. Click **Unpin preview** or press **Esc** while reading to close it. With a keyboard, focus a note marker and press **P** to pin or unpin it. Pinning a different note replaces the current preview.
 

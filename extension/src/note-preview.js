@@ -11,13 +11,15 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
   const button = preview.querySelector('#preview-pin')
   const capture=preview.querySelector('#preview-snapshot')
   let marker, pinnedId = null, closeTimer
-  let displayed
+  let displayed, pointerTarget
   const redraws = new MutationObserver(() => {
     if (marker && !marker.isConnected) hideHover()
   })
 
   function releaseMarker() {
     clearTimeout(closeTimer)
+    closeTimer = undefined
+    pointerTarget = null
     redraws.disconnect()
     marker?.removeAttribute('aria-describedby')
     marker = null
@@ -72,17 +74,26 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
     else clear()
   }
 
-  function show(event) {
-    if (pinnedId !== null) return
-    const next = event.target.closest('.note-marker')
-    if (next?.classList.contains('expanded-note')) { hideHover(); return }
-    if (!next || (event.type === 'pointerover' && (stack.dataset.tool !== 'select' || event.pointerType === 'touch'))) return
+  function openHover(next,box) {
     clearTimeout(closeTimer)
+    closeTimer = undefined
     if (next === marker) return
-    hideHover()
     const note = findNote(next.dataset.id)
     if (!note) return
-    showAt(next,note,next.getBoundingClientRect())
+    hideHover()
+    showAt(next,note,box)
+  }
+
+  function hover(hit) {
+    const next = hit?.element
+    if (pinnedId !== null) return
+    if (!next || next.matches('.expanded-note, .margin-note')) {
+      pointerTarget = null
+      scheduleClose()
+      return
+    }
+    openHover(next,hit.box)
+    pointerTarget = next
   }
 
   function showAt(next,note,box) {
@@ -101,12 +112,17 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
     next.setAttribute('aria-describedby',body.id)
   }
 
+  function scheduleClose() {
+    if (!marker || closeTimer !== undefined) return
+    closeTimer = setTimeout(() => {
+      closeTimer = undefined
+      if (pointerTarget !== marker && !marker.matches(':focus-within') && !preview.matches(':hover, :focus-within')) hideHover()
+    }, 160)
+  }
   function leave(event) {
     if (!marker || marker.contains(event.relatedTarget) || preview.contains(event.relatedTarget)) return
-    clearTimeout(closeTimer)
-    closeTimer = setTimeout(() => {
-      if (!marker?.matches(':hover, :focus') && !preview.matches(':hover, :focus-within')) hideHover()
-    }, 160)
+    pointerTarget = null
+    scheduleClose()
   }
 
   stack.addEventListener('contextmenu',event=>{
@@ -129,11 +145,14 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
     showAt(target,mark,box)
     button.focus({preventScroll:true})
   })
-  stack.addEventListener('pointerover',show)
-  stack.addEventListener('focusin',show)
+  stack.addEventListener('focusin',event => {
+    const next = event.target.closest('.note-marker:not(.expanded-note)')
+    if (next && pinnedId === null) openHover(next,next.getBoundingClientRect())
+  })
+  stack.addEventListener('pointerdown',hideHover)
   stack.addEventListener('pointerout',leave)
   stack.addEventListener('focusout',leave)
-  preview.addEventListener('pointerenter',() => clearTimeout(closeTimer))
+  preview.addEventListener('pointerenter',() => { clearTimeout(closeTimer); closeTimer = undefined; pointerTarget = null })
   preview.addEventListener('pointerleave',leave)
   preview.addEventListener('focusout',leave)
   capture.onclick=()=>{
@@ -166,5 +185,5 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
   }, true)
   scroller.addEventListener('scroll',hideHover,{passive:true})
   window.addEventListener('resize',hideHover)
-  return {hideHover,clear,refresh,togglePin,get pinnedId() { return pinnedId }}
+  return {hover,hideHover,clear,refresh,togglePin,get pinnedId() { return pinnedId }}
 }

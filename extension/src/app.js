@@ -29,7 +29,7 @@ import { Viewer,readPDF } from './viewer.js'
 import {bindToolMenus} from './tool-menus.js'
 import {bindDrawingPlayer} from './drawing-player.js'
 import { bindGestures } from './gestures.js'
-import { bindCommentFollow } from './comment-follow.js'
+import { bindAnnotationHover } from './comment-follow.js'
 import { bindNotePreview } from './note-preview.js'
 import { openDiscussion } from './discussion-editor.js'
 import { renderNoteText } from './note-format.js'
@@ -985,7 +985,7 @@ function savePreference(key, value) {
 const centerOnCard = $('center-on-card')
 centerOnCard.checked = preference('center-on-card','no') === 'yes'
 centerOnCard.onchange = () => savePreference('center-on-card',centerOnCard.checked ? 'yes' : 'no')
-bindCommentFollow(viewer, $('cards'), $('follow-comments'), preference, savePreference)
+bindAnnotationHover(viewer, $('cards'), $('follow-comments'), preference, savePreference, notePreview)
 const appearanceControls = [...$('appearance-form').querySelectorAll('select')]
 function applyAppearance() {
   notePreview.hideHover()

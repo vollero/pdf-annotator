@@ -14,7 +14,7 @@ Use a tablet running **Android 12 or later** with **Android System WebView 141 o
 
 In Android **0.7.0** or later, tap **Tools → Language** to change the editor language on your tablet. [Available languages](../README.md#choose-your-language)
 
-With a mouse connected, open **Annotations** and enable **Follow comments on hover**. Choose **Select** and point at a commented passage to bring its note into view. [Follow comments while reading](../README.md#follow-comments-while-reading)
+In Android **0.7.0**, connect a mouse, enable **Annotations → Follow comments on hover**, and use **Select** to point to a commented passage. In the current source build, **Follow highlights and notes on hover** also follows ordinary highlights and notes with a mouse or a pen that reports hover events. [Follow comments while reading](../README.md#follow-comments-while-reading)
 
 In Android **0.7.0** or later, enable **Annotations → Center PDF on card selection** and tap the text of a card to see its location. If the panel overlays the page, it closes when you select the card. [Center the PDF from an annotation card](../README.md#center-the-pdf-from-an-annotation-card)
 

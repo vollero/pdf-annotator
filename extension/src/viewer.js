@@ -2,7 +2,7 @@ import {t} from './i18n.js'
 import { getDocument, GlobalWorkerOptions, TextLayer } from '../vendor/pdf.min.mjs'
 import { maxPages, DocumentLimitError } from './input.js'
 import { paintMark, shape } from './annotations.js'
-import { partOnPage } from './mark-data.js'
+import { commentMarkerPoint, fitNotePoint, noteDimensions, partOnPage } from './mark-data.js'
 import { clearMargins, indexMarginNotes, showMargins } from './margin-notes.js'
 
 const asset = file => new URL('../vendor/'+file,import.meta.url).href
@@ -222,14 +222,42 @@ export class Viewer {
 
   paintPage(svg,sheet,interactive) {
     const items = []
-    if (interactive) sheet.commentPassages = []
+    if (interactive) sheet.hoverAreas = []
     for (const mark of this.marks) {
       const part = partOnPage(mark,sheet.number)
       if (!part) continue
-      items.push(paintMark(mark,sheet.base.width,sheet.base.height,interactive,part,this.destinations))
-      if (interactive && mark.type === 'comment') sheet.commentPassages.push({id:mark.id,rects:part.rects})
+      const {width,height} = sheet.base
+      const group = paintMark(mark,width,height,interactive,part,this.destinations)
+      items.push(group)
+      if (!interactive) continue
+      if (part.rects) sheet.hoverAreas.push({element:group,rects:part.rects})
+      if (mark.type === 'note' || mark.type === 'comment') {
+        // A marker can sit over selectable text, or have no pointer events in the active tool.
+        const [x,y] = mark.type === 'note' ? fitNotePoint(mark.point,width,height,mark) : commentMarkerPoint(part.rects,width,height)
+        const [w,h] = noteDimensions(mark,width,height)
+        sheet.hoverAreas.push({element:group.querySelector('.note-marker'),rects:[[x,y,w/width,h/height]]})
+      }
     }
     svg.replaceChildren(...items)
+  }
+
+  *hoverTargets(event) {
+    // Region outlines, note links and margin copies already participate in native hit testing.
+    const direct = event.target.closest('.note-marker, .margin-note')
+    if (direct) yield {element:direct, box:direct.getBoundingClientRect()}
+    const paper = event.target.closest('.paper')
+    const areas = paper && this.sheetFor(paper)?.hoverAreas
+    if (!areas?.length) return
+    const box = paper.getBoundingClientRect()
+    const u = (event.clientX - box.left) / box.width, v = (event.clientY - box.top) / box.height
+    for (let i = areas.length - 1; i >= 0; i--) {
+      const {element,rects} = areas[i]
+      if (element === direct) continue
+      const hit = rects.find(([x,y,w,h]) => u >= x && u <= x+w && v >= y && v <= y+h)
+      if (!hit) continue
+      const [x,y,,h] = hit
+      yield {element, box:{left:box.left+x*box.width, top:box.top+y*box.height, bottom:box.top+(y+h)*box.height}}
+    }
   }
 
   activate(number) {
@@ -360,7 +388,7 @@ export class Viewer {
     sheet.job?.layer?.cancel()
     sheet.job = null
     sheet.ink = null
-    sheet.commentPassages = []
+    sheet.hoverAreas = []
     sheet.element.dataset.ready = 'false'
     sheet.element.replaceChildren()
   }

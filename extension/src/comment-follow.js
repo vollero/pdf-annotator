@@ -1,5 +1,6 @@
-export function bindCommentFollow(viewer, cards, toggle, preference, savePreference) {
+export function bindAnnotationHover(viewer, cards, toggle, preference, savePreference, preview) {
   let followed, frame
+  // Keep the existing preference when upgrading from the comments-only option.
   toggle.checked = preference('follow-comments', 'no') === 'yes'
 
   function show(card) {
@@ -14,26 +15,6 @@ export function bindCommentFollow(viewer, cards, toggle, preference, savePrefere
     else if (bounds.bottom > list.bottom) cards.scrollTop += bounds.bottom - list.bottom
   }
 
-  function cardAt(event) {
-    const marker = event.target.closest('.note-marker, .margin-note')
-    const cardFor = id => document.getElementById('annotation-card-' + id)
-    if (marker) return cardFor(marker.dataset.id)
-    const page = event.target.closest('.paper')
-    const passages = page && viewer.sheetFor(page)?.commentPassages
-    if (!passages?.length) return
-    const box = page.getBoundingClientRect()
-    const u = (event.clientX - box.left) / box.width
-    const v = (event.clientY - box.top) / box.height
-    // Later annotations are painted over earlier ones. Skip cards excluded by the current filters.
-    for (let i = passages.length - 1; i >= 0; i--) {
-      const {id, rects} = passages[i]
-      if (rects.some(([x,y,w,h]) => u >= x && u <= x+w && v >= y && v <= y+h)) {
-        const card = cardFor(id)
-        if (card) return card
-      }
-    }
-  }
-
   function clear() {
     cancelAnimationFrame(frame)
     show(undefined)
@@ -42,14 +23,32 @@ export function bindCommentFollow(viewer, cards, toggle, preference, savePrefere
     savePreference('follow-comments', toggle.checked ? 'yes' : 'no')
     clear()
   })
-  viewer.stack.addEventListener('pointermove', event => {
-    if (!toggle.checked) return
-    cancelAnimationFrame(frame)
-    if (event.pointerType !== 'mouse' || event.buttons || viewer.stack.dataset.tool !== 'select') {
-      show(undefined)
-      return
+  function update(event) {
+    const tool = viewer.stack.dataset.tool
+    const follow = toggle.checked && cards.clientHeight && ['select','highlight','note'].includes(tool)
+    const peek = tool === 'select' && preview.pinnedId === null
+    if (!follow && !peek) { show(undefined); return }
+
+    const targets = viewer.hoverTargets(event)
+    const first = targets.next().value
+    let hit = first
+    let card
+    // Later annotations are painted over earlier ones. A filtered card must not mask a visible one.
+    while (follow && hit) {
+      card = document.getElementById('annotation-card-' + hit.element.dataset.id)
+      if (card) break
+      hit = targets.next().value
     }
-    frame = requestAnimationFrame(() => show(cards.clientHeight ? cardAt(event) : undefined))
-  })
-  for (const event of ['pointerdown', 'pointerleave', 'pointercancel']) viewer.stack.addEventListener(event, clear)
+    if (peek) preview.hover(card ? hit : first)
+    show(card)
+  }
+  function move(event) {
+    cancelAnimationFrame(frame)
+    if (event.buttons || !['mouse','pen'].includes(event.pointerType)) { show(undefined); return }
+    frame = requestAnimationFrame(() => update(event))
+  }
+  viewer.scroller.addEventListener('scroll',clear,{passive:true})
+  viewer.stack.addEventListener('pointermove', move)
+  viewer.stack.addEventListener('pointerover', move)
+  for (const type of ['pointerdown','pointerleave','pointercancel']) viewer.stack.addEventListener(type,clear)
 }
