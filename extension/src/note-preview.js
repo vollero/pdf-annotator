@@ -89,9 +89,13 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
     redraws.observe(stack, {childList:true, subtree:true})
     render(note)
     body.scrollTop = 0
+    const view = scroller.getBoundingClientRect()
+    const panel = document.getElementById('annotations-panel').getBoundingClientRect()
+    const right = panel.width ? Math.min(view.right, panel.left) : view.right
+    preview.style.setProperty('--hover-preview-width', Math.max(0, right - view.left - 16) + 'px')
     const {width, height} = preview.getBoundingClientRect()
     const top = box.bottom + 4 + height <= innerHeight - 8 ? box.bottom + 4 : box.top - height - 4
-    preview.style.left = Math.max(8, Math.min(box.left, innerWidth - width - 8)) + 'px'
+    preview.style.left = Math.max(view.left + 8, Math.min(box.left, right - width - 8)) + 'px'
     preview.style.top = Math.max(8, Math.min(top, innerHeight - height - 8)) + 'px'
     next.setAttribute('aria-describedby',body.id)
   }
