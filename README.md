@@ -59,7 +59,7 @@ Starting with desktop **0.12.0** and Android **0.7.0**, open **Tools → Languag
 
 ### Follow comments while reading
 
-In the current source build, open **Annotations** and enable **Follow highlights and notes on hover**. Point to a highlight, marked passage, note marker or expanded note to bring its card into view. The option works with **Select**, **Highlight** or **Note** active while the mouse or hovering pen is idle. In **Select**, hovering over a region note’s border or a note in the page margin also follows its card. For a multi-page comment, use the passage on any of its pages, including passages saved with **No markup**.
+In the current source build, open **Annotations** and enable **Follow highlights and notes on hover**. Point to a highlight, freehand highlighter stroke, commented passage or note to bring its card into view. The option works with **Select**, **Highlight** or **Note** active while the mouse or hovering pen is idle. In **Select**, hovering over a region note’s border or a note in the page margin also follows its card. For a multi-page comment, use the passage on any of its pages, including passages saved with **No markup**.
 
 The option starts off and remembers your choice across PDFs on the device. It follows cards included by the current search and filters while keeping the PDF in place. In released desktop **0.12.0** and Android **0.7.0**, the setting is called **Follow comments on hover** and works on commented passages and note markers in **Select**.
 

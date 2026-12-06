@@ -21,8 +21,10 @@ export async function checkCommentFollow(page, importAnnotations) {
   marks.push({type:'highlight',id:'styled',page:2,text:'Styled highlight',rects:[[.55,.70,.16,.06]],style:'strikethrough'})
   marks.push({type:'note',id:'point',page:2,text:'Standalone note',point:[.75,.65]})
   marks.push({type:'note',id:'expanded',page:2,text:'Expanded note',point:[.30,.53],size:[.20,.12]})
+  marks.push({type:'draw',id:'ink',page:2,text:'Freehand highlight',points:[[.82,.15],[.93,.26]],
+    ink:{brush:'highlight',width:.03,pressure:[.5,.5]}})
   const file = exportAnnotations(createHash('sha256').update(bytes).digest('hex'),3,marks.map(m=>({...m,color:'#ddbb55'})))
-  await importAnnotations(page,{name:'follow.json',mimeType:'application/json',buffer:Buffer.from(await file.arrayBuffer())},'26 added')
+  await importAnnotations(page,{name:'follow.json',mimeType:'application/json',buffer:Buffer.from(await file.arrayBuffer())},'27 added')
   const toggle = page.getByRole('checkbox',{name:'Follow highlights and notes on hover'})
   const list = page.locator('#cards')
   const paper = page.locator('.paper.current[data-ready="true"]')
@@ -90,6 +92,22 @@ export async function checkCommentFollow(page, importAnnotations) {
     await hoverPoint(.20,.73)
     assert.equal(await followed.getAttribute('id'),'annotation-card-plain')
     assert.ok(await page.locator('#note-dialog').isHidden())
+  }
+  // A hovering pen follows the actual ink, including where the PDF has no text layer glyph.
+  const penMove = (x,y,pointerType='pen',buttons=0) => paper.evaluate((el,{x,y,pointerType,buttons})=>{
+    const box = el.getBoundingClientRect()
+    el.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType,buttons,clientX:box.left+x*box.width,clientY:box.top+y*box.height}))
+  },{x,y,pointerType,buttons})
+  await penMove(.875,.205)
+  await frame()
+  assert.equal(await followed.getAttribute('id'),'annotation-card-ink')
+  await penMove(.83,.25)
+  await frame()
+  assert.equal(await followed.count(),0)
+  for (const [type,buttons] of [['touch',0],['pen',1]]) {
+    await penMove(.875,.205,type,buttons)
+    await frame()
+    assert.equal(await followed.count(),0)
   }
   await page.locator('button[data-tool="select"]').click()
   // Following the markup must not capture the underlying PDF text during a drag.
