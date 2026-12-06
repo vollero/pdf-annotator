@@ -17,7 +17,7 @@ import {androidSave, extensionApi, privateWindow} from './platform.js'
 import { bindTimeline } from './timeline.js'
 import { dateEdits, dateLine } from './annotation-dates.js'
 import { checkFileSize, DocumentLimitError, readResponse } from './input.js'
-import { checkMarkBudget, compatibleMarkTypes, convertPageNote, isNote, readDraft, quotedText } from './mark-data.js'
+import { cardCenter, checkMarkBudget, compatibleMarkTypes, convertPageNote, isNote, readDraft, quotedText } from './mark-data.js'
 import { exportAnnotations, mergeAnnotations } from './annotation-file.js'
 import { runPdfJob } from './pdf-job.js'
 import { decorate, icon } from './icons.js'
@@ -80,7 +80,7 @@ function cards() {
   renderCards({marks:viewer.marks,sets,page:viewer.page,currentOnly:$('filter').value==='current',selected,
     moveToSet:(mark,name)=>change(marks.map(item=>item.id===mark.id ? assignSet(item,name) : item)),
     snapshot:noteImages.show,replayDrawing:mark=>{stopRecording();replayDrawing(mark)},
-    jump:jumpTo,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:(mark,restoreFocus)=>openNote(mark,null,true,restoreFocus),convert:convertNote,notePreview,recolor,editMarkLine,editMarkFill,remove:removeMark,
+    jump:selectCard,destinations,editDocumentLinks,openNotebook:mark=>openBook(mark),edit:(mark,restoreFocus)=>openNote(mark,null,true,restoreFocus),convert:convertNote,notePreview,recolor,editMarkLine,editMarkFill,remove:removeMark,
     setDone:(mark, done)=>change(marks.map(m=>m.id===mark.id ? {...m,done} : m)),
     setStyle:(mark, style)=>change(marks.map(m=>m.id===mark.id ? withMarkupStyle(m,style) : m))})
 }
@@ -464,17 +464,21 @@ $('wrap-tools').onchange=()=>{
   setToolWrap(wrap)
   savePreference('wrap-tools',wrap?'yes':'no')
 }
-async function jumpTo(mark,part=mark,indicate=false,focusPage=true) {
+function selectCard(mark,part) {
+  const center = centerOnCard.checked
+  const overlay = center && getComputedStyle($('annotations-panel')).position === 'absolute'
+  if (overlay) panel('annotations',false)
+  return jumpTo(mark,part,{center,indicate:center,focusPage:overlay})
+}
+async function jumpTo(mark,part=mark,{center=false,indicate=false,focusPage=true}={}) {
   selected=mark.id
   const sheet = viewer.sheets[part.page - 1]
   if (viewer.page !== part.page || sheet.element.dataset.ready !== 'true') await viewer.go(part.page)
-  if (!sheet.element.isConnected || selected !== mark.id) return
+  if (sheet !== viewer.currentSheet || selected !== mark.id) return
   cards()
-  const [x,y]=anchor(part), paper=sheet.element, scroller=$('scroller')
-  const br=paper.getBoundingClientRect(),sr=scroller.getBoundingClientRect()
-  const dx=br.left+x*br.width-sr.left,dy=br.top+y*br.height-sr.top
-  if(dy<15 || dy>sr.height-75) scroller.scrollTop+=dy-sr.height*.4
-  if(dx<0 || dx>sr.width-25) scroller.scrollLeft+=dx-sr.width*.5
+  const paper=sheet.element
+  const [x,y]=center && sheet.base ? cardCenter(part,sheet.base) : anchor(part)
+  viewer.scrollToPoint(sheet,[x,y],center)
   if (indicate) {
     $('sheets').querySelector('.destination-marker')?.remove()
     const marker=document.createElement('span')
@@ -509,7 +513,7 @@ function followLink(source,dest,trigger) {
       if (notePreview.pinnedId!==dest.target.id) notePreview.togglePin(dest.target.id)
     } else notePreview.clear()
   }
-  jumpTo(dest.target ?? source,dest,true,!trigger.closest('#link-tree'))
+  jumpTo(dest.target ?? source,dest,{indicate:true,focusPage:!trigger.closest('#link-tree')})
 }
 $('destination-visit').onclose=async()=>{
   const prior=visit
@@ -971,6 +975,9 @@ function savePreference(key, value) {
   try { localStorage.setItem('margin.' + key, value); return true }
   catch { return false }
 }
+const centerOnCard = $('center-on-card')
+centerOnCard.checked = preference('center-on-card','no') === 'yes'
+centerOnCard.onchange = () => savePreference('center-on-card',centerOnCard.checked ? 'yes' : 'no')
 bindCommentFollow(viewer, $('cards'), $('follow-comments'), preference, savePreference)
 const appearanceControls = [...$('appearance-form').querySelectorAll('select')]
 function applyAppearance() {

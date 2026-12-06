@@ -14,6 +14,8 @@ Use a tablet running **Android 12 or later** with **Android System WebView 141 o
 
 With a mouse connected, open **Annotations** and enable **Follow comments on hover**. Choose **Select** and point at a commented passage to bring its note into view. [Follow comments while reading](../README.md#follow-comments-while-reading)
 
+In a build from the current source, enable **Annotations → Center PDF on card selection** and tap the text of a card to see its location. If the panel overlays the page, it closes when you select the card. [Center the PDF from an annotation card](../README.md#center-the-pdf-from-an-annotation-card)
+
 Android 0.5.0 offers **Share or export** in the header, including the editable handoff with notebooks. Use **Tools** to select a tool by name or wrap the toolbar, and **Note appearance → Editor position** to dock a note beside its source.
 
 ## Install the development build

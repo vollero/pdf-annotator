@@ -49,6 +49,19 @@ export function fitNotePoint([x,y], width, height, mark) {
   return [Math.max(0,Math.min(x,1-w/width)),Math.max(0,Math.min(y,1-h/height))]
 }
 
+// Use the passage on the card's page, including comments saved without visible markup.
+export function cardCenter(part, pageSize) {
+  if (part.rects) {
+    const [x,y,w,h] = part.rects[0]
+    return [x + Math.min(w,1-x)/2, y + Math.min(h,1-y)/2]
+  }
+  if (part.points) return part.points[Math.floor(part.points.length/2)]
+  const {width,height} = pageSize
+  const [x,y] = fitNotePoint(part.point,width,height,part)
+  const [w,h] = noteDimensions(part,width,height)
+  return [x + w/(2*width), y + h/(2*height)]
+}
+
 export function defaultRegionSize(width,height) {
   return [Math.min(1,96/width),Math.min(1,64/height)]
 }

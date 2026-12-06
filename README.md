@@ -55,6 +55,12 @@ In desktop **0.11.0** and Android **0.6.0**, open **Annotations** and check **Fo
 
 The option starts off. Clear the checkbox to turn it off again. Margin remembers your choice across PDFs on this device. Hover follows only cards included by your current search and filters. You can keep reading at the same spot in the PDF, and on a tablet you can use a connected mouse.
 
+### Center the PDF from an annotation card
+
+In a build from the current source, open **Annotations** and check **Center PDF on card selection**. Click or tap a card’s text, or focus its button and press **Enter**. Margin centers the PDF on that annotation as far as the scroll limits allow and briefly marks the spot with a ring. Your zoom stays the same. On narrow screens where the list covers the PDF, it closes so you can read the passage.
+
+For a comment that spans several pages, the card takes you to the start of the passage on the page named by the card. Use **Current page** or search for a page such as `page 3` to choose another part of the comment. The centering option starts off and is remembered separately from **Follow comments on hover**.
+
 ### Sharing, tools and the note editor
 
 - Choose **Share or export → Annotated PDF** for a copy someone can read in any PDF viewer. Choose **Editable annotations** to continue reviewing in Margin with the exact original PDF, including any handwritten notebooks. The **Export annotations** sidebar shortcut and the **Ctrl+S** (**⌘S** on Mac) PDF shortcut are also available. Older builds have a direct **Export PDF** button.

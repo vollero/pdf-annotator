@@ -253,6 +253,21 @@ export class Viewer {
     await this.renderSheet(sheet)
   }
 
+  scrollToPoint(sheet, [x,y], center) {
+    const paper = sheet.element.getBoundingClientRect()
+    const view = this.scroller.getBoundingClientRect()
+    const dx = paper.left + x*paper.width - view.left
+    const dy = paper.top + y*paper.height - view.top
+    if (center) {
+      this.scroller.scrollBy(dx - this.scroller.clientWidth/2, dy - this.scroller.clientHeight/2)
+      // A centered passage can put part of the preceding page above it in continuous layout.
+      this.lastScrollTop = this.scroller.scrollTop
+    } else {
+      if (dy < 15 || dy > view.height-75) this.scroller.scrollTop += dy - view.height*.4
+      if (dx < 0 || dx > view.width-25) this.scroller.scrollLeft += dx - view.width*.5
+    }
+  }
+
   trackPage() {
     const scroller = this.scroller
     if (!this.continuous || !this.sheets.length || this.lastScrollTop === scroller.scrollTop) return
