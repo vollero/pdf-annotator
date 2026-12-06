@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Margin – Annotation de PDF"
+  },
+  "extensionDescription": {
+    "message": "Surlignez, dessinez et annotez vos PDF dans un espace de travail local et privé."
+  },
+  "actionTitle": {
+    "message": "Ouvrir dans Margin"
+  }
+}

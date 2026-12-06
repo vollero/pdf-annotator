@@ -1,0 +1,6 @@
+<resources>
+    <string name="webview_required">Android System WebView oder Chrome auf Version 141 oder höher aktualisieren und Margin erneut öffnen.</string>
+    <string name="pen_diagnostics">Stiftdiagnose</string>
+    <string name="pen_report">Modell: %1$s\nAndroid: %2$s\nWebView: %3$s\nStiftereignisse: %4$s\nKontaktdruck: %5$s–%6$s\nErkannte Tastenmaske: %7$s\nSchwebeereignisse: %8$s\nVerlaufsdaten: %9$s\nGrößte Neigung (Radiant): %10$s</string>
+    <string name="pdf_region">PDF-Bereich</string>
+</resources>

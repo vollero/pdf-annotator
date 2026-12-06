@@ -137,7 +137,7 @@ aside { background: var(--sidebar); display: flex; flex-direction: column; min-h
 #sheets[data-layout="single"] .page-row:not(:has(> .paper.current)) { display: none }
 #sheets[data-layout="continuous"] .page-row + .page-row { margin-top: 20px }
 #sheets.manual-zoom .page-row { width: calc(var(--page-width, 612px) * var(--zoom) + var(--left, 0px) + var(--right, 0px)); margin-inline: auto }
-.paper[data-error]::after { content: "This page could not be rendered."; display: block; padding: 1rem; color: var(--muted) }
+.paper[data-error]::after { content: attr(data-render-error); display: block; padding: 1rem; color: var(--muted) }
 .view-controls, .view-actions, .zoom { display: flex; align-items: center; gap: 5px }
 .view-controls { grid-column: 2; justify-content: center; gap: 10px }
 .view-actions { justify-self: end; gap: 10px }
@@ -499,3 +499,6 @@ dialog.visiting-destination::backdrop,#destination-visit::backdrop { background:
   .swatch { width: 48px; height: 48px; border-width: 12px }
   #tool-choices button { min-height: 48px }
 }
+
+.language-choice { display: flex; align-items: center; gap: 12px; margin-block: 0 12px }
+.language-choice select { max-width: 100%; padding: 5px }

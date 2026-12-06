@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {imageUrl} from './note-images.js'
 import { Marked } from '../vendor/marked.mjs'
 import { appendEquation, maskEquationEmphasis, mathExtensions } from './note-math.js'
@@ -150,7 +151,7 @@ export function renderNoteText(target, mark, status = '', links = true, create) 
   }
   for (const [i,png] of (mark.images ?? []).entries()) {
     const image=document.createElement('img')
-    image.alt='Attached image '+(i+1)
+    image.alt=t('Attached image {0}',i+1)
     image.className='note-image'
     image.src=imageUrl(png)
     target.append(image)

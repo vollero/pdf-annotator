@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "Margin – PDF Annotator",
+  "default_locale": "en",
+  "name": "__MSG_extensionName__",
   "version": "0.11.0",
   "version_name": "0.11.0",
-  "description": "Highlight, draw and leave notes on PDFs in a private, local workspace.",
+  "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "141",
   "permissions": ["activeTab", "storage"],
   "incognito": "split",
   "background": { "service_worker": "background.js" },
   "action": {
-    "default_title": "Open in Margin",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": { "16": "assets/icon-16.png", "32": "assets/icon-32.png", "128": "assets/icon-128.png" }
   },
   "icons": { "16": "assets/icon-16.png", "32": "assets/icon-32.png", "48": "assets/icon-48.png", "128": "assets/icon-128.png" },

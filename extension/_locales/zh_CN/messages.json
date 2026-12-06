@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Margin – PDF 批注"
+  },
+  "extensionDescription": {
+    "message": "在私密的本地工作区中高亮、绘制和批注 PDF。"
+  },
+  "actionTitle": {
+    "message": "在 Margin 中打开"
+  }
+}

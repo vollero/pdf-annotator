@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { paintMark } from './annotations.js'
 import { linkKey, linkTitle, maxLinks, resolveLink, validLinks } from './document-links.js'
 
@@ -18,14 +19,14 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
         const insert=document.createElement('button')
         insert.type='button'
         insert.className='appearance-link'
-        insert.textContent='Insert in text'
+        insert.textContent=t('Insert in text')
         insert.onclick=()=>insertReference(link)
         row.append(insert)
       }
       remove.type='button'
       remove.className='appearance-link'
-      remove.textContent='Remove'
-      remove.setAttribute('aria-label','Remove '+name.textContent)
+      remove.textContent=t('Remove')
+      remove.setAttribute('aria-label',t('Remove {0}',name.textContent))
       remove.onclick=()=>{
         links=links.filter(item=>item!==link)
         listAttached()
@@ -43,8 +44,8 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
     const options=choices.slice(0,100).map((item,i)=>new Option(item.title,String(i)))
     results.replaceChildren(...options)
     results.selectedIndex=options.length ? 0 : -1
-    $('link-count').textContent=choices.length>100 ? 'Showing 100 of '+choices.length+' destinations. Refine your search.' :
-      choices.length ? choices.length+(choices.length===1?' destination':' destinations') : 'No matching destinations.'
+    $('link-count').textContent=choices.length>100 ? t('Showing 100 of {0} destinations. Refine your search.',choices.length) :
+      choices.length ? t(choices.length===1?'{0} destination':'{0} destinations',choices.length) : t('No matching destinations.')
     update()
   }
 
@@ -65,7 +66,7 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
     viewport=undefined
     paper.hidden=true
     if (!number) return
-    $('link-caption').textContent='Loading page '+number+'…'
+    $('link-caption').textContent=t('Loading page {0}…',number)
     try {
       const page=await pdf.getPage(number)
       if (token!==generation) return
@@ -86,7 +87,7 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
       paper.hidden=false
       update()
     } catch {
-      if (token===generation) $('link-caption').textContent='Could not preview page '+number+'. Choose another destination or reopen the picker.'
+      if (token===generation) $('link-caption').textContent=t('Could not preview page {0}. Choose another destination or reopen the picker.',number)
     }
   }
 
@@ -104,7 +105,7 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
     const number=dest?.page
     if (pageNumber!==number) renderPage(number)
     if (!dest) {
-      $('link-caption').textContent=pointMode ? 'Enter a page from 1 to '+pdf.numPages+' and coordinates from 0 to 100%.' : 'Choose a destination to preview.'
+      $('link-caption').textContent=pointMode ? t('Enter a page from 1 to {0} and coordinates from 0 to 100%.',pdf.numPages) : t('Choose a destination to preview.')
       return
     }
     if (!viewport) return
@@ -115,7 +116,7 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
       const mark=dest.target
       $('link-overlay').append(paintMark(mark,viewport.width,viewport.height,false,mark.passages?.[0] ?? mark))
     }
-    $('link-caption').textContent=linkTitle(dest)+(duplicate?' · Already linked':'')
+    $('link-caption').textContent=linkTitle(dest)+(duplicate?' · '+t('Already linked'):'')
     $('link-attach').disabled=!!duplicate
   }
 
@@ -164,7 +165,7 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
     if (!link || !viewport || pdf!==getPdf() || $('link-attach').disabled) return
     const current=link.annotation && getMarks().find(mark=>mark.id===link.annotation)
     if (link.annotation && !current) {
-      $('link-caption').textContent='This annotation is no longer visible. Reopen the picker to refresh the registry.'
+      $('link-caption').textContent=t('This annotation is no longer visible. Reopen the picker to refresh the registry.')
       $('link-attach').disabled=true
       return
     }
@@ -174,7 +175,7 @@ export function bindLinkEditor({getPdf,getMarks,destinations,insertReference,onC
       return
     }
     if (links.length>=maxLinks) {
-      $('link-caption').textContent='Remove a destination before adding another. The limit is '+maxLinks+'.'
+      $('link-caption').textContent=t('Remove a destination before adding another. The limit is {0}.',maxLinks)
       return
     }
     links=[...links,link]

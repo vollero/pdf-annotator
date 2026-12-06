@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Margin – PDF Annotator"
+  },
+  "extensionDescription": {
+    "message": "Highlight, draw and leave notes on PDFs in a private, local workspace."
+  },
+  "actionTitle": {
+    "message": "Open in Margin"
+  }
+}

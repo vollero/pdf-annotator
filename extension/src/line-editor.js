@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {paintMark,shape} from './annotations.js'
 import {drawingBrushes} from './drawing-data.js'
 import {lineAppearance,linePatterns} from './line-style.js'
@@ -52,11 +53,11 @@ export function bindLineEditor() {
     sample={id:'line-preview-mark',type:mark.type,color:mark.color,text:''}
     if (mark.type==='region') {
       Object.assign(sample,{point:[.12,.15],size:[.76,.7],regionShape:mark.regionShape,regionFill:mark.regionFill})
-      $('line-title').textContent='Region border style'
+      $('line-title').textContent=t('Region border style')
     } else {
       sample.points=[[.07,.72],[.24,.39],[.37,.32],[.55,.61],[.66,.68],[.77,.57],[.93,.25]]
       if (mark.ink) sample.ink={brush,width:mark.ink.width*pageWidth/240,pressure:[.3,.5,.75,1,.8,.55,.3]}
-      $('line-title').textContent=drawingBrushes[brush].label+' stroke style'
+      $('line-title').textContent=t('{0} stroke style',t(drawingBrushes[brush].label))
     }
     fill(mark.lineStyle)
     dialog.showModal()

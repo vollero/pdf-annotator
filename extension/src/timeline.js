@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { annotationEvents, localDateTime } from './annotation-dates.js'
 import { visibleMarks, setNames, setView } from './annotation-sets.js'
 import { threadRows } from './discussion.js'
@@ -10,7 +11,7 @@ function dayOf(at) {
   const date = new Date(at)
   return [date.getFullYear().toString().padStart(4,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
 }
-function markTitle(mark) { return annotationTitle(mark)+' · Page '+mark.page }
+function markTitle(mark) { return annotationTitle(mark)+' · '+t('Page {0}',mark.page) }
 
 export function bindTimeline({current,flush,preview,inspectBook,returnToDraft,privateWindow,notify}) {
   const dialog=$('timeline-dialog'), mode=$('timeline-mode'), slider=$('timeline-slider'), picker=$('timeline-mark')
@@ -26,7 +27,7 @@ export function bindTimeline({current,flush,preview,inspectBook,returnToDraft,pr
     if (drafts() && mark) {
       parts.push([noteStatus(mark),...(mark.tags ?? []).map(tag=>'#'+tag)].filter(Boolean).join(' · '))
       for (const {entry,number,parentNumber} of threadRows(mark.replies)) {
-        parts.push('#'+number+(parentNumber ? ' to #'+parentNumber : '')+' · '+(entry.author ?? 'Anonymous')+' · '+localDateTime(entry.at)+'\n'+entry.text)
+        parts.push('#'+number+(parentNumber ? ' to #'+parentNumber : '')+' · '+(entry.author ?? t('Anonymous'))+' · '+localDateTime(entry.at)+'\n'+entry.text)
       }
     }
     $('timeline-text').textContent = parts.filter(Boolean).join('\n')
@@ -38,7 +39,7 @@ export function bindTimeline({current,flush,preview,inspectBook,returnToDraft,pr
     slider.max = String(Math.max(0,count-1))
     slider.value = String(Math.max(0,position))
     $('timeline-day').disabled = !count
-    $('timeline-position').textContent = position<0 ? '0 of '+count : (position+1)+' of '+count
+    $('timeline-position').textContent = t('{0} of {1}',Math.max(0,position+1),count)
   }
   async function show(next,keepDay=false) {
     const token=++generation
@@ -51,39 +52,39 @@ export function bindTimeline({current,flush,preview,inspectBook,returnToDraft,pr
     $('timeline-text').textContent=''
     $('timeline-clear').hidden=!index.entries.length
     $('timeline-recording').hidden=!drafts() || privateWindow
-    $('timeline-info').textContent = drafts() ? privateWindow ? 'Local draft recording is available in a regular window.' :
-      'Preview up to 50 locally recorded states. Earlier and Later step through saved changes.' :
-      'Dates lead to the current annotation. Saved versions and replies show their recorded wording.'
+    $('timeline-info').textContent = drafts() ? privateWindow ? t('Local draft recording is available in a regular window.') :
+      t('Preview up to 50 locally recorded states. Earlier and Later step through saved changes.') :
+      t('Dates lead to the current annotation. Saved versions and replies show their recorded wording.')
     if (!keepDay) $('timeline-day').value = moment ? dayOf(moment.at) : ''
     if (!moment) {
       preview([])
-      $('timeline-description').textContent = list.length ? 'No entry on or before this date.' : drafts() ?
-        'No drafts recorded for this PDF.' : 'No dated annotations in the visible sets.'
+      $('timeline-description').textContent = list.length ? t('No entry on or before this date.') : drafts() ?
+        t('No drafts recorded for this PDF.') : t('No dated annotations in the visible sets.')
       return
     }
     const stamp=localDateTime(moment.at)
     if (!drafts()) {
-      $('timeline-description').textContent = moment.kind+' · '+stamp+' · '+markTitle(moment.mark)
-      inspect(moment.mark,moment.entry?.text ?? moment.mark.text,moment.entry ? moment.entry.author ?? 'Anonymous' : moment.mark.author)
+      $('timeline-description').textContent = t(moment.kind)+' · '+stamp+' · '+markTitle(moment.mark)
+      inspect(moment.mark,moment.entry?.text ?? moment.mark.text,moment.entry ? moment.entry.author ?? t('Anonymous') : moment.mark.author)
       return
     }
     preview([])
-    $('timeline-description').textContent='Loading recorded draft…'
+    $('timeline-description').textContent=t('Loading recorded draft…')
     try {
       const snapshot=await timelineSnapshot(opened.doc.file.id,moment.key)
       if (token!==generation || !opened) return
       if (!snapshot) {
-        $('timeline-description').textContent='This draft has expired. Reopen the timeline to refresh the list.'
+        $('timeline-description').textContent=t('This draft has expired. Reopen the timeline to refresh the list.')
         return
       }
       const marks=readDraft(snapshot.marks,opened.doc.pages)
       snapshotMarks=visibleMarks(marks,setView(setNames(snapshot.sets.names,marks),snapshot.sets))
-      $('timeline-description').textContent = stamp+' · '+snapshotMarks.length+' visible of '+marks.length+' annotations'
+      $('timeline-description').textContent = stamp+' · '+t('{0} visible of {1} annotations',snapshotMarks.length,marks.length)
       picker.replaceChildren(...snapshotMarks.map((mark,i)=>new Option(markTitle(mark)+' · '+mark.text.slice(0,60),String(i))))
       $('timeline-mark-field').hidden=!snapshotMarks.length
       const mark=snapshotMarks[0]
       if (mark) inspect(mark,mark.text,mark.author)
-    } catch { if (token===generation) $('timeline-description').textContent='Could not read this recorded draft.' }
+    } catch { if (token===generation) $('timeline-description').textContent=t('Could not read this recorded draft.') }
   }
   $('open-timeline').onclick=async()=>{
     const start=current()
@@ -120,7 +121,7 @@ export function bindTimeline({current,flush,preview,inspectBook,returnToDraft,pr
   }
   $('timeline-clear').onclick=async()=>{
     const doc=opened?.doc
-    if (!doc || privateWindow || !window.confirm('Delete all recorded timeline drafts for this PDF and stop recording? Your current draft will stay available.')) return
+    if (!doc || privateWindow || !window.confirm(t('Delete all recorded timeline drafts for this PDF and stop recording? Your current draft will stay available.'))) return
     try {
       await clearTimeline(doc.file.id)
       if (opened?.doc!==doc) return

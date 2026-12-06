@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {isFillOnly} from './region-fill.js'
 import { dateLine } from './annotation-dates.js'
 import { incomingLinks } from './document-links.js'
@@ -17,10 +18,10 @@ function el(tag,cls,text) {
   return e
 }
 
-function searchAnnotations(marks, query, pagePrefix) {
+function searchAnnotations(marks, query, prefix) {
   if (!query) return marks
-  const pageNumber = pagePrefix ? Number(pagePrefix[1]) : null
-  const words = query.slice(pagePrefix?.[0].length ?? 0).match(/\S+/gu) ?? []
+  const pageNumber = prefix ? Number(prefix[2]) : null
+  const words = query.slice(prefix?.[0].length ?? 0).match(/\S+/gu) ?? []
   const barePage = /^\d+$/u.test(query) ? Number(query) : null
   return marks.filter(mark => {
     if (pageNumber !== null && !partOnPage(mark,pageNumber)) return false
@@ -58,17 +59,18 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
     filterMarks = marks
   }
   const query = document.getElementById('annotation-search').value.trim().normalize('NFC').toLowerCase()
-  const pagePrefix = /^page\s+(\d+)(?:\s+|$)/u.exec(query)
-  const pageQuery = pagePrefix ? Number(pagePrefix[1]) : /^\d+$/u.test(query) ? Number(query) : null
+  const pagePrefix = /^(\S+)\s+(\d+)(?:\s+|$)/u.exec(query)
+  const prefix = pagePrefix && ['page',t('Page').toLowerCase()].includes(pagePrefix[1]) ? pagePrefix : null
+  const pageQuery = prefix ? Number(prefix[2]) : /^\d+$/u.test(query) ? Number(query) : null
   const onPages = currentOnly ? marks.filter(m => partOnPage(m,page)) : marks
-  const found = currentOnly && pagePrefix && pageQuery !== page ? [] : searchAnnotations(onPages,query,pagePrefix)
+  const found = currentOnly && prefix && pageQuery !== page ? [] : searchAnnotations(onPages,query,prefix)
   const author = authorFilter.value, tag = tagFilter.value
   const matches = author || tag ? found.filter(mark=>(!author || mark.author?.toLowerCase()===author) &&
     (!tag || mark.tags?.some(value=>value.toLowerCase()===tag))) : found
   const todo = matches.filter(m => m.done === false).length
   const done = matches.filter(m => m.done === true).length
-  actionFilter.options[1].textContent = 'To do (' + todo + ')'
-  actionFilter.options[2].textContent = 'Done (' + done + ')'
+  actionFilter.options[1].textContent = t('To do') + ' (' + todo + ')'
+  actionFilter.options[2].textContent = t('Done') + ' (' + done + ')'
   const hasActions = marks.some(m => m.done !== undefined)
   if (!hasActions) actionFilter.value = 'all'
   document.getElementById('action-filter-wrap').hidden = !hasActions
@@ -78,7 +80,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
   })).sort((a,b)=>a.part.page-b.part.page)
   const summary = document.getElementById('search-summary')
   const searched = query || author || tag
-  const resultCount = searched ? visible.length + (visible.length === 1 ? ' matching annotation' : ' matching annotations') : ''
+  const resultCount = searched ? t(visible.length === 1 ? '{0} matching annotation' : '{0} matching annotations',visible.length) : ''
   if (summary.textContent !== resultCount) summary.textContent = resultCount
   const focused = document.activeElement
   const focusedBody = focused.closest('.card-body')
@@ -91,7 +93,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
   let previous
   for(const {mark,part} of visible) {
     if(part.page!==previous) {
-      const header=el('h3','page-label','Page '+part.page)
+      const header=el('h3','page-label',t('Page {0}',part.page))
       header.prepend(icon('page'))
       frag.append(header); previous=part.page
     }
@@ -101,21 +103,21 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
     const symbol=el('span','card-icon')
     symbol.append(icon(isFillOnly(mark) ? 'fill' : mark.type === 'comment' ? 'note' : mark.type))
     const more=el('button','icon-button more')
-    const title = mark.type === 'highlight' && mark.style ? markupLabels[mark.style] : annotationTitle(mark)
-    more.setAttribute('aria-label',title+' actions')
+    const title = mark.type === 'highlight' && mark.style ? t(markupLabels[mark.style]) : annotationTitle(mark)
+    more.setAttribute('aria-label',t('{0} actions',title))
     more.setAttribute('aria-expanded','false')
     more.append(icon('more'))
-    const del=el('button','delete-mark','Delete')
+    const del=el('button','delete-mark',t('Delete'))
     del.prepend(icon('trash'))
-    del.setAttribute('aria-label','Delete '+title.toLowerCase()+' on page '+part.page)
+    del.setAttribute('aria-label',t('Delete {0} on page {1}',title.toLowerCase(),part.page))
     del.onclick=()=>{if (remove(mark)) document.getElementById('undo').focus({preventScroll:true})}
     head.append(symbol,el('span','card-title',title),del,more)
-    if (sets.names.length) head.insertBefore(el('span','card-set',setLabel(sets,mark.set ?? defaultSet)),del)
+    if (sets.names.length) head.insertBefore(el('span','card-set',mark.set ? setLabel(sets,mark.set) : t(defaultSet)),del)
     const content = document.createDocumentFragment()
     renderNoteText(content,mark,'',true,destinations.create)
-    if (mark.type==='region' && !mark.text.trim() && !mark.images) content.append('Show on page '+part.page)
+    if (mark.type==='region' && !mark.text.trim() && !mark.images) content.append(t('Show on page {0}',part.page))
     if (mark.type === 'comment') content.prepend(el('span','card-quote',quotedText(mark)))
-    const label = 'Show on page '+part.page
+    const label = t('Show on page {0}',part.page)
     const {element:body,button} = wrapNoteAction(content,label,()=>jump(mark,part))
     body.className = 'card-body'+(mark.type==='highlight'?' quoted':'')
     if (body === button && body.querySelector('math')) {
@@ -130,13 +132,13 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
     if (outgoing.length || backlinks.length) {
       const details=el('details','card-links')
       details.dataset.id=mark.id
-      details.append(el('summary','','Document links ('+(outgoing.length+backlinks.length)+')'))
+      details.append(el('summary','',t('Document links')+' ('+(outgoing.length+backlinks.length)+')'))
       const items=el('div')
       function showLinks() {
         if (!details.open || items.childElementCount) return
         for (const [heading,list] of [['Links to',outgoing],['Linked from',backlinks]]) {
           if (!list.length) continue
-          items.append(el('strong','',heading))
+          items.append(el('strong','',t(heading)))
           for (const link of list) {
             items.append(destinations.create(mark,link,true))
           }
@@ -149,17 +151,17 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
       card.append(details)
     }
     if (mark.recording) {
-      const replay=el('button','appearance-link','Replay drawing')
+      const replay=el('button','appearance-link',t('Replay drawing'))
       replay.setAttribute('aria-haspopup','dialog')
       replay.onclick=()=>replayDrawing(mark)
       card.append(replay)
     }
     if (mark.notebook) {
-      const button=el('button','appearance-link','Open notebook · '+mark.notebook.length+(mark.notebook.length===1?' page':' pages'))
+      const button=el('button','appearance-link',t(mark.notebook.length===1?'Open notebook · {0} page':'Open notebook · {0} pages',mark.notebook.length))
       button.onclick=()=>openNotebook(mark);card.append(button)
     }
     if (mark.replies?.length) {
-      const replies = el('button','appearance-link',mark.replies.length+(mark.replies.length===1 ? ' reply' : ' replies'))
+      const replies = el('button','appearance-link',t(mark.replies.length===1 ? '{0} reply' : '{0} replies',mark.replies.length))
       replies.onclick = ()=>{ edit(mark); document.getElementById('discussion').open = true }
       card.append(replies)
     }
@@ -171,7 +173,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
       box.type = 'checkbox'
       box.checked = mark.done
       box.dataset.id = mark.id
-      box.setAttribute('aria-label','Mark action as done on page ' + mark.page + ': ' + readableNoteText(mark).slice(0,100))
+      box.setAttribute('aria-label',t('Mark action as done on page {0}: {1}',mark.page,readableNoteText(mark).slice(0,100)))
       box.onchange = () => setDone(mark, box.checked)
       label.append(box, noteStatus(mark))
       card.append(label)
@@ -187,54 +189,54 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
         body?.closest('.card')?.querySelector('.more')?.focus({preventScroll:true})
       }
       if(isNote(mark)) {
-        const change=el('button','',mark.type==='comment' ? 'Edit comment' : mark.type==='region' && !mark.text.trim() && !mark.images ? 'Add note' : 'Edit note')
+        const change=el('button','',mark.type==='comment' ? t('Edit comment') : mark.type==='region' && !mark.text.trim() && !mark.images ? t('Add note') : t('Edit note'))
         change.prepend(icon('draw'))
         change.onclick=()=>{closeCardMenus();edit(mark,focusActions)}
         menu.append(change)
       } else {
-        const links=el('button','','Edit document links')
+        const links=el('button','',t('Edit document links'))
         links.onclick=()=>{closeCardMenus();editDocumentLinks(mark)}
         menu.append(links)
       }
       if (mark.type==='draw' || mark.type==='region') {
-        const style=el('button','',mark.type==='draw' ? 'Stroke style…' : 'Border style…')
+        const style=el('button','',mark.type==='draw' ? t('Stroke style…') : t('Border style…'))
         style.prepend(icon(mark.type==='draw' ? 'draw' : 'region'))
         style.setAttribute('aria-haspopup','dialog')
         style.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});editMarkLine(mark)}
         menu.append(style)
       }
       if (mark.type==='region') {
-        const fill=el('button','','Fill style…')
+        const fill=el('button','',t('Fill style…'))
         fill.prepend(icon('fill'))
         fill.setAttribute('aria-haspopup','dialog')
         fill.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});editMarkFill(mark)}
         menu.append(fill)
         if (!mark.notebook) {
-          const book=el('button','','Add notebook')
+          const book=el('button','',t('Add notebook'))
           book.setAttribute('aria-haspopup','dialog')
           book.prepend(icon('note'))
           book.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});openNotebook(mark)}
           menu.append(book)
         }
-        const image=el('button','','Region snapshot…')
+        const image=el('button','',t('Region snapshot…'))
         image.setAttribute('aria-haspopup','dialog')
         image.onclick=()=>{closeCardMenus();more.focus({preventScroll:true});snapshot(mark)}
         menu.append(image)
       }
-      const pin=el('button','',notePreview.pinnedId===mark.id ? 'Unpin preview' : 'Pin preview')
+      const pin=el('button','',notePreview.pinnedId===mark.id ? t('Unpin preview') : t('Pin preview'))
       pin.prepend(icon('pin'))
       pin.onclick=()=>{
         closeCardMenus()
         notePreview.togglePin(mark.id)
         more.focus({preventScroll:true})
       }
-      const menuDelete=el('button','','Delete')
+      const menuDelete=el('button','',t('Delete'))
       menuDelete.prepend(icon('eraser'))
       menuDelete.onclick=del.onclick
       menu.append(pin,menuDelete)
       if (isPageNote(mark)) {
         const toRegion = mark.type === 'note'
-        const button = el('button','',toRegion ? 'Convert to region note' : 'Convert to point note')
+        const button = el('button','',toRegion ? t('Convert to region note') : t('Convert to point note'))
         button.prepend(icon(toRegion ? 'region' : 'note'))
         button.onclick=async()=>{
           closeCardMenus()
@@ -245,7 +247,7 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
         menu.append(button)
       }
       if (mark.type === 'highlight' || mark.type === 'comment') {
-        const label = el('label','','Markup style')
+        const label = el('label','',t('Markup style'))
         const picker = el('select')
         populateMarkupPicker(picker,mark.style,mark.type==='comment')
         picker.onchange = () => {
@@ -255,12 +257,12 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
         label.append(picker)
         menu.append(label)
       }
-      const color=el('button','','Change color')
+      const color=el('button','',t('Change color'))
       if (sets.names.length) {
-        const label = el('label','','Move to set')
+        const label = el('label','',t('Move to set'))
         const picker = el('select')
         for (const key of [defaultSet,...sets.names]) {
-          if (!sets.archived?.includes(key)) picker.add(new Option(setLabel(sets,key),key))
+          if (!sets.archived?.includes(key)) picker.add(new Option(key===defaultSet ? t(defaultSet) : setLabel(sets,key),key))
         }
         picker.value = mark.set ?? defaultSet
         picker.onchange = ()=>{
@@ -286,13 +288,13 @@ export function renderCards({marks,page,currentOnly,selected,jump,destinations,e
     frag.append(card)
   }
   if (!visible.length && searched) {
-    frag.append(el('p','empty','Try another search or change the filters.'))
+    frag.append(el('p','empty',t('Try another search or change the filters.')))
   } else if (!marks.length && new Set([...sets.hidden,...(sets.archived ?? [])]).size === sets.names.length+1) {
-    frag.append(el('p','empty','All annotation sets are hidden or archived. Open Annotation sets to show one.'))
+    frag.append(el('p','empty',t('All annotation sets are hidden or archived. Open Annotation sets to show one.')))
   } else if (!visible.length) {
     const empty = status === 'all' ? (currentOnly ? 'No annotations on this page.' : 'Choose a tool and mark the page. Your annotations will appear here.')
       : (status === 'todo' ? 'No actions to do' : 'No completed actions') + (currentOnly ? ' on this page.' : '.')
-    frag.append(el('p','empty',empty))
+    frag.append(el('p','empty',t(empty)))
   }
   container.replaceChildren(frag)
   if (focusedResult) focusedResult.focus({preventScroll:true})

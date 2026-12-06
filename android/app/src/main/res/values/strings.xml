@@ -1,0 +1,6 @@
+<resources>
+    <string name="webview_required">Update Android System WebView or Chrome to version 141 or later, then reopen Margin.</string>
+    <string name="pen_diagnostics">Pen diagnostics</string>
+    <string name="pen_report">Model: %1$s\nAndroid: %2$s\nWebView: %3$s\nPen events: %4$s\nContact pressure: %5$s–%6$s\nObserved button mask: %7$s\nHover events: %8$s\nHistorical samples: %9$s\nLargest tilt (radians): %10$s</string>
+    <string name="pdf_region">PDF region</string>
+</resources>

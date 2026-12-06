@@ -1,0 +1,6 @@
+<resources>
+    <string name="webview_required">Actualiza Android System WebView o Chrome a la versión 141 o posterior y vuelve a abrir Margin.</string>
+    <string name="pen_diagnostics">Diagnóstico del lápiz</string>
+    <string name="pen_report">Modelo: %1$s\nAndroid: %2$s\nWebView: %3$s\nEventos del lápiz: %4$s\nPresión de contacto: %5$s–%6$s\nMáscara de botones detectada: %7$s\nEventos de proximidad: %8$s\nMuestras históricas: %9$s\nInclinación máxima (radianes): %10$s</string>
+    <string name="pdf_region">Región de PDF</string>
+</resources>

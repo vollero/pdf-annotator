@@ -12,6 +12,8 @@ Use a tablet running **Android 12 or later** with **Android System WebView 141 o
 
 **Moving from a development build?** In the development app, open each PDF and choose **Export annotations**. The release app has its own workspace. Open the same original PDF in the release app and choose **Import annotations** before removing the development app.
 
+In a build from the current source, tap **Tools → Language** to change the editor language on your tablet. [Available languages](../README.md#choose-your-language)
+
 With a mouse connected, open **Annotations** and enable **Follow comments on hover**. Choose **Select** and point at a commented passage to bring its note into view. [Follow comments while reading](../README.md#follow-comments-while-reading)
 
 In a build from the current source, enable **Annotations → Center PDF on card selection** and tap the text of a card to see its location. If the panel overlays the page, it closes when you select the card. [Center the PDF from an annotation card](../README.md#center-the-pdf-from-an-annotation-card)

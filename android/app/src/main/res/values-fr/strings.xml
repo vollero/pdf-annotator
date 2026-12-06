@@ -1,0 +1,6 @@
+<resources>
+    <string name="webview_required">Mettre à jour Android System WebView ou Chrome vers la version 141 ou ultérieure, puis rouvrir Margin.</string>
+    <string name="pen_diagnostics">Diagnostic du stylet</string>
+    <string name="pen_report">Modèle: %1$s\nAndroid: %2$s\nWebView: %3$s\nÉvénements du stylet: %4$s\nPression de contact: %5$s–%6$s\nMasque de boutons observé: %7$s\nÉvénements de survol: %8$s\nÉchantillons historiques: %9$s\nInclinaison maximale (radians): %10$s</string>
+    <string name="pdf_region">Zone du PDF</string>
+</resources>

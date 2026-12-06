@@ -52,7 +52,7 @@ class ReaderActivity : Activity() {
         super.onCreate(savedInstanceState)
         val version = WebView.getCurrentWebViewPackage()?.versionName.orEmpty()
         if ((version.substringBefore('.').toIntOrNull() ?: 0) < 141) {
-            setContentView(TextView(this).apply { text = "Update Android System WebView or Chrome to version 141 or later, then reopen Margin." })
+            setContentView(TextView(this).apply { setText(R.string.webview_required) })
             return
         }
         cacheDir.listFiles()?.filter { it.name.startsWith("margin-export-") }?.forEach { it.delete() }
@@ -129,13 +129,17 @@ class ReaderActivity : Activity() {
     }
 
     inner class Bridge {
-        @JavascriptInterface fun penReport(editor:String) { runOnUiThread {
-            AlertDialog.Builder(this@ReaderActivity).setTitle("Pen diagnostics")
-                .setMessage("Model: "+android.os.Build.MODEL+"\nAndroid: "+android.os.Build.VERSION.RELEASE+
-                    "\nWebView: "+WebView.getCurrentWebViewPackage()?.versionName+"\nPen events: "+penSamples+
-                    "\nContact pressure: "+(if(low.isFinite()) low.toString() else "—")+" to "+high+
-                    "\nObserved button mask: "+buttons+"\nHover events: "+hovering+" · Historical samples: "+historical+
-                    "\nLargest tilt (radians): "+tilt+"\n\n"+editor.take(450)).setPositiveButton("Close",null).show()
+        @JavascriptInterface fun penReport(editor:String, language:String) { runOnUiThread {
+            val config = android.content.res.Configuration(resources.configuration)
+            if (language in setOf("en","it","es","fr","de","zh-CN","ja")) {
+                config.setLocale(java.util.Locale.forLanguageTag(language))
+            }
+            val strings = createConfigurationContext(config).resources
+            val report = strings.getString(R.string.pen_report, android.os.Build.MODEL,
+                android.os.Build.VERSION.RELEASE, WebView.getCurrentWebViewPackage()?.versionName.orEmpty(),
+                penSamples, if (low.isFinite()) low.toString() else "—", high, buttons, hovering, historical, tilt)
+            AlertDialog.Builder(this@ReaderActivity).setTitle(strings.getString(R.string.pen_diagnostics))
+                .setMessage(report+"\n\n"+editor.take(450)).setPositiveButton(strings.getString(android.R.string.ok),null).show()
         } }
         @JavascriptInterface fun copyRegionPng(data:String):Boolean {
             if (data.length !in 1..1398104) return false
@@ -148,7 +152,7 @@ class ReaderActivity : Activity() {
                 image=file
                 file.writeBytes(bytes)
                 val uri=FileProvider.getUriForFile(this@ReaderActivity,packageName+".snapshots",file)
-                val clip=ClipData.newUri(contentResolver,"PDF region",uri)
+                val clip=ClipData.newUri(contentResolver,getString(R.string.pdf_region),uri)
                 clip.description.extras=android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE",true) }
                 getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
                 directory.listFiles()?.filter { it!=file }?.forEach { it.delete() }

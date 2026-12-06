@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Margin – Anotador de PDF"
+  },
+  "extensionDescription": {
+    "message": "Resalta, dibuja y añade notas a tus PDF en un espacio de trabajo local y privado."
+  },
+  "actionTitle": {
+    "message": "Abrir en Margin"
+  }
+}

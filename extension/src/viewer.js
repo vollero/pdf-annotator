@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { getDocument, GlobalWorkerOptions, TextLayer } from '../vendor/pdf.min.mjs'
 import { maxPages, DocumentLimitError } from './input.js'
 import { paintMark, shape } from './annotations.js'
@@ -115,7 +116,6 @@ export class Viewer {
       element.dataset.page = number
       element.id = 'pdf-page-'+number
       element.setAttribute('role', 'group')
-      element.setAttribute('aria-label', 'Page ' + number)
       const row = document.createElement('div')
       row.className = 'page-row'
       row.dataset.page = number
@@ -127,11 +127,9 @@ export class Viewer {
       const button = document.createElement('button')
       button.className = 'thumbnail'
       button.dataset.page = number
-      button.setAttribute('aria-label', 'Go to page ' + number)
       const preview = document.createElement('span')
       const label = document.createElement('span')
       preview.className = 'sheet'
-      label.textContent = 'Page ' + number
       button.append(preview, label)
       thumbnails.append(button)
       this.observer.observe(button)
@@ -139,10 +137,23 @@ export class Viewer {
     }
     this.stack.replaceChildren(pages)
     $('thumbnails').replaceChildren(thumbnails)
+    this.labelPages()
     $('thumbnails').scrollTop = 0
     $('total').textContent = $('page-count').textContent = pdf.numPages
     this.go(1)
     if (previous && previous !== pdf) previous.destroy().catch(() => {})
+  }
+
+  labelPages() {
+    const buttons = $('thumbnails').children
+    for (const {element,number} of this.sheets) {
+      const label = t('Page {0}',number)
+      element.setAttribute('aria-label',label)
+      element.dataset.renderError = t('This page could not be rendered.')
+      const button = buttons[number-1]
+      button.setAttribute('aria-label',t('Go to page {0}',number))
+      button.lastElementChild.textContent = label
+    }
   }
 
   async thumbnail(button,visible) {
@@ -402,7 +413,7 @@ export class Viewer {
       await Promise.all([job.task.promise, job.layer.render()])
       if (!valid()) return
       sheet.ink = shape('svg', {class: 'ink', viewBox: '0 0 ' + sheet.base.width + ' ' + sheet.base.height,
-        'aria-label': 'Annotations on page ' + sheet.number})
+        'aria-label': t('Annotations on page {0}',sheet.number)})
       element.replaceChildren(canvas, text, sheet.ink)
       this.paint(sheet)
       delete element.dataset.error

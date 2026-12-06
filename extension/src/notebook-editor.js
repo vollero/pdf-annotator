@@ -1,3 +1,4 @@
+import {locale, t} from './i18n.js'
 import {privateWindow} from './platform.js'
 import {notebookPen} from './notebook-pen.js'
 import {bindPenNavigation} from './pen-navigation.js'
@@ -32,7 +33,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
   },{root:$('thumbs')})
   const pen=notebookPen(sheet,$('bindings'),privateWindow)
   $('diagnostics').hidden=!globalThis.MarginAndroid
-  $('diagnostics').onclick=()=>globalThis.MarginAndroid?.penReport(pen.report())
+  $('diagnostics').onclick=()=>globalThis.MarginAndroid?.penReport(pen.report(),locale)
   const live=()=>current().doc===doc && current().marks.find(m=>m.id===book?.id)
   const position=()=>book.notebook.findIndex(r=>r.id===pageId)
   function nav() {
@@ -83,7 +84,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
   }
   function save(page) {
     const id=pageId
-    $('status').textContent='Saving…'
+    $('status').textContent=t('Saving…')
     queue=queue.then(async()=>{
       const currentBook=live(),base=book.notebook.find(r=>r.id===id)
       if(!currentBook || !base) throw Error('Notebook changed before this page was saved.')
@@ -92,8 +93,8 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
       const stored=latest?.notebook?.find(r=>r.id===id)
       if(!stored || (stored.rev!==base.rev && stored.rev!==rev)) throw Error('This page changed in another window. Export the unsaved page before reopening.')
       await publish(latest.notebook.map(r=>r.id===id?ref:r))
-      failure=null;$('status').classList.remove('error');$('status').textContent=doc.privateWindow?'In memory':'Page saved';nav()
-    }).catch(e=>{failure=e;$('status').classList.add('error');$('status').textContent=e.message+' Use Retry or Save page PDF.'})
+      failure=null;$('status').classList.remove('error');$('status').textContent=doc.privateWindow?t('In memory'):t('Page saved');nav()
+    }).catch(e=>{failure=e;$('status').classList.add('error');$('status').textContent=t(e.message)+' '+t('Use Retry or Save page PDF.')})
   }
   function replace(page,remember=true) {
     checkPage(page)
@@ -183,7 +184,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
     zoom=Math.max(100,Math.min(300,zoom+step*20));$('zoom').value=zoom;sheet.style.width=zoom+'%'
   })
   $('finger').onchange=()=>sheet.classList.toggle('finger-ink',$('finger').checked)
-  $('copy').onclick=()=>{clipboard=data.strokes.filter(s=>selected.has(s.id));$('status').textContent=clipboard.length+' strokes copied'}
+  $('copy').onclick=()=>{clipboard=data.strokes.filter(s=>selected.has(s.id));$('status').textContent=t('{0} strokes copied',clipboard.length)}
   $('paste').onclick=()=>{if(clipboard.length)action(()=>replace({...data,strokes:[...data.strokes,...translate(clipboard,.018,.018,true)]}))}
   $('cut').onclick=()=>{if(selected.size)action(()=>replace({...data,strokes:data.strokes.filter(s=>!selected.has(s.id))}))}
   $('undo').onclick=()=>action(()=>{const prior=histories.get(pageId)?.pop();if(prior)replace(prior,false)})
@@ -197,7 +198,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
       if(i<0) throw Error('Page was removed.')
       let target=pageId
       if(op==='delete') {
-        if(refs.length===1 || !confirm('Delete this notebook page? Workspace Undo can restore it.')) return
+        if(refs.length===1 || !confirm(t('Delete this notebook page? Workspace Undo can restore it.'))) return
         refs.splice(i,1);target=refs[Math.min(i,refs.length-1)].id
       } else if(op==='up' || op==='down') {
         const j=i+(op==='up'?-1:1);if(j<0 || j>=refs.length)return
@@ -220,7 +221,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
     const ids=new Set([...$('exports').selectedOptions].map(o=>o.value));const list=(readOnly?[book]:current().marks).filter(m=>ids.has(m.id) && m.notebook)
     if(list.length)await print(list)
   })
-  $('close').onclick=()=>{if(failure){if(confirm('Discard unsaved handwriting on this page?'))dialog.close()}else action(()=>dialog.close())}
+  $('close').onclick=()=>{if(failure){if(confirm(t('Discard unsaved handwriting on this page?')))dialog.close()}else action(()=>dialog.close())}
   $('source').onclick=()=>action(()=>{dialog.close();jump(book,book.passages?.[0]??book)})
   $('details').onclick=()=>action(()=>{dialog.close();editDetails(book)})
   dialog.oncancel=e=>{e.preventDefault();$('close').click()}
@@ -247,7 +248,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
     await loadPage(book.notebook.find(r=>r.id===last)?.id ?? book.notebook[0].id)
     if(token!==epoch || doc!==current().doc || (!readOnly && !live()))return
     $('exports').replaceChildren(...(readOnly?[book]:current().marks).filter(m=>m.notebook).map(m=>new Option(notebookTitle(m),m.id,false,m.id===book.id)))
-    $('status').classList.remove('error');$('status').textContent=readOnly?'Recorded draft · read only':'';dialog.showModal()
+    $('status').classList.remove('error');$('status').textContent=readOnly?t('Recorded draft · read only'):'';dialog.showModal()
     if(globalThis.MarginAndroid && !readOnly)try {localStorage.setItem('margin.open-notebook.'+doc.file.id,book.id)}catch{}
     const pdfPage=await current().pdf.getPage(book.page)
     if(token!==epoch || !dialog.open)return

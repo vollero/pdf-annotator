@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {validRegionFill} from './region-fill.js'
 import {validLineStyle} from './line-style.js'
 import {validImages} from './note-images.js'
@@ -210,7 +211,7 @@ export function quotedText(mark) {
 }
 
 export function noteStatus(mark) {
-  return mark.done === undefined ? '' : mark.done ? 'Done' : 'To do'
+  return mark.done === undefined ? '' : t(mark.done ? 'Done' : 'To do')
 }
 
 const encodedSizes = new WeakMap()

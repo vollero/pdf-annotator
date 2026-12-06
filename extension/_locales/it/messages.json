@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Margin – Annotatore PDF"
+  },
+  "extensionDescription": {
+    "message": "Evidenzia, disegna e annota i PDF in uno spazio di lavoro locale e privato."
+  },
+  "actionTitle": {
+    "message": "Apri in Margin"
+  }
+}

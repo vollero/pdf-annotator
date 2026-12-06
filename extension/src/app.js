@@ -1,3 +1,4 @@
+import {bindLanguage, bindTemplate, locale, t} from './i18n.js'
 import {bindLineEditor} from './line-editor.js'
 import {bindFillEditor} from './fill-editor.js'
 import {isFillOnly,mergeRegionFill,validRegionFill} from './region-fill.js'
@@ -39,6 +40,7 @@ import { bindSetControls } from './set-controls.js'
 import { mergeTags, parseTags, validAuthor } from './comment-details.js'
 
 const $=id=>document.getElementById(id)
+bindTemplate(document)
 decorate()
 let session, marks=[], undo=[], redo=[], selected=null, tool='select'
 let recording
@@ -58,12 +60,14 @@ const channel=new BroadcastChannel('margin-draft-changes')
 
 function toast(message) {
   clearTimeout(toastTimer)
-  $('toast').textContent=message
+  $('toast').textContent=t(message)
   $('toast').hidden=false
   toastTimer=setTimeout(()=>{ $('toast').hidden=true },6500)
 }
+let statusLabel
 function state(label,kind='saved') {
-  $('save-state').lastElementChild.textContent=label
+  statusLabel = label
+  $('save-state').lastElementChild.textContent=t(label)
   $('save-state').dataset.state=kind
 }
 function cards() {
@@ -92,7 +96,7 @@ function removeMark(mark) {
     return false
   }
   if (!change(marks.filter(item=>item.id!==current.id))) return false
-  toast(annotationTitle(current)+' deleted. Use Undo to restore it.')
+  toast(t('{0} deleted. Use Undo to restore it.',annotationTitle(current)))
   return true
 }
 async function convertNote(mark) {
@@ -281,7 +285,7 @@ function refresh() {
   if ($('destination-visit').open) renderVisit()
   $('undo').disabled=!undo.length; $('redo').disabled=!redo.length
   renderSets(sets,marks)
-  $('export').title = sets.hidden.length || sets.archived?.length ? 'Export PDF with visible annotation sets only' : 'Export annotated PDF'
+  $('export').title = t(sets.hidden.length || sets.archived?.length ? 'Export PDF with visible annotation sets only' : 'Export annotated PDF')
   cards()
 }
 function persist(next,nextSets) {
@@ -379,8 +383,8 @@ $('restore-draft').onclick=async()=>{
     if (doc!==session) return
     if (!copy) { toast('A recovery copy will be available after your first saved change.'); return }
     recovery={doc,token:copy.token}
-    $('recovery-summary').textContent = 'Restore the draft with '+copy.count+(copy.count===1 ? ' annotation' : ' annotations')+
-      ' replaced on '+new Date(copy.at).toLocaleString()+'? Its annotation sets will also be restored.'
+    $('recovery-summary').textContent = t('Restore the draft with {0} replaced on {1}? Its annotation sets will also be restored.',
+      t(copy.count===1 ? '{0} annotation' : '{0} annotations',copy.count),new Date(copy.at).toLocaleString(locale))
     $('recovery-dialog').showModal()
   } catch { toast('Could not read the local recovery copy.') }
 }
@@ -404,14 +408,14 @@ $('confirm-restore').onclick=()=>{
 
 function stopRecording() {
   recording=undefined
-  $('record-drawing').textContent='Record drawing'
+  $('record-drawing').textContent=t('Record drawing')
   $('record-drawing').setAttribute('aria-pressed','false')
 }
 $('record-drawing').onclick=()=>{
   if (recording) {stopRecording();return}
   if (!session || tool!=='draw') return
   recording={id:crypto.randomUUID(),page:viewer.page,set:sets.active}
-  $('record-drawing').textContent='Stop recording'
+  $('record-drawing').textContent=t('Stop recording')
   $('record-drawing').setAttribute('aria-pressed','true')
 }
 $('browse-recordings').onclick=()=>{
@@ -437,7 +441,7 @@ function toolLabel(button) {
 }
 const toolButtons=[...document.querySelectorAll('button[data-tool]')]
 for(const button of toolButtons) button.onclick=()=>selectTool(button.dataset.tool)
-$('choose-tool').onclick=()=>{
+function renderToolChoices() {
   const choices=toolButtons.map(button=>{
     const choice=document.createElement('button')
     choice.type='button'
@@ -451,6 +455,9 @@ $('choose-tool').onclick=()=>{
     return choice
   })
   $('tool-choices').replaceChildren(...choices)
+}
+$('choose-tool').onclick=()=>{
+  renderToolChoices()
   $('tools-dialog').showModal()
   $('tool-choices').querySelector('[aria-pressed="true"]').focus()
 }
@@ -496,7 +503,7 @@ let visit
 function renderVisit() {
   const target=visit.dest.target && viewer.marks.find(mark=>mark.id===visit.dest.target.id)
   const dest=target ? destinations.resolve({annotation:target.id}) : visit.dest.target ? null : visit.dest
-  $('visit-title').textContent=dest?.target ? annotationTitle(target)+' · Page '+dest.page : linkTitle(dest)
+  $('visit-title').textContent=dest?.target ? annotationTitle(target)+' · '+t('Page {0}',dest.page) : linkTitle(dest)
   if (target) renderNoteText($('visit-text'),target,'',false)
   else $('visit-text').replaceChildren()
 }
@@ -566,14 +573,14 @@ function openNote(mark, marginSheet, details=false, restoreFocus) {
   noteImages.edit(noteDraft)
   const comment = mark.type === 'comment'
   const noteTitle = mark.type === 'region' ? 'region note' : 'note'
-  $('note-title').textContent = comment ? 'Comment on passage' : existing && mark.type==='region' && !mark.text.trim() && !mark.images
-    ? 'Add a region note' : existing ? 'Edit '+noteTitle : 'Add a '+noteTitle
+  $('note-title').textContent = t(comment ? 'Comment on passage' : existing && mark.type==='region' && !mark.text.trim() && !mark.images
+    ? 'Add a region note' : existing ? 'Edit '+noteTitle : 'Add a '+noteTitle)
   $('passage-quote').textContent = comment ? quotedText(mark) : ''
   $('passage-quote').hidden = !comment
-  $('note-label').textContent = comment ? 'Comment' : mark.type==='region' ? 'Note (optional)' : 'Note'
-  $('note-save').textContent = comment ? 'Save comment' : 'Save note'
+  $('note-label').textContent = t(comment ? 'Comment' : mark.type==='region' ? 'Note (optional)' : 'Note')
+  $('note-save').textContent = t(comment ? 'Save comment' : 'Save note')
   $('note-delete').hidden = !existing
-  $('note-delete').querySelector('span').textContent = comment ? 'Delete comment' : 'Delete '+noteTitle
+  $('note-delete').querySelector('span').textContent = t(comment ? 'Delete comment' : 'Delete '+noteTitle)
   $('note-dates').replaceChildren(...(existing ? [dateLine(mark)] : []))
   $('note-text').value=mark.text
   $('note-author').value = existing ? mark.author ?? '' : privateWindow ? privateAuthor : preference('comment-author','')
@@ -609,7 +616,7 @@ function insertReference(link) {
   const text='['+escaped+'](#annotation-'+href+')'
   if (field.value.length-field.selectionEnd+field.selectionStart+text.length>field.maxLength) {
     field.focus()
-    field.setCustomValidity('The link would exceed the note length limit.')
+    field.setCustomValidity(t('The link would exceed the note length limit.'))
     field.reportValidity()
     field.setCustomValidity('')
     return
@@ -640,7 +647,7 @@ $('track-note').onchange = () => { $('note-done-label').hidden = !$('track-note'
 $('note-form').addEventListener('submit',e=>{
   e.preventDefault()
   const draft = draftContent()
-  if (noteDraft?.pasting) { $('note-image-status').textContent='Wait for the image to finish loading.';return }
+  if (noteDraft?.pasting) { $('note-image-status').textContent=t('Wait for the image to finish loading.');return }
   if(noteDraft?.mark.type!=='region' && !draft.text.trim() && !noteDraft?.images?.length) { $('note-text').focus();return }
   if(noteDraft?.session===session) {
     const original = noteDraft.mark
@@ -651,7 +658,7 @@ $('note-form').addEventListener('submit',e=>{
       const mark = {...(current ?? original)}
       const author = $('note-author').value.trim().normalize('NFC')
       if (author && !validAuthor(author)) {
-        $('note-author').setCustomValidity('Use an author name of up to 100 characters on one line.')
+        $('note-author').setCustomValidity(t('Use an author name of up to 100 characters on one line.'))
         $('note-author').reportValidity()
         return
       }
@@ -661,7 +668,7 @@ $('note-form').addEventListener('submit',e=>{
       }
       let tags
       try { tags = parseTags($('note-tags').value) } catch (error) {
-        $('note-tags').setCustomValidity(error.message)
+        $('note-tags').setCustomValidity(t(error.message))
         $('note-tags').reportValidity()
         return
       }
@@ -671,7 +678,7 @@ $('note-form').addEventListener('submit',e=>{
         if (tags.length>16) {
           noteDraft.tagBase=current?.tags ?? []
           $('note-tags').value=tags.join(', ')
-          $('note-tags').setCustomValidity('Another tab added tags. Keep up to 16 tags before saving.')
+          $('note-tags').setCustomValidity(t('Another tab added tags. Keep up to 16 tags before saving.'))
           $('note-tags').reportValidity()
           return
         }
@@ -698,7 +705,7 @@ $('note-form').addEventListener('submit',e=>{
       }
       try {
         applyImageChanges(mark,original.images,noteDraft.images)
-        if (mark.type!=='region' && !mark.text.trim() && !mark.images) { $('note-image-status').textContent='Add text or an image to save this note.';return }
+        if (mark.type!=='region' && !mark.text.trim() && !mark.images) { $('note-image-status').textContent=t('Add text or an image to save this note.');return }
         const links=noteDraft.getLinks()
         if (links) applyLinkChanges(mark,original.links,links)
         if (!noteDraft.applyDiscussion(mark,current)) return
@@ -708,7 +715,7 @@ $('note-form').addEventListener('submit',e=>{
         const next = current ? marks.map(m=>m.id===mark.id ? mark : m) : [...marks,mark]
         if (!change(next,message => {
           const input = $('note-text')
-          input.setCustomValidity(message)
+          input.setCustomValidity(t(message))
           input.reportValidity()
           input.setCustomValidity('')
         },current ? sets : revealSet(mark.set ?? defaultSet))) return
@@ -884,9 +891,9 @@ $('annotation-file').onchange=async event=>{
     const newlyArchived = (imported.view.archived?.length ?? 0) - (sets.archived?.length ?? 0)
     if (result.added || result.updated || newSets || newlyArchived) {
       if (!change(result.marks,toast,imported.view,false)) return
-      const setCount = newSets ? ' Created '+newSets+(newSets === 1 ? ' set.' : ' sets.') : ''
-      const archiveCount = newlyArchived ? ' Archived '+newlyArchived+(newlyArchived === 1 ? ' set.' : ' sets.') : ''
-      toast('Annotations imported. ' + result.added + ' added, ' + result.updated + ' updated.' + setCount + archiveCount)
+      const setCount = newSets ? ' '+t(newSets===1 ? 'Created {0} set.' : 'Created {0} sets.',newSets) : ''
+      const archiveCount = newlyArchived ? ' '+t(newlyArchived===1 ? 'Archived {0} set.' : 'Archived {0} sets.',newlyArchived) : ''
+      toast(t('Annotations imported. {0} added, {1} updated.',result.added,result.updated) + setCount + archiveCount)
     } else toast(incoming.marks.length || incoming.names.length ? 'These annotations are already in this document.' : 'The file contains no annotations.')
   } catch (error) {
     if (doc === session && !signal.aborted) toast(error.message)
@@ -1020,7 +1027,7 @@ for (const button of document.querySelectorAll('[data-note-appearance]')) {
     notePreview.hideHover()
     const note = viewer.marks.find(mark => isNote(mark) && mark.id === selected) ?? viewer.marks.find(isNote)
     const sample = $('note-dialog').open ? draftContent() : note
-    renderNoteText($('appearance-example'),sample?.text ? sample : {text:'Your note will appear at this size.'},'',false)
+    renderNoteText($('appearance-example'),sample?.text ? sample : {text:t('Your note will appear at this size.')},'',false)
     $('appearance-dialog').showModal()
   }
 }
@@ -1031,7 +1038,7 @@ function showWorkspace(visible) {
   viewer.redrawVisible()
   const toggle = $('workspace-toggle')
   toggle.setAttribute('aria-expanded', String(visible))
-  toggle.querySelector('span').textContent = visible ? 'Hide workspace' : 'Show workspace'
+  toggle.querySelector('span').textContent = t(visible ? 'Hide workspace' : 'Show workspace')
 }
 function toggleWorkspace() {
   const show = document.body.classList.contains('pdf-only')
@@ -1118,4 +1125,17 @@ async function start() {
     }
   } catch {if(ticket===opening) {state('Open a PDF to begin','error');toast('Choose a PDF to open your workspace.')}}
 }
+// These generated controls contain only bundled labels. Never register the PDF or a user's notes.
+for (const root of document.querySelectorAll('.tool-menu, #key-list, #line-patterns, #fill-pattern, #selection-effects')) bindTemplate(root)
+await bindLanguage($('ui-language'),preference,savePreference,()=>{
+  $('current-tool').textContent = toolLabel(toolButtons.find(button=>button.dataset.tool===tool))
+  $('workspace-toggle').querySelector('span').textContent = t(document.body.classList.contains('pdf-only') ? 'Show workspace' : 'Hide workspace')
+  $('record-drawing').textContent = t(recording ? 'Stop recording' : 'Record drawing')
+  if (statusLabel) $('save-state').lastElementChild.textContent = t(statusLabel)
+  if ($('tools-dialog').open) renderToolChoices()
+  if (session) {
+    viewer.labelPages()
+    refresh()
+  }
+})
 start()

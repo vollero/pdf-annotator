@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Margin – PDF-Anmerkungen"
+  },
+  "extensionDescription": {
+    "message": "PDFs in einem privaten, lokalen Arbeitsbereich markieren, mit Zeichnungen versehen und kommentieren."
+  },
+  "actionTitle": {
+    "message": "In Margin öffnen"
+  }
+}

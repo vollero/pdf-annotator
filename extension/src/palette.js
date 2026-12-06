@@ -1,12 +1,17 @@
+import {onLanguageChange, t} from './i18n.js'
 const defaults = [
   ['Amber','#efc650'], ['Sage','#9abd9e'], ['Sky','#91b9dd'], ['Rose','#e5a4ae'], ['Lavender','#b3a1d4']
 ]
 const hexColor = /^#[0-9a-f]{6}$/
 
+function displayColor(label,value) {
+  return defaults.some(([name,hex])=>name===label && hex===value) ? t(label) : label
+}
+
 function fillOptions(select, colors, customLabel) {
   select.replaceChildren()
-  for (const [label,value] of colors) select.add(new Option(label===value ? value : label+' ('+value+')',value))
-  select.add(new Option(customLabel,''))
+  for (const [label,value] of colors) select.add(new Option(label===value ? value : displayColor(label,value)+' ('+value+')',value))
+  select.add(new Option(t(customLabel),''))
 }
 
 function bindColorInputs(form, onInput) {
@@ -49,9 +54,9 @@ export function bindPalette({privateWindow, preference, savePreference, notify})
     swatches.replaceChildren(...quick.map(([label,value])=>{
       const button = document.createElement('button')
       button.className = 'swatch'
-      button.title = label === value ? value : label + ' (' + value + ')'
+      button.title = label === value ? value : displayColor(label,value) + ' (' + value + ')'
       button.style.setProperty('--tone',value)
-      button.setAttribute('aria-label',label+' annotation color')
+      button.setAttribute('aria-label',t('{0} annotation color',displayColor(label,value)))
       button.setAttribute('aria-pressed',String(value===active))
       button.onclick = () => {
         active = value
@@ -62,6 +67,7 @@ export function bindPalette({privateWindow, preference, savePreference, notify})
       return button
     }))
   }
+  onLanguageChange(paint)
   function load() {
     colors = readColors()
     const preferred = memoryOnly ? null : preference('active-color',null)
@@ -76,7 +82,7 @@ export function bindPalette({privateWindow, preference, savePreference, notify})
     error.hidden = true
   }
   function message(text) {
-    error.textContent = text
+    error.textContent = t(text)
     error.hidden = false
   }
   byId('edit-palette').onclick = () => {

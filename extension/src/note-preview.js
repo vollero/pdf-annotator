@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { annotationTitle } from './annotations.js'
 import { noteStatus } from './mark-data.js'
 import { renderNoteText } from './note-format.js'
@@ -37,7 +38,7 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
     capture.hidden=note.type!=='region'
     const pinned = pinnedId !== null
     const last = note.passages?.at(-1)?.page ?? note.page
-    source.textContent = annotationTitle(note) + ' · ' + (note.page === last ? 'Page '+note.page : 'Pages '+note.page+'–'+last)
+    source.textContent = annotationTitle(note) + ' · ' + (note.page === last ? t('Page {0}',note.page) : t('Pages {0}–{1}',note.page,last))
     const byline = commentByline(note)
     if (byline) source.append(' · '+byline)
     if (displayed !== note || (refreshLinks && note.links?.length)) {
@@ -46,8 +47,8 @@ export function bindNotePreview(stack, preview, findNote, edit, remove, destinat
       displayed = note
     }
     body.setAttribute('role',pinned || body.querySelector('a') ? 'note' : 'tooltip')
-    button.querySelector('span').textContent = pinned ? 'Unpin preview' : 'Pin preview'
-    preview.setAttribute('aria-label',pinned ? 'Pinned note preview' : 'Note preview')
+    button.querySelector('span').textContent = t(pinned ? 'Unpin preview' : 'Pin preview')
+    preview.setAttribute('aria-label',t(pinned ? 'Pinned note preview' : 'Note preview'))
     preview.style.setProperty('--tone',note.color)
     preview.classList.toggle('pinned',pinned)
     preview.hidden = false

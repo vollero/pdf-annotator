@@ -1,3 +1,4 @@
+import {locale, t} from './i18n.js'
 export function validDate(value) {
   return typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value) &&
     new Date(value).toJSON() === value
@@ -59,16 +60,19 @@ export function annotationEvents(marks) {
   return events.sort((a,b)=>a.at.localeCompare(b.at) || a.mark.page-b.mark.page)
 }
 
-const format = new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'medium'})
-export const localDateTime = at=>format.format(new Date(at))
+const formats = new Map()
+export function localDateTime(at) {
+  if (!formats.has(locale)) formats.set(locale,new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'medium'}))
+  return formats.get(locale).format(new Date(at))
+}
 
 export function dateLine(mark) {
   const line = document.createElement('p')
   line.className = 'annotation-dates'
   function append(label,at) {
     if (line.childNodes.length) line.append(' · ')
-    line.append(label+' ')
-    if (!at) { line.append('unknown'); return }
+    line.append(t(label)+' ')
+    if (!at) { line.append(t('unknown')); return }
     const time = document.createElement('time')
     time.dateTime = at
     time.textContent = localDateTime(at)

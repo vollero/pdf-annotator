@@ -49,6 +49,12 @@ For details on local drafts and what happens when you open a web PDF, see the [d
 
 Open **Annotations → Link tree** to follow a note’s links and see which annotations point back to it. Select a passage to apply markup or attach a comment. [Navigate the link tree](#navigate-the-note-link-tree) · [Use the selection menu](#mark-text-with-different-styles)
 
+### Choose your language
+
+In a build from the current source, open **Tools → Language**. Choose **English**, **Italiano**, **Español**, **Français**, **Deutsch**, **简体中文** (Simplified Chinese), or **日本語**. The editor switches immediately, including on Android. Your PDF stays open and your notes, quotations, authors and tags keep their original wording.
+
+**Use device language** follows your browser or tablet’s preferred languages and uses English when none are supported. Margin remembers an explicit choice on this device. A private window keeps the choice for that editor session. All translations are bundled and work offline. The browser’s own Extensions menu follows the browser language.
+
 ### Follow comments while reading
 
 In desktop **0.11.0** and Android **0.6.0**, open **Annotations** and check **Follow comments on hover**. With **Select** active, move the mouse over a commented passage or its note marker. The right panel scrolls to the matching card and outlines it while you hover. For a comment that spans several pages, hover the passage on any of those pages. This also works for comments saved with **No markup**.

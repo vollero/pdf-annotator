@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {isFillOnly,hatchLines,hatchSize,hatchWidth} from './region-fill.js'
 import {lineAppearance} from './line-style.js'
 import {annotationTitle} from './document-links.js'
@@ -10,8 +11,8 @@ import { renderNoteText } from './note-format.js'
 export { titles, annotationTitle, anchor } from './document-links.js'
 export const NS = 'http://www.w3.org/2000/svg'
 export function populateMarkupPicker(select, style = 'highlight', allowNoMarkup = false) {
-  for (const [value,label] of Object.entries(markupLabels)) select.add(new Option(label,value))
-  if (allowNoMarkup) select.add(new Option('No markup','none'))
+  for (const [value,label] of Object.entries(markupLabels)) select.add(new Option(t(label),value))
+  if (allowNoMarkup) select.add(new Option(t('No markup'),'none'))
   select.value = style
 }
 export function shape(name, attrs) {
@@ -144,7 +145,7 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
       if (mark.type !== 'comment') {
         marker.classList.add('movable-note')
         if (mark.type === 'note') marker.classList.add('point-note')
-        editTarget.setAttribute('aria-description','Click to edit, drag to move, or use Shift and the arrow keys to resize.')
+        editTarget.setAttribute('aria-description',t('Click to edit, drag to move, or use Shift and the arrow keys to resize.'))
         const handle = shape('g',{class:'note-resize-handle',transform:'translate('+w+' '+h+')'})
         const grip = Math.min(10,w/2,h/2)
         const hitArea = mark.size ? shape('rect',{x:-grip,y:-grip,width:grip,height:grip,fill:'transparent'}) :
@@ -159,8 +160,8 @@ export function paintMark(mark, width, height, interactive = false, part = mark,
       }
       editTarget.setAttribute('tabindex','0')
       editTarget.setAttribute('role','button')
-      const label = mark.type === 'region' ? 'Edit '+annotationTitle(mark).toLowerCase() : mark.type === 'comment' ? 'Edit comment' : 'Edit note'
-      editTarget.setAttribute('aria-label',label + ' on page ' + part.page + (status ? ' (' + status + ')' : ''))
+      const label = mark.type === 'region' ? t('Edit {0}',annotationTitle(mark).toLowerCase()) : t(mark.type === 'comment' ? 'Edit comment' : 'Edit note')
+      editTarget.setAttribute('aria-label',t('{0} on page {1}',label,part.page) + (status ? ' (' + status + ')' : ''))
       editTarget.setAttribute('aria-haspopup','dialog')
       editTarget.setAttribute('aria-keyshortcuts','P')
     }

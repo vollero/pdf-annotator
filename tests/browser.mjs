@@ -10,6 +10,7 @@ import { checkReadingControls } from './reading-controls.mjs'
 import { checkNoteAppearance } from './note-appearance.mjs'
 import { checkActionNotes } from './action-notes.mjs'
 import { checkAnnotationSearch } from './annotation-search.mjs'
+import { checkLanguages } from './languages.mjs'
 import { checkCardCenter } from './card-center.mjs'
 import { checkCommentFollow } from './comment-follow.mjs'
 import { checkPassageComments } from './passage-comments.mjs'
@@ -200,6 +201,7 @@ try {
   await checkPassageComments(page,downloadAnnotations,importAnnotations)
   await checkCommentFollow(page,importAnnotations)
   await checkCardCenter(page,importAnnotations)
+  await checkLanguages(page,downloadAnnotations)
   await checkTextMarkup(page,downloadAnnotations,importAnnotations)
   await checkPalette(page,downloadAnnotations,importAnnotations)
   await checkRecolor(page,downloadAnnotations,importAnnotations)

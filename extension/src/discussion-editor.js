@@ -1,3 +1,4 @@
+import {locale, t} from './i18n.js'
 import { newEntry, saveHistory, threadRows } from './discussion.js'
 import { validAuthor } from './comment-details.js'
 
@@ -15,8 +16,8 @@ function action(text,click) {
   return button
 }
 function heading(entry,title) {
-  const head = element('div',title+' · '+(entry.author ?? 'Anonymous')+' · ')
-  const time = element('time',new Date(entry.at).toLocaleString())
+  const head = element('div',title+' · '+(entry.author ?? t('Anonymous'))+' · ')
+  const time = element('time',new Date(entry.at).toLocaleString(locale))
   time.dateTime = entry.at
   head.append(time)
   return head
@@ -27,18 +28,18 @@ export function openDiscussion(original,defaultAuthor,previewBody) {
   const versions = original.history?.versions ?? []
   $('discussion').open = false
   $('versions').open = false
-  $('discussion-title').textContent = 'Discussion and version history'+(rows.length ? ' ('+rows.length+(rows.length===1 ? ' reply)' : ' replies)') : '')
+  $('discussion-title').textContent = t('Discussion and version history')+(rows.length ? ' ('+t(rows.length===1 ? '{0} reply' : '{0} replies',rows.length)+')' : '')
   $('contributor').value = defaultAuthor
   $('contributor').setCustomValidity('')
   $('contributor').oninput = ()=>$('contributor').setCustomValidity('')
   $('reply-text').value = ''
   $('track-history').checked = !!original.history?.enabled
-  $('versions-title').textContent = 'Saved versions ('+versions.length+')'
+  $('versions-title').textContent = t('Saved versions')+' ('+versions.length+')'
   $('versions').hidden = !versions.length
   let parent
   function target(row) {
     parent = row?.entry.id
-    $('reply-target').textContent = row ? 'Reply to #'+row.number+' by '+(row.entry.author ?? 'Anonymous') : 'Reply to the original comment'
+    $('reply-target').textContent = row ? t('Reply to #{0} by {1}',row.number,row.entry.author ?? t('Anonymous')) : t('Reply to the original comment')
     $('reply-root').hidden = !row
   }
   target()
@@ -47,14 +48,14 @@ export function openDiscussion(original,defaultAuthor,previewBody) {
     const {entry,number,parentNumber,depth} = row
     const item = document.createElement('article')
     item.style.marginInlineStart = Math.min(depth,4)*0.8+'em'
-    item.append(heading(entry,'#'+number+(parentNumber ? ' in reply to #'+parentNumber : '')),element('p',entry.text),
-      action('Reply to #'+number,()=>{ target(row); $('reply-text').focus() }))
+    item.append(heading(entry,'#'+number+(parentNumber ? ' '+t('in reply to #{0}',parentNumber) : '')),element('p',entry.text),
+      action(t('Reply to #{0}',number),()=>{ target(row); $('reply-text').focus() }))
     return item
   }))
   $('version-list').replaceChildren(...versions.map((entry,i)=>{
     const item = document.createElement('article')
-    item.append(heading(entry,(entry.baseline ? 'Snapshot ' : 'Version ')+(i+1)),element('p',entry.text),
-      action('Use version '+(i+1),()=>{
+    item.append(heading(entry,t(entry.baseline ? 'Snapshot {0}' : 'Version {0}',i+1)),element('p',entry.text),
+      action(t('Use version {0}',i+1),()=>{
         $('note-text').value = entry.text
         $('note-markdown').checked = entry.textFormat === 'markdown'
         $('markdown-preview').hidden = !$('note-markdown').checked
@@ -68,7 +69,7 @@ export function openDiscussion(original,defaultAuthor,previewBody) {
     const actor = $('contributor').value.trim().normalize('NFC')
     if (actor && !validAuthor(actor)) {
       $('discussion').open = true
-      $('contributor').setCustomValidity('Enter a name up to 100 characters on one line.')
+      $('contributor').setCustomValidity(t('Enter a name up to 100 characters on one line.'))
       $('contributor').reportValidity()
       return false
     }

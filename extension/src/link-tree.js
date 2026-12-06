@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { incomingLinks, linkTitle } from './document-links.js'
 import { icon } from './icons.js'
 
@@ -19,9 +20,9 @@ export function bindLinkTree(destinations, follow, redraw) {
     for (const [heading, links] of groups(source)) {
       if (!links.length) continue
       const label = document.createElement('h3')
-      label.textContent = heading
+      label.textContent = t(heading)
       const list = document.createElement('ul')
-      list.setAttribute('aria-label', heading)
+      list.setAttribute('aria-label', t(heading))
       container.append(label, list)
       for (const link of links) {
         const item = document.createElement('li')
@@ -35,7 +36,7 @@ export function bindLinkTree(destinations, follow, redraw) {
         if (!target) continue
         if (ancestors.includes(target.id)) {
           const hint = document.createElement('small')
-          hint.textContent = 'Already on this branch'
+          hint.textContent = t('Already on this branch')
           name.append(hint)
           continue
         }
@@ -44,7 +45,7 @@ export function bindLinkTree(destinations, follow, redraw) {
         const button = document.createElement('button')
         button.type = 'button'
         button.className = 'link-tree-expand'
-        button.setAttribute('aria-label', 'Links for ' + name.textContent)
+        button.setAttribute('aria-label', t('Links for {0}',name.textContent))
         button.setAttribute('aria-expanded', String(open.has(key)))
         button.append(icon('next'))
         row.prepend(button)
@@ -82,7 +83,7 @@ export function bindLinkTree(destinations, follow, redraw) {
     }
     const empty = document.createElement('p')
     empty.className = 'empty'
-    empty.textContent = root ? 'This annotation has no document links.' : 'No visible annotations in this document.'
+    empty.textContent = root ? t('This annotation has no document links.') : t('No visible annotations in this document.')
     branches.append(empty)
   }
 
@@ -111,7 +112,7 @@ export function bindLinkTree(destinations, follow, redraw) {
     const options = document.createDocumentFragment()
     let group
     for (const mark of ordered) {
-      const label = 'Page ' + mark.page
+      const label = t('Page {0}',mark.page)
       if (group?.label !== label) {
         group = document.createElement('optgroup')
         group.label = label

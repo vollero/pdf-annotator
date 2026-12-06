@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 export function validLabel(value,limit) {
   return typeof value === 'string' && value.length > 0 && value.length <= limit &&
     value === value.trim().normalize('NFC') && !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(value)
@@ -32,5 +33,5 @@ export function mergeTags(stored = [],before = [],after = []) {
 }
 
 export function commentByline(mark) {
-  return [mark.author && 'By '+mark.author,...(mark.tags ?? []).map(tag=>'#'+tag)].filter(Boolean).join(' · ')
+  return [mark.author && t('By {0}',mark.author),...(mark.tags ?? []).map(tag=>'#'+tag)].filter(Boolean).join(' · ')
 }

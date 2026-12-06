@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {paintMark} from './annotations.js'
 import {fillPatterns} from './region-fill.js'
 
@@ -34,7 +35,7 @@ export function bindFillEditor() {
     opacity.value=Math.round(fill.opacity*100)
     $('fill-color-field').hidden=defaults
     $('fill-remove').hidden=defaults || !mark.regionFill
-    $('fill-remove').textContent=mark.lineStyle?.opacity===0 ? 'Remove fill and show border' : 'Remove fill'
+    $('fill-remove').textContent=mark.lineStyle?.opacity===0 ? t('Remove fill and show border') : t('Remove fill')
     preview()
     dialog.showModal()
   }

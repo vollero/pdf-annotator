@@ -169,6 +169,7 @@
   </dialog>
   <dialog id="tools-dialog" aria-labelledby="tools-heading">
     <div class="dialog-head"><h2 id="tools-heading">Annotation tools</h2><button class="icon-button" data-icon="close" data-close aria-label="Close tool chooser"></button></div>
+    <label class="language-choice" for="ui-language">Language <select id="ui-language"><option value="auto">Use device language</option></select></label>
     <div id="tool-choices"></div>
     <label class="check-label" id="wrap-tools-label"><input type="checkbox" id="wrap-tools"> Wrap toolbar onto multiple rows</label>
   </dialog>
@@ -293,7 +294,7 @@
     <div class="book-scroll"><svg id="book-sheet" viewBox="0 0 595 842" role="img" aria-label="Handwriting page"></svg></div>
     <div class="book-controls"><button id="book-previous">Previous</button><label>Page <input id="book-index" type="number" min="1"></label><span id="book-position"></span><button id="book-next">Next</button>
     <select id="book-page-action" aria-label="Manage notebook pages"><option value="">Page actions…</option><option value="append">Add at end</option><option value="before">Insert before</option><option value="duplicate">Duplicate</option><option value="up">Move earlier</option><option value="down">Move later</option><option value="delete">Delete page</option></select>
-    <label class="book-edit">Paper <select id="book-paper"><option>grid</option><option>ruled</option><option>blank</option></select></label>
+    <label class="book-edit">Paper <select id="book-paper"><option value="grid">grid</option><option value="ruled">ruled</option><option value="blank">blank</option></select></label>
     <label>Zoom <input id="book-zoom" type="range" min="100" max="300" value="100"></label></div>
     <details id="book-pages"><summary>Page thumbnails</summary><div id="book-thumbs"></div></details>
     <details><summary>Export notebooks</summary><label>Notebooks <select multiple id="book-exports"></select></label><button id="book-print">Save selected as PDF</button><button id="book-print-page">Save page PDF</button></details>

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Margin – PDF 注釈"
+  },
+  "extensionDescription": {
+    "message": "端末内のプライベートなワークスペースで PDF にハイライト、描画、ノートを追加できます。"
+  },
+  "actionTitle": {
+    "message": "Margin で開く"
+  }
+}

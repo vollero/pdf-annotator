@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {applyImageChanges,imageUrl,pastedPng,pngData} from './note-images.js'
 import {captureRegion} from './region-snapshot.js'
 
@@ -12,9 +13,9 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
     field.required=draft.mark.type!=='region' && !images.length
     for (const [i,png] of images.entries()) {
       const row=document.createElement('li'), img=document.createElement('img'), remove=document.createElement('button')
-      img.src=imageUrl(png); img.alt='Attached image '+(i+1)
-      remove.type='button';remove.className='appearance-link';remove.textContent='Remove image'
-      remove.setAttribute('aria-label','Remove image '+(i+1))
+      img.src=imageUrl(png); img.alt=t('Attached image {0}',i+1)
+      remove.type='button';remove.className='appearance-link';remove.textContent=t('Remove image')
+      remove.setAttribute('aria-label',t('Remove image {0}',i+1))
       remove.onclick=()=>{
         draft.images=draft.images.filter(item=>item!==png)
         redraw(draft);previewDraft()
@@ -25,24 +26,24 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
   }
   function attach(draft,png) {
     const before=draft.images ?? []
-    if (before.includes(png)) {noteStatus.textContent='This image is already in the note.';return}
+    if (before.includes(png)) {noteStatus.textContent=t('This image is already in the note.');return}
     const updated={images:before}
     applyImageChanges(updated,before,[...before,png])
     draft.images=updated.images
     redraw(draft);previewDraft()
-    noteStatus.textContent='Image added. Save the note to keep it.'
+    noteStatus.textContent=t('Image added. Save the note to keep it.')
   }
   async function paste(read) {
     const draft=getDraft()
     if (!draft || draft.pasting) return
     draft.pasting=true
-    noteStatus.textContent='Reading image…'
+    noteStatus.textContent=t('Reading image…')
     try {
       const file=await read()
       const png=await pastedPng(file)
       if (getDraft()===draft) attach(draft,png)
     } catch (error) {
-      if (getDraft()===draft) noteStatus.textContent=error.name==='NotAllowedError' ? 'Click in the note and use the Paste command.' : error.message
+      if (getDraft()===draft) noteStatus.textContent=error.name==='NotAllowedError' ? t('Click in the note and use the Paste command.') : error.message
     } finally {draft.pasting=false}
   }
   field.addEventListener('paste',event=>{
@@ -60,7 +61,7 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
       for (const item of await navigator.clipboard.read()) {
         if (item.types.includes('image/png')) return item.getType('image/png')
       }
-    } else throw Error('Click in the note and use the Paste command.')
+    } else throw Error(t('Click in the note and use the Paste command.'))
     throw Error('Copy a PNG image first.')
   })
 
@@ -81,8 +82,8 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
     const pdf=viewer.pdf, active=new AbortController()
     controller=active
     for (const action of ['snapshot-copy','snapshot-attach','snapshot-save']) $(action).disabled=true
-    $('snapshot-attach').textContent=standalone ? 'Create region note' : 'Add to this note'
-    status.textContent='Capturing region…'
+    $('snapshot-attach').textContent=standalone ? t('Create region note') : t('Add to this note')
+    status.textContent=t('Capturing region…')
     preview.hidden=true
     snapshot.showModal()
     try {
@@ -96,7 +97,7 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
       for (const action of ['snapshot-copy','snapshot-attach','snapshot-save']) $(action).disabled=false
       status.textContent=''
     } catch {
-      if (controller===active && snapshot.open) status.textContent='Could not capture this region. Close the preview and try again.'
+      if (controller===active && snapshot.open) status.textContent=t('Could not capture this region. Close the preview and try again.')
     }
   }
   $('snapshot-copy').onclick=async()=>{
@@ -106,13 +107,13 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
       if (globalThis.MarginAndroid) {
         if (!MarginAndroid.copyRegionPng(image.data)) throw Error()
       } else await navigator.clipboard.write([new ClipboardItem({'image/png':image.blob})])
-      if (captured===image) status.textContent='Image copied. Paste it into a note or another app.'
-    } catch {if (captured===image) status.textContent='Use the image’s context menu to copy it, or choose Save PNG.'}
+      if (captured===image) status.textContent=t('Image copied. Paste it into a note or another app.')
+    } catch {if (captured===image) status.textContent=t('Use the image’s context menu to copy it, or choose Save PNG.')}
   }
   $('snapshot-save').onclick=async()=>{
     if (!captured) return
     try {await saveFile(captured.blob,'region-page-'+captured.mark.page+'.png')}
-    catch {status.textContent='Could not save the image.'}
+    catch {status.textContent=t('Could not save the image.')}
   }
   $('snapshot-attach').onclick=()=>{
     if (!captured || viewer.pdf!==captured.pdf) return
@@ -121,10 +122,10 @@ export function bindNoteImages({viewer,getDraft,openNote,saveFile,previewDraft})
       close();openNote(mark)
     } else if (!getDraft()) {
       const current=viewer.marks.find(m=>m.id===mark.id && m.type==='region')
-      if (!current) {status.textContent='This region is no longer available.';return}
+      if (!current) {status.textContent=t('This region is no longer available.');return}
       close();openNote(current,null,true)
     } else close()
-    try {attach(getDraft(),data)} catch(error) {noteStatus.textContent=error.message}
+    try {attach(getDraft(),data)} catch(error) {noteStatus.textContent=t(error.message)}
   }
   $('note-snapshot').onclick=()=>show(getDraft().mark)
   return {show,close,edit(draft) {

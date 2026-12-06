@@ -1,13 +1,14 @@
+import {t} from './i18n.js'
 import {isFillOnly} from './region-fill.js'
 import { validLabel } from './comment-details.js'
 
 export const titles = { highlight: 'Highlight', draw: 'Drawing', note: 'Note', region: 'Region note', comment: 'Passage comment' }
 export function annotationTitle(mark) {
   if (mark.type==='region') {
-    if (isFillOnly(mark)) return 'Area fill'
-    if (!mark.text.trim() && !mark.images) return 'Region border'
+    if (isFillOnly(mark)) return t('Area fill')
+    if (!mark.text.trim() && !mark.images) return t('Region border')
   }
-  return titles[mark.type]
+  return t(titles[mark.type])
 }
 export const maxLinks = 64
 
@@ -70,12 +71,12 @@ export function resolveLink(link,marksById) {
 }
 
 export function linkTitle(destination) {
-  if (!destination) return 'Unavailable annotation'
+  if (!destination) return t('Unavailable annotation')
   const {target,page,point,label}=destination
   if (target) {
     const snippet=(target.text || target.passages?.[0].quote || '').replace(/\s+/g,' ').trim().slice(0,90)
-    return [annotationTitle(target),'page '+page,snippet].filter(Boolean).join(' · ')
+    return [annotationTitle(target),t('page {0}',page),snippet].filter(Boolean).join(' · ')
   }
   const position=point.map(n=>Number((n*100).toFixed(1))+'%').join(', ')
-  return (label || 'PDF point')+' · page '+page+' ('+position+')'
+  return (label || t('PDF point'))+' · page '+page+' ('+position+')'
 }

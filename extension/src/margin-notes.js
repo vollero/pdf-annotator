@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { noteStatus } from './mark-data.js'
 import { readableNoteText, renderNoteText } from './note-format.js'
 import { wrapNoteAction } from './note-action.js'
@@ -61,7 +62,7 @@ export function showMargins(sheet, sides, edit, destinations) {
       const status = noteStatus(mark)
       renderNoteText(content,mark,status,true,destinations.create)
       destinations.append(content,mark)
-      const label = 'Edit margin note'
+      const label = t('Edit margin note')
       const {element,button} = wrapNoteAction(content,label,()=>edit(mark,sheet))
       element.className = 'margin-note'
       element.dataset.id = mark.id

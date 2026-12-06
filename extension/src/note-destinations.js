@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import { linkTitle, resolveLink, annotationTitle } from './document-links.js'
 import { noteStatus } from './mark-data.js'
 import { renderNoteText } from './note-format.js'
@@ -25,7 +26,7 @@ export function bindDestinations(getMarks, follow) {
     const dest=resolve(link)
     if (!dest?.target) return
     const heading=document.createElement('strong'), body=document.createElement('div')
-    heading.textContent=annotationTitle(dest.target)+' · Page '+dest.page
+    heading.textContent=annotationTitle(dest.target)+' · '+t('Page {0}',dest.page)
     renderNoteText(body,dest.target,noteStatus(dest.target),false)
     preview.replaceChildren(heading,body)
     preview.style.setProperty('--tone',dest.target.color)

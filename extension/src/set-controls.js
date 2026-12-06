@@ -1,3 +1,4 @@
+import {locale, t} from './i18n.js'
 import { defaultSet, setLabel } from './annotation-sets.js'
 
 export function bindSetControls({create,rename,archive,writeIn,showSet}) {
@@ -30,7 +31,7 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
       name.value = ''
       active.focus()
     } catch (error) {
-      name.setCustomValidity(error.message)
+      name.setCustomValidity(t(error.message))
       name.reportValidity()
     }
   }
@@ -41,7 +42,7 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
       rename(editing,replacement.value.trim().normalize('NFC'))
       endRename()
     } catch (error) {
-      replacement.setCustomValidity(error.message)
+      replacement.setCustomValidity(t(error.message))
       replacement.reportValidity()
     }
   }
@@ -54,9 +55,9 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
     const status = byId('writing-set')
     status.hidden = !view.names.length && !view.hidden.length
     const hiddenCount = view.hidden.filter(key=>!view.archived?.includes(key)).length
-    status.textContent = 'Writing in '+setLabel(view,view.active)+(hiddenCount ? ' · '+hiddenCount+' hidden' : '')+
-      (view.archived?.length ? ' · '+view.archived.length+' archived' : '')
-    const names = JSON.stringify([view.names,view.labels,view.archived])
+    status.textContent = t('Writing in {0}',view.active===defaultSet ? t(defaultSet) : setLabel(view,view.active))+(hiddenCount ? ' · '+t('{0} hidden',hiddenCount) : '')+
+      (view.archived?.length ? ' · '+t('{0} archived',view.archived.length) : '')
+    const names = JSON.stringify([locale,view.names,view.labels,view.archived])
     if (displayedNames !== names) {
       displayedNames = names
       const boxes = document.createDocumentFragment()
@@ -64,7 +65,7 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
       active.replaceChildren()
       countElements.clear()
       for (const key of [defaultSet,...view.names]) {
-        const text = setLabel(view,key)
+        const text = key===defaultSet ? t(defaultSet) : setLabel(view,key)
         const row = document.createElement('div')
         const summary = document.createElement('div')
         summary.className = 'set-summary'
@@ -79,7 +80,7 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
           archiveButton = document.createElement('button')
           archiveButton.type = 'button'
           archiveButton.className = 'text-button set-archive'
-          archiveButton.textContent = archived ? 'Restore' : 'Archive'
+          archiveButton.textContent = archived ? t('Restore') : t('Archive')
           archiveButton.value = key
           archiveButton.setAttribute('aria-label',archiveButton.textContent+' '+text)
           archiveButton.onclick = ()=>{
@@ -108,12 +109,12 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
           const button = document.createElement('button')
           button.type = 'button'
           button.className = 'text-button set-rename'
-          button.textContent = 'Rename'
+          button.textContent = t('Rename')
           button.value = key
-          button.setAttribute('aria-label','Rename '+text)
+          button.setAttribute('aria-label',t('Rename {0}',text))
           button.onclick = ()=>{
             editing = key
-            replacement.labels[0].textContent = 'New name for '+text
+            replacement.labels[0].textContent = t('New name for {0}',text)
             replacement.value = text
             replacement.setCustomValidity('')
             form.hidden = false
@@ -128,7 +129,7 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
       archivedList.replaceChildren(archivedRows)
       byId('archived-sets-wrap').hidden = !view.archived?.length
       if (editing !== undefined) {
-        if (view.names.includes(editing) && !view.archived?.includes(editing)) replacement.labels[0].textContent = 'New name for '+setLabel(view,editing)
+        if (view.names.includes(editing) && !view.archived?.includes(editing)) replacement.labels[0].textContent = t('New name for {0}',setLabel(view,editing))
         else endRename()
       }
     }
@@ -139,7 +140,7 @@ export function bindSetControls({create,rename,archive,writeIn,showSet}) {
     }
     for (const [key,element] of countElements) {
       const n = totals.get(key) ?? 0
-      const text = n + (n === 1 ? ' annotation' : ' annotations')
+      const text = t(n===1 ? '{0} annotation' : '{0} annotations',n)
       if (element.textContent !== text) element.textContent = text
     }
     active.value = view.active

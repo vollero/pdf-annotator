@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as temporary:
         wait = WebDriverWait(driver, 60)
         try:
             paper = wait.until(lambda d: d.find_element(By.CSS_SELECTOR, '.paper.current[data-ready="true"]'))
-            assert driver.execute_script("return (globalThis.browser ?? chrome).runtime.getManifest().name") == manifest["name"]
+            assert driver.execute_script("return browser.runtime.getManifest().name === browser.i18n.getMessage('extensionName')")
             driver.find_element(By.CSS_SELECTOR, '[data-tool="note"]').click()
             paper.click()
             message = "Review saved in Firefox"

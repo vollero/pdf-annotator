@@ -1,3 +1,4 @@
+import {onLanguageChange, t} from './i18n.js'
 import {drawingBrushes} from './drawing-data.js'
 import {icon} from './icons.js'
 import {markupLabels} from './markup.js'
@@ -27,13 +28,13 @@ export function bindToolMenus(selectTool,editStyle,noteOnPlacement,setNoteOnPlac
       trigger.value=value
       for (const item of buttons) item.setAttribute('aria-checked',String(item.value===value))
       if (tool==='snapshot') {
-        primary.title='Capture a '+choices[value].toLowerCase()+' on the PDF'
+        primary.title=t('Capture a {0} on the PDF', t(choices[value]).toLowerCase())
       } else if (tool==='fill' || tool==='region') {
-        primary.title=(tool==='fill' ? 'Fill a ' : 'Outline a ')+choices[value].toLowerCase()+' on the PDF'
+        primary.title=t(tool==='fill' ? 'Fill a {0} on the PDF' : 'Outline a {0} on the PDF', t(choices[value]).toLowerCase())
         if (tool==='region') primary.firstElementChild.replaceWith(icon(value))
       } else {
         const label=tool==='draw' && value==='pen' ? 'Draw' : choices[value]
-        primary.querySelector('span:last-child').textContent=label
+        primary.querySelector('span:last-child').textContent=t(label)
         primary.firstElementChild.replaceWith(tool==='highlight' && value!=='highlight' ? markupSample() : icon(value))
         primary.dataset.effect=value
       }
@@ -97,6 +98,7 @@ export function bindToolMenus(selectTool,editStyle,noteOnPlacement,setNoteOnPlac
       items.push(attach)
     }
     set(buttons[0].value)
+    onLanguageChange(()=>set(trigger.value))
 
     function place() {
       if (!menu.matches(':popover-open')) return

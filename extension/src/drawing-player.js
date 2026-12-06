@@ -1,3 +1,4 @@
+import {t} from './i18n.js'
 import {paintMark} from './annotations.js'
 
 function pointCountAt(times, time) {
@@ -56,13 +57,13 @@ export function bindDrawingPlayer(viewer,notify) {
   function pause() {
     cancelAnimationFrame(frame)
     frame=undefined
-    play.textContent=position===duration && duration ? 'Replay' : 'Play'
+    play.textContent=position===duration && duration ? t('Replay') : t('Play')
   }
   function resume() {
     if (!duration) return
     if (position===duration) paint(0)
     const origin=performance.now()-position
-    play.textContent='Pause'
+    play.textContent=t('Pause')
     function tick(now) {
       paint(now-origin)
       if (position<duration) frame=requestAnimationFrame(tick)
@@ -92,7 +93,7 @@ export function bindDrawingPlayer(viewer,notify) {
     play.disabled=seek.disabled=true
     position=duration=0
     seek.value='0'
-    play.textContent='Play'
+    play.textContent=t('Play')
   }
   dialog.onclose=()=>{
     if (dialog.open) return
@@ -107,7 +108,7 @@ export function bindDrawingPlayer(viewer,notify) {
     const group=recordings[picker.selectedIndex]
     if (!group) return
     const stroke=group[0]
-    time.value='Loading page…'
+    time.value=t('Loading page…')
     try {
       const pdfPage=await viewer.pdf.getPage(stroke.page)
       if (token!==epoch || !dialog.open) return
@@ -157,8 +158,8 @@ export function bindDrawingPlayer(viewer,notify) {
       const page=group[0].page, number=(pageCounts.get(page) ?? 0)+1
       pageCounts.set(page,number)
       const elapsed=Math.max(...group.map(m=>m.recording.times.at(-1)))-Math.min(...group.map(m=>m.recording.times[0]))
-      return new Option('Page '+page+' · Recording '+number+' · '+group.length+
-        (group.length===1 ? ' stroke' : ' strokes')+' · '+clock(elapsed),String(index))
+      return new Option(t('Page {0}',page)+' · '+t('Recording {0}',number)+' · '+
+        t(group.length===1 ? '{0} stroke' : '{0} strokes',group.length)+' · '+clock(elapsed),String(index))
     }))
     picker.parentElement.hidden=controls.hidden=!recordings.length
     empty.hidden=!!recordings.length
