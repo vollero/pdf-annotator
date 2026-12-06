@@ -9,3 +9,10 @@ android/local.properties
 *.jks
 *.keystore
 artifacts/
+
+# Local agent instructions and Codex project notes
+AGENTS.md
+AGENTS.override.md
+*[Cc][Oo][Dd][Ee][Xx]*.md
+**/.codex/**/*.md
+**/.agents/**/*.md
