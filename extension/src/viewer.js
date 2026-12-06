@@ -422,7 +422,7 @@ export class Viewer {
     } catch (error) {
       if (valid()) {
         element.dataset.error = 'true'
-        this.onError('Page ' + sheet.number + ' could not be rendered. ' + error.message)
+        this.onError(t('Page {0} could not be rendered.',sheet.number) + ' ' + error.message)
       }
     }
   }

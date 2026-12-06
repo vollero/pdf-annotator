@@ -32,7 +32,10 @@ export function bindTemplate(root) {
     if (!/[A-Za-z]/.test(key) || node.parentElement.closest('code,script,style,[translate="no"]')) continue
     bindings.push(()=>{node.data = source.replace(key,()=>t(key))})
   }
-  for (const element of root.querySelectorAll('[title],[aria-label],[placeholder]')) {
+  const selector = '[title],[aria-label],[placeholder]'
+  const elements = [...root.querySelectorAll(selector)]
+  if (root.matches?.(selector)) elements.unshift(root)
+  for (const element of elements) {
     for (const attr of ['title','aria-label','placeholder']) {
       const key = element.getAttribute(attr)
       if (!key) continue

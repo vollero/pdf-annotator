@@ -5,6 +5,7 @@ import {bindPenNavigation} from './pen-navigation.js'
 import {notebookTitle,blankPage,checkPage,inside,nextRef,pageHash,pageLimit} from './notebook-data.js'
 import {inkPath,paperLines,W,H} from './notebook-ink.js'
 const $=id=>document.getElementById('book-'+id)
+const displayTitle=mark=>mark.text.trim() ? mark.text : t('Notebook on PDF page {0}',mark.page)
 const clamp=n=>Math.min(1,Math.max(0,n))
 const svgNS='http://www.w3.org/2000/svg'
 function svg(name,attrs) {
@@ -37,7 +38,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
   const live=()=>current().doc===doc && current().marks.find(m=>m.id===book?.id)
   const position=()=>book.notebook.findIndex(r=>r.id===pageId)
   function nav() {
-    $('title').textContent=notebookTitle(book)
+    $('title').textContent=displayTitle(book)
     $('position').textContent=(position()+1)+' / '+book.notebook.length
     $('index').value=position()+1; $('index').max=book.notebook.length
     $('paper').value=data.paper
@@ -48,7 +49,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
     for (const [i,r] of book.notebook.entries()) {
       const b=document.createElement('button')
       const mini=svg('svg',{viewBox:'0 0 '+W+' '+H,'aria-hidden':true})
-      mini.dataset.rev=r.rev;b.append(mini,String(i+1)+(r.conflict?' (conflict)':''));b.onclick=()=>action(()=>loadPage(r.id))
+      mini.dataset.rev=r.rev;b.append(mini,String(i+1)+(r.conflict?' '+t('(conflict)'):''));b.onclick=()=>action(()=>loadPage(r.id))
       $('thumbs').append(b);thumbs.observe(mini)
     }
   }
@@ -247,7 +248,7 @@ export function bindNotebook({current,commit,flush,saveFile,editDetails,jump,not
     if(!readOnly && !doc.privateWindow)try{last=localStorage.getItem('margin.book.'+doc.file.id+'.'+book.id)}catch{}
     await loadPage(book.notebook.find(r=>r.id===last)?.id ?? book.notebook[0].id)
     if(token!==epoch || doc!==current().doc || (!readOnly && !live()))return
-    $('exports').replaceChildren(...(readOnly?[book]:current().marks).filter(m=>m.notebook).map(m=>new Option(notebookTitle(m),m.id,false,m.id===book.id)))
+    $('exports').replaceChildren(...(readOnly?[book]:current().marks).filter(m=>m.notebook).map(m=>new Option(displayTitle(m),m.id,false,m.id===book.id)))
     $('status').classList.remove('error');$('status').textContent=readOnly?t('Recorded draft · read only'):'';dialog.showModal()
     if(globalThis.MarginAndroid && !readOnly)try {localStorage.setItem('margin.open-notebook.'+doc.file.id,book.id)}catch{}
     const pdfPage=await current().pdf.getPage(book.page)

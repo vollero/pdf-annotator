@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {readFile,readdir} from 'node:fs/promises'
 import {languages,resolveLanguage} from '../extension/src/i18n.js'
 
 assert.equal(resolveLanguage('ja',['de-DE']),'ja')
@@ -19,5 +19,15 @@ for (const code of languages.keys()) {
   for (const [key,value] of Object.entries(catalog)) {
     assert.ok(value.trim(),code+' '+key)
     assert.deepEqual(placeholders(value),placeholders(key),code+' '+key)
+  }
+}
+
+// Fixed translation keys in the editor must have a bundled entry in every language.
+const sources = new URL('../extension/src/',import.meta.url)
+for (const name of await readdir(sources)) {
+  if (!name.endsWith('.js')) continue
+  const code = await readFile(new URL(name,sources),'utf8')
+  for (const match of code.matchAll(/(?<![\w.])t\(\s*'([^'\n]+)'/g)) {
+    assert.ok(keys.includes(match[1]),name+' is missing a translation for '+match[1])
   }
 }

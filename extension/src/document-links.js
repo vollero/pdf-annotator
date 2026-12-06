@@ -78,5 +78,5 @@ export function linkTitle(destination) {
     return [annotationTitle(target),t('page {0}',page),snippet].filter(Boolean).join(' · ')
   }
   const position=point.map(n=>Number((n*100).toFixed(1))+'%').join(', ')
-  return (label || t('PDF point'))+' · page '+page+' ('+position+')'
+  return (label || t('PDF point'))+' · '+t('page {0}',page)+' ('+position+')'
 }

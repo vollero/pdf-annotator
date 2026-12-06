@@ -56,7 +56,7 @@ export function showMargins(sheet, sides, edit, destinations) {
     const rail = document.createElement('div')
     rail.className = 'margin-rail ' + side
     rail.setAttribute('role','group')
-    rail.setAttribute('aria-label',(side === 'left' ? 'Left' : 'Right') + ' margin on page ' + sheet.number)
+    rail.setAttribute('aria-label',t(side === 'left' ? 'Left margin on page {0}' : 'Right margin on page {0}',sheet.number))
     const entries = notes.slice().sort((a,b) => a.y - b.y).map(({mark,y}) => {
       const content = document.createElement('span')
       const status = noteStatus(mark)

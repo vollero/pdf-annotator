@@ -14,7 +14,7 @@ export async function checkLanguages(page, downloadAnnotations) {
   const openTools = async () => { if (!await tools.isVisible()) await page.locator('#choose-tool').click() }
   const closeTools = () => tools.locator('[data-close]').click()
 
-  await page.locator('[data-tool="note"]').click()
+  await page.locator('button[data-tool="note"]').click()
   await page.locator('.paper.current').click({position:{x:50,y:110}})
   await page.locator('#note-text').fill('Open PDF')
   await page.locator('#note-save').click()
@@ -47,7 +47,7 @@ export async function checkLanguages(page, downloadAnnotations) {
   await closeTools()
   assert.deepEqual(JSON.parse((await downloadAnnotations(page)).buffer),original)
   await card.locator('.delete-mark').click()
-  await page.locator('[data-tool="select"]').click()
+  await page.locator('button[data-tool="select"]').click()
   await openTools()
   await language.selectOption('auto')
   await closeTools()
